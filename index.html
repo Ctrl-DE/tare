@@ -361,8 +361,61 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;
 .ph .meta{font-size:14px;color:var(--muted);margin-top:4px;line-height:1.5}
 .pill{display:inline-block;font-size:11px;font-weight:800;padding:3px 9px;border-radius:999px;border:1px solid var(--green);color:var(--green);margin-left:6px;vertical-align:2px}
 .prov-link{display:block;width:100%;text-align:left;background:var(--raised);border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-bottom:12px;cursor:pointer;color:var(--text);font-size:13px;line-height:1.45;min-height:44px}
-.prov-link span{display:block;color:var(--link);font-weight:700;margin-top:2px}
+.prov-link > span:last-child{display:block;color:var(--link);font-weight:700;margin-top:2px}
 .prov-link:hover{border-color:var(--blue)}
+
+/* Verified badge and stars (migration 005) */
+.vbadge{display:inline-flex;align-items:center;gap:3px;font-size:11px;font-weight:800;padding:2px 8px;border-radius:999px;border:1px solid var(--green);color:var(--green);background:var(--raised);white-space:nowrap;vertical-align:1px}
+.stars{color:var(--yellow);letter-spacing:1px;white-space:nowrap}
+.rate{font-size:12px;color:var(--muted);white-space:nowrap}
+.rate b{color:var(--text)}
+.lc-meta{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin:-4px 0 10px}
+.lc-img{position:relative}
+.pcount{position:absolute;right:8px;bottom:8px;background:rgba(5,10,20,.78);color:#F2F7FF;font-size:12px;font-weight:800;padding:3px 8px;border-radius:999px}
+/* Photo picker */
+.pgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:8px}
+.pthumb{position:relative;aspect-ratio:1/1;border-radius:12px;overflow:hidden;background:var(--raised);border:1px solid var(--line)}
+.pthumb img{width:100%;height:100%;object-fit:cover;display:block}
+.pthumb .px{position:absolute;top:4px;right:4px;width:30px;height:30px;border-radius:50%;border:none;background:rgba(5,10,20,.8);color:#F2F7FF;font-size:14px;font-weight:800;cursor:pointer}
+.pthumb .pcover{position:absolute;left:0;right:0;bottom:0;background:rgba(5,10,20,.78);color:#F2F7FF;font-size:11px;font-weight:800;text-align:center;padding:3px 2px;border:none;width:100%;cursor:pointer;min-height:24px}
+.padd{display:flex;align-items:center;justify-content:center;flex-direction:column;gap:2px;aspect-ratio:1/1;border:1px dashed var(--blue);border-radius:12px;color:var(--link);font-size:12px;font-weight:800;cursor:pointer;background:var(--raised);text-align:center;padding:4px}
+.padd span{font-size:22px;line-height:1}
+.phint{font-size:12px;color:var(--muted);margin-top:6px;line-height:1.5}
+/* Photo gallery in a listing */
+.gal{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;height:220px;border-radius:14px;background:var(--raised);margin-bottom:6px;scrollbar-width:none}
+.gal::-webkit-scrollbar{display:none}
+.gal img{flex:0 0 100%;width:100%;height:100%;object-fit:cover;scroll-snap-align:center}
+.gal-bar{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:14px;font-size:12px;color:var(--muted)}
+.gal-bar button{background:var(--raised);border:1px solid var(--line);color:var(--text);border-radius:10px;min-width:44px;min-height:36px;font-size:16px;cursor:pointer}
+/* Location pickers in filters */
+.filters .fg{margin-bottom:10px}
+.filters .fg label{font-size:13px}
+/* Reviews */
+.rsum{display:flex;gap:18px;align-items:center;flex-wrap:wrap;margin-bottom:14px}
+.rsum-big{font-size:40px;font-weight:800;line-height:1;font-variant-numeric:tabular-nums}
+.rbars{flex:1;min-width:170px;font-size:12px;color:var(--muted)}
+.rbar{display:flex;align-items:center;gap:8px;margin:2px 0}
+.rbar i{flex:1;height:6px;border-radius:3px;background:var(--raised);overflow:hidden;display:block}
+.rbar i b{display:block;height:100%;background:var(--yellow)}
+.rev{border-top:1px solid var(--line);padding:12px 0}
+.rev-h{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;font-size:13px}
+.rev-h span{color:var(--muted)}
+.rev p{font-size:14px;line-height:1.55;margin-top:6px;word-break:break-word}
+.rev .meta{font-size:12px;color:var(--muted);margin-top:4px}
+.starpick{display:flex;gap:6px;margin:4px 0 14px}
+.starpick button{width:48px;height:48px;border-radius:12px;border:1px solid var(--line);background:var(--raised);font-size:24px;cursor:pointer;color:var(--muted)}
+.starpick button.on{color:var(--yellow);border-color:var(--yellow)}
+.fg textarea{width:100%;border:1px solid var(--line);border-radius:12px;padding:11px 12px;font-size:16px;outline:none;background:var(--raised);min-height:96px;resize:vertical;font-family:inherit;color:var(--text)}
+.fg textarea:focus{border-color:var(--blue)}
+/* Verified shop check */
+.vstep{border:1px solid var(--line);background:var(--raised);border-radius:14px;padding:14px;margin-bottom:12px}
+.vstep h3{font-size:14px;font-weight:800;margin-bottom:6px}
+.vstep p{font-size:13px;color:var(--muted);line-height:1.5;margin-bottom:10px}
+.vstat{font-size:13px;line-height:1.5;margin-top:8px}
+.vstat.ok{color:var(--ok)}
+.vstat.bad{color:var(--danger)}
+.vprev{width:100%;max-height:220px;object-fit:cover;border-radius:12px;margin-top:10px;display:block}
+.vcheck img{width:100%;max-height:260px;object-fit:cover;border-radius:12px;margin-bottom:8px;background:var(--surface)}
 
 /* Footer */
 footer{border-top:1px solid var(--line);padding:28px 16px 100px;text-align:center;color:var(--muted);font-size:13px}
@@ -484,7 +537,12 @@ try { var t = localStorage.getItem('tare-theme'); if (t === 'day' || t === 'dark
 <div class="page" id="page-catalogue">
   <div class="cat-layout">
     <div class="filters" id="filters">
-      <div class="ft">Vehicle type</div>
+      <div class="ft" style="margin-top:0">Location</div>
+      <div class="fg"><label for="f-state">State</label><select id="f-state" onchange="fStateChange()"></select></div>
+      <div class="fg"><label for="f-lga">Area (LGA)</label><select id="f-lga" onchange="af()" disabled><option value="">All areas</option></select></div>
+      <label class="fo"><input type="checkbox" data-g="ver" value="1" onchange="af()"> ✓ Verified shops only</label>
+      <hr class="fdiv">
+      <div class="ft" style="margin-top:12px">Vehicle type</div>
       <label class="fo"><input type="checkbox" data-g="cat" value="two_wheeler" onchange="af()"> Two wheelers</label>
       <label class="fo"><input type="checkbox" data-g="cat" value="three_wheeler" onchange="af()"> Three wheelers (keke)</label>
       <label class="fo"><input type="checkbox" data-g="cat" value="four_wheeler" onchange="af()"> Four wheelers</label>
@@ -600,6 +658,41 @@ try { var t = localStorage.getItem('tare-theme'); if (t === 'day' || t === 'dark
   </div>
 </div>
 
+<!-- REVIEW MODAL -->
+<div class="ov" id="review-ov" role="dialog" aria-modal="true" aria-labelledby="review-title">
+  <div class="modal" style="max-width:420px">
+    <button class="mc" onclick="closeReview()" aria-label="Close">✕</button>
+    <h2 id="review-title">Rate this provider</h2>
+    <p class="sub" id="review-sub"></p>
+    <div id="review-body"></div>
+  </div>
+</div>
+
+<!-- VERIFIED SHOP CHECK MODAL -->
+<div class="ov" id="shop-ov" role="dialog" aria-modal="true" aria-labelledby="shop-title">
+  <div class="modal" style="max-width:460px">
+    <button class="mc" onclick="closeShopCheck()" aria-label="Close">✕</button>
+    <h2 id="shop-title">Get the Verified shop badge</h2>
+    <p class="sub">Stand in front of your shop or workshop. Taré checks a photo you take now, together with your phone's location. Only the Taré team sees the photo and the location.</p>
+    <div class="vstep">
+      <h3>1. Share your location</h3>
+      <p>Turn on Location on your phone. When the browser asks, tap Allow.</p>
+      <button class="btn btn-o" id="sc-loc-btn" onclick="shopLocate()">📍 Share my location</button>
+      <div class="vstat" id="sc-loc" aria-live="polite"></div>
+    </div>
+    <div class="vstep">
+      <h3>2. Take a photo of your shop now</h3>
+      <p>Show the front of the shop with your sign, goods or tools. Use the camera, not an old photo.</p>
+      <label class="btn btn-o" for="sc-photo" style="display:inline-flex">📷 Take shop photo</label>
+      <input type="file" id="sc-photo" accept="image/*" capture="environment" class="sr-only">
+      <div class="vstat" id="sc-photo-stat" aria-live="polite"></div>
+      <img id="sc-prev" class="vprev" alt="Your shop photo" style="display:none">
+    </div>
+    <div class="fg"><label for="sc-note">Landmark or directions (optional)</label><input type="text" id="sc-note" maxlength="200" placeholder="e.g. Opposite First Bank, Ladipo"></div>
+    <button class="btn btn-p" id="sc-btn" style="width:100%;padding:13px" onclick="submitShopCheck()">Send for review</button>
+  </div>
+</div>
+
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <!-- CONFIRM BOX (used instead of the browser's own pop-up) -->
@@ -679,6 +772,71 @@ function renderCats() {
     const ev = v.startsWith('ev_');
     return `<button class="cat-card ${catClass(v)}" onclick="fc('${v}')">${ev ? BOLT : ''}<div class="cat-icon">${vicon(v)}</div><div class="cat-name">${name}</div><span class="cat-badge">${ev ? '⚡ Electric' : 'Petrol / diesel'}</span></button>`;
   }).join('');
+}
+// ---------- NIGERIAN STATES AND LOCAL GOVERNMENT AREAS (LGAs) ----------
+// Same list as the database table ng_areas (migration 005): 36 states, the FCT and 774 LGAs.
+const NG = {
+  "Abia": "Aba North|Aba South|Arochukwu|Bende|Ikwuano|Isiala Ngwa North|Isiala Ngwa South|Isuikwuato|Obi Ngwa|Ohafia|Osisioma|Ugwunagbo|Ukwa East|Ukwa West|Umu Nneochi|Umuahia North|Umuahia South",
+  "Adamawa": "Demsa|Fufore|Ganye|Girei|Gombi|Guyuk|Hong|Jada|Lamurde|Madagali|Maiha|Mayo Belwa|Michika|Mubi North|Mubi South|Numan|Shelleng|Song|Toungo|Yola North|Yola South",
+  "Akwa Ibom": "Abak|Eastern Obolo|Eket|Esit Eket|Essien Udim|Etim Ekpo|Etinan|Ibeno|Ibesikpo Asutan|Ibiono Ibom|Ika|Ikono|Ikot Abasi|Ikot Ekpene|Ini|Itu|Mbo|Mkpat-Enin|Nsit-Atai|Nsit-Ibom|Nsit-Ubium|Obot Akara|Okobo|Onna|Oron|Oruk Anam|Udung-Uko|Ukanafun|Uruan|Urue-Offong/Oruko|Uyo",
+  "Anambra": "Aguata|Anambra East|Anambra West|Anaocha|Awka North|Awka South|Ayamelum|Dunukofia|Ekwusigo|Idemili North|Idemili South|Ihiala|Njikoka|Nnewi North|Nnewi South|Ogbaru|Onitsha North|Onitsha South|Orumba North|Orumba South|Oyi",
+  "Bauchi": "Alkaleri|Bauchi|Bogoro|Damban|Darazo|Dass|Gamawa|Ganjuwa|Giade|Itas/Gadau|Jama'are|Katagum|Kirfi|Misau|Ningi|Shira|Tafawa Balewa|Toro|Warji|Zaki",
+  "Bayelsa": "Brass|Ekeremor|Kolokuma/Opokuma|Nembe|Ogbia|Sagbama|Southern Ijaw|Yenagoa",
+  "Benue": "Ado|Agatu|Apa|Buruku|Gboko|Guma|Gwer East|Gwer West|Katsina-Ala|Konshisha|Kwande|Logo|Makurdi|Obi|Ogbadibo|Ohimini|Oju|Okpokwu|Oturkpo|Tarka|Ukum|Ushongo|Vandeikya",
+  "Borno": "Abadam|Askira/Uba|Bama|Bayo|Biu|Chibok|Damboa|Dikwa|Gubio|Guzamala|Gwoza|Hawul|Jere|Kaga|Kala/Balge|Konduga|Kukawa|Kwaya Kusar|Mafa|Magumeri|Maiduguri|Marte|Mobbar|Monguno|Ngala|Nganzai|Shani",
+  "Cross River": "Abi|Akamkpa|Akpabuyo|Bakassi|Bekwarra|Biase|Boki|Calabar Municipal|Calabar South|Etung|Ikom|Obanliku|Obubra|Obudu|Odukpani|Ogoja|Yakuur|Yala",
+  "Delta": "Aniocha North|Aniocha South|Bomadi|Burutu|Ethiope East|Ethiope West|Ika North East|Ika South|Isoko North|Isoko South|Ndokwa East|Ndokwa West|Okpe|Oshimili North|Oshimili South|Patani|Sapele|Udu|Ughelli North|Ughelli South|Ukwuani|Uvwie|Warri North|Warri South|Warri South West",
+  "Ebonyi": "Abakaliki|Afikpo North|Afikpo South|Ebonyi|Ezza North|Ezza South|Ikwo|Ishielu|Ivo|Izzi|Ohaozara|Ohaukwu|Onicha",
+  "Edo": "Akoko-Edo|Egor|Esan Central|Esan North-East|Esan South-East|Esan West|Etsako Central|Etsako East|Etsako West|Igueben|Ikpoba Okha|Oredo|Orhionmwon|Ovia North-East|Ovia South-West|Owan East|Owan West|Uhunmwonde",
+  "Ekiti": "Ado Ekiti|Efon|Ekiti East|Ekiti South-West|Ekiti West|Emure|Gbonyin|Ido Osi|Ijero|Ikere|Ikole|Ilejemeje|Irepodun/Ifelodun|Ise/Orun|Moba|Oye",
+  "Enugu": "Aninri|Awgu|Enugu East|Enugu North|Enugu South|Ezeagu|Igbo Etiti|Igbo Eze North|Igbo Eze South|Isi Uzo|Nkanu East|Nkanu West|Nsukka|Oji River|Udenu|Udi|Uzo-Uwani",
+  "FCT": "Abaji|Abuja Municipal (AMAC)|Bwari|Gwagwalada|Kuje|Kwali",
+  "Gombe": "Akko|Balanga|Billiri|Dukku|Funakaye|Gombe|Kaltungo|Kwami|Nafada|Shongom|Yamaltu/Deba",
+  "Imo": "Aboh Mbaise|Ahiazu Mbaise|Ehime Mbano|Ezinihitte|Ideato North|Ideato South|Ihitte/Uboma|Ikeduru|Isiala Mbano|Isu|Mbaitoli|Ngor Okpala|Njaba|Nkwerre|Nwangele|Obowo|Oguta|Ohaji/Egbema|Okigwe|Orlu|Orsu|Oru East|Oru West|Owerri Municipal|Owerri North|Owerri West|Unuimo",
+  "Jigawa": "Auyo|Babura|Biriniwa|Birnin Kudu|Buji|Dutse|Gagarawa|Garki|Gumel|Guri|Gwaram|Gwiwa|Hadejia|Jahun|Kafin Hausa|Kaugama|Kazaure|Kiri Kasama|Kiyawa|Maigatari|Malam Madori|Miga|Ringim|Roni|Sule Tankarkar|Taura|Yankwashi",
+  "Kaduna": "Birnin Gwari|Chikun|Giwa|Igabi|Ikara|Jaba|Jema'a|Kachia|Kaduna North|Kaduna South|Kagarko|Kajuru|Kaura|Kauru|Kubau|Kudan|Lere|Makarfi|Sabon Gari|Sanga|Soba|Zangon Kataf|Zaria",
+  "Kano": "Ajingi|Albasu|Bagwai|Bebeji|Bichi|Bunkure|Dala|Dambatta|Dawakin Kudu|Dawakin Tofa|Doguwa|Fagge|Gabasawa|Garko|Garun Mallam|Gaya|Gezawa|Gwale|Gwarzo|Kabo|Kano Municipal|Karaye|Kibiya|Kiru|Kumbotso|Kunchi|Kura|Madobi|Makoda|Minjibir|Nasarawa|Rano|Rimin Gado|Rogo|Shanono|Sumaila|Takai|Tarauni|Tofa|Tsanyawa|Tudun Wada|Ungogo|Warawa|Wudil",
+  "Katsina": "Bakori|Batagarawa|Batsari|Baure|Bindawa|Charanchi|Dan Musa|Dandume|Danja|Daura|Dutsi|Dutsin Ma|Faskari|Funtua|Ingawa|Jibia|Kafur|Kaita|Kankara|Kankia|Katsina|Kurfi|Kusada|Mai'Adua|Malumfashi|Mani|Mashi|Matazu|Musawa|Rimi|Sabuwa|Safana|Sandamu|Zango",
+  "Kebbi": "Aleiro|Arewa|Argungu|Augie|Bagudo|Birnin Kebbi|Bunza|Dandi|Danko-Wasagu|Fakai|Gwandu|Jega|Kalgo|Koko/Besse|Maiyama|Ngaski|Sakaba|Shanga|Suru|Yauri|Zuru",
+  "Kogi": "Adavi|Ajaokuta|Ankpa|Bassa|Dekina|Ibaji|Idah|Igalamela Odolu|Ijumu|Kabba/Bunu|Kogi|Lokoja|Mopa Muro|Ofu|Ogori/Magongo|Okehi|Okene|Olamaboro|Omala|Yagba East|Yagba West",
+  "Kwara": "Asa|Baruten|Edu|Ekiti|Ifelodun|Ilorin East|Ilorin South|Ilorin West|Irepodun|Isin|Kaiama|Moro|Offa|Oke Ero|Oyun|Pategi",
+  "Lagos": "Agege|Ajeromi-Ifelodun|Alimosho|Amuwo-Odofin|Apapa|Badagry|Epe|Eti Osa|Ibeju-Lekki|Ifako-Ijaiye|Ikeja|Ikorodu|Kosofe|Lagos Island|Lagos Mainland|Mushin|Ojo|Oshodi-Isolo|Shomolu|Surulere",
+  "Nasarawa": "Akwanga|Awe|Doma|Karu|Keana|Keffi|Kokona|Lafia|Nasarawa|Nasarawa Egon|Obi|Toto|Wamba",
+  "Niger": "Agaie|Agwara|Bida|Borgu|Bosso|Chanchaga|Edati|Gbako|Gurara|Katcha|Kontagora|Lapai|Lavun|Magama|Mariga|Mashegu|Mokwa|Moya|Paikoro|Rafi|Rijau|Shiroro|Suleja|Tafa|Wushishi",
+  "Ogun": "Abeokuta North|Abeokuta South|Ado-Odo/Ota|Ewekoro|Ifo|Ijebu East|Ijebu North|Ijebu North East|Ijebu Ode|Ikenne|Imeko Afon|Ipokia|Obafemi Owode|Odeda|Odogbolu|Ogun Waterside|Remo North|Sagamu|Yewa North|Yewa South",
+  "Ondo": "Akoko North-East|Akoko North-West|Akoko South-East|Akoko South-West|Akure North|Akure South|Ese Odo|Idanre|Ifedore|Ilaje|Ile Oluji/Okeigbo|Irele|Odigbo|Okitipupa|Ondo East|Ondo West|Ose|Owo",
+  "Osun": "Aiyedaade|Aiyedire|Atakunmosa East|Atakunmosa West|Boluwaduro|Boripe|Ede North|Ede South|Egbedore|Ejigbo|Ife Central|Ife East|Ife North|Ife South|Ifedayo|Ifelodun|Ila|Ilesa East|Ilesa West|Irepodun|Irewole|Isokan|Iwo|Obokun|Odo Otin|Ola Oluwa|Olorunda|Oriade|Orolu|Osogbo",
+  "Oyo": "Afijio|Akinyele|Atiba|Atisbo|Egbeda|Ibadan North|Ibadan North-East|Ibadan North-West|Ibadan South-East|Ibadan South-West|Ibarapa Central|Ibarapa East|Ibarapa North|Ido|Irepo|Iseyin|Itesiwaju|Iwajowa|Kajola|Lagelu|Ogbomosho North|Ogbomosho South|Ogo Oluwa|Olorunsogo|Oluyole|Ona Ara|Orelope|Ori Ire|Oyo East|Oyo West|Saki East|Saki West|Surulere",
+  "Plateau": "Barkin Ladi|Bassa|Bokkos|Jos East|Jos North|Jos South|Kanam|Kanke|Langtang North|Langtang South|Mangu|Mikang|Pankshin|Qua'an Pan|Riyom|Shendam|Wase",
+  "Rivers": "Abua/Odual|Ahoada East|Ahoada West|Akuku-Toru|Andoni|Asari-Toru|Bonny|Degema|Eleme|Emuoha|Etche|Gokana|Ikwerre|Khana|Obio/Akpor|Ogba/Egbema/Ndoni|Ogu/Bolo|Okrika|Omuma|Opobo/Nkoro|Oyigbo|Port Harcourt|Tai",
+  "Sokoto": "Binji|Bodinga|Dange Shuni|Gada|Goronyo|Gudu|Gwadabawa|Illela|Isa|Kebbe|Kware|Rabah|Sabon Birni|Shagari|Silame|Sokoto North|Sokoto South|Tambuwal|Tangaza|Tureta|Wamako|Wurno|Yabo",
+  "Taraba": "Ardo Kola|Bali|Donga|Gashaka|Gassol|Ibi|Jalingo|Karim Lamido|Kurmi|Lau|Sardauna|Takum|Ussa|Wukari|Yorro|Zing",
+  "Yobe": "Bade|Bursari|Damaturu|Fika|Fune|Geidam|Gujba|Gulani|Jakusko|Karasuwa|Machina|Nangere|Nguru|Potiskum|Tarmuwa|Yunusari|Yusufari",
+  "Zamfara": "Anka|Bakura|Birnin Magaji/Kiyawa|Bukkuyum|Bungudu|Chafe|Gummi|Gusau|Kaura Namoda|Maradun|Maru|Shinkafi|Talata Mafara|Zurmi"
+};
+const STATES = Object.keys(NG);
+const stateLabel = s => s === 'FCT' ? 'Abuja (FCT)' : s;
+const lgasOf = s => NG[s] ? NG[s].split('|') : [];
+function stateOptions(sel, first) {
+  return `<option value="">${esc(first)}</option>` + STATES.map(s => `<option value="${esc(s)}"${s === sel ? ' selected' : ''}>${esc(stateLabel(s))}</option>`).join('');
+}
+function lgaOptions(state, sel, first) {
+  return `<option value="">${esc(first)}</option>` + lgasOf(state).map(a => `<option value="${esc(a)}"${a === sel ? ' selected' : ''}>${esc(a)}</option>`).join('');
+}
+// State, LGA and place fields for the add and edit forms. prefix is 'nl' or 'ed'.
+function locFields(prefix, l) {
+  l = l || {};
+  return `<div class="fg"><label for="${prefix}-state">State</label><select id="${prefix}-state" onchange="locStateChange('${prefix}')">${stateOptions(l.state, 'Choose a state')}</select></div>
+    <div class="fg"><label for="${prefix}-lga">Area (LGA)</label><select id="${prefix}-lga"${l.state ? '' : ' disabled'}>${lgaOptions(l.state, l.lga, l.state ? 'Choose an area' : 'Choose a state first')}</select></div>
+    <div class="fg span2"><label for="${prefix}-place">Market, street or landmark (optional)</label><input type="text" id="${prefix}-place" maxlength="60" value="${esc(l.place)}" placeholder="e.g. Ladipo Market"></div>`;
+}
+function locStateChange(prefix) {
+  const st = $(prefix + '-state').value, el = $(prefix + '-lga');
+  el.innerHTML = lgaOptions(st, '', st ? 'Choose an area' : 'Choose a state first');
+  el.disabled = !st;
+}
+function readLoc(prefix) {
+  return { state: $(prefix + '-state').value, lga: $(prefix + '-lga').value, place: $(prefix + '-place') ? $(prefix + '-place').value.trim() : '' };
 }
 // Day and night themes
 const SUN = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>';
@@ -773,7 +931,20 @@ const FRIENDLY = [
   [/listings_image_url_own_bucket/i, 'That photo link is not allowed. Please upload the photo again.'],
   [/Bucket not found/i, 'Photo storage is not set up yet. Please contact support.'],
   [/duplicate key|already exists/i, 'You have already done that.'],
-  [/Could not find the function|PGRST202|schema cache/i, 'Taré needs a database update. Run the newest SQL file (004) in Supabase: Dashboard > SQL Editor.'],
+  [/Could not find the function|PGRST202|schema cache|column .* does not exist/i, 'Taré needs a database update. Run the newest SQL file (005) in Supabase: Dashboard > SQL Editor.'],
+  [/location_required/i, 'Choose the state and the area (LGA).'],
+  [/ng_areas|state_lga_fkey|state_fkey/i, 'Choose the state and the area (LGA) from the lists.'],
+  [/too_many_photos|listings_photos_ok/i, 'A listing can have at most 4 photos.'],
+  [/review_not_allowed/i, 'You can rate a provider after you open one of their listings and view the contact details.'],
+  [/review_limit/i, 'You have written many reviews today. Please try again tomorrow.'],
+  [/rating_1_to_5/i, 'Tap a star rating from 1 to 5.'],
+  [/providers_only/i, 'Only service providers can do that.'],
+  [/already_verified/i, 'Your shop is already verified.'],
+  [/outside_nigeria/i, 'Your location seems to be outside Nigeria. Turn on Location (GPS) and try again at your shop.'],
+  [/shop_check_pending/i, 'Your shop photo is already waiting for review.'],
+  [/shop_check_limit/i, 'You have sent 3 shop photos today. Please try again tomorrow.'],
+  [/already_reviewed/i, 'This was already reviewed. Refresh the page.'],
+  [/admin_only/i, 'Only Taré admins can do that.'],
   [/not_your_listing/i, 'You can only edit your own listings.'],
   [/Password should be/i, 'Password needs at least 6 characters.'],
   [/valid email|invalid format/i, 'Please enter a valid email address.']
@@ -811,6 +982,7 @@ async function run(promise) {
   }
 }
 const PHOTO_BUCKET = 'listing-photos';
+const SHOP_BUCKET = 'shop-checks'; // private: only the provider and admins can open these photos
 const db = {
   getSession: () => run(sb.auth.getSession()),
   signUp: (email, password, full_name, role) => run(sb.auth.signUp({ email, password, options: { data: { full_name, role } } })),
@@ -824,7 +996,7 @@ const db = {
   recordView: id => run(sb.rpc('record_listing_view', { p_listing_id: id })),
   myStats: () => run(sb.rpc('my_listing_stats')),
   myListings: providerId => run(sb.from('listings').select('*').eq('provider_id', providerId).order('created_at', { ascending: false })),
-  createListing: fields => run(sb.rpc('create_listing', fields)),
+  createListing: fields => run(sb.rpc('create_listing_v2', fields)),
   deleteListing: id => run(sb.from('listings').delete().eq('id', id)),
   setListingActive: (id, active) => run(sb.from('listings').update({ is_active: active }).eq('id', id)),
   getContact: listingId => run(sb.rpc('get_listing_contact', { p_listing_id: listingId })),
@@ -835,7 +1007,22 @@ const db = {
   listingsByIds: ids => run(sb.from('listings').select('*').in('id', ids)),
   // Notes for deleted listings are cleared after 3 days
   clearExpiredSaved: (userId, cutoffIso) => run(sb.from('saved_listings').delete().eq('user_id', userId).lt('listing_deleted_at', cutoffIso)),
-  updateListing: fields => run(sb.rpc('update_listing', fields)),
+  updateListing: fields => run(sb.rpc('update_listing_v2', fields)),
+  // Reviews (migration 005)
+  providerReviews: (id, offset) => run(sb.rpc('get_provider_reviews', { p_provider: id, p_limit: 10, p_offset: offset || 0 })),
+  myReviewStatus: id => run(sb.rpc('my_review_status', { p_provider: id })),
+  submitReview: (id, rating, comment) => run(sb.rpc('submit_review', { p_provider: id, p_rating: rating, p_comment: comment })),
+  deleteMyReview: id => run(sb.rpc('delete_my_review', { p_provider: id })),
+  adminReviews: () => run(sb.rpc('admin_recent_reviews')),
+  adminHideReview: (id, hidden) => run(sb.rpc('admin_set_review_hidden', { p_id: id, p_hidden: hidden })),
+  // Verified shop (migration 005)
+  myShopCheck: () => run(sb.rpc('my_shop_check')),
+  submitShopCheck: fields => run(sb.rpc('submit_shop_check', fields)),
+  adminShopChecks: () => run(sb.rpc('admin_shop_checks')),
+  adminReviewShopCheck: (id, approve, reason) => run(sb.rpc('admin_review_shop_check', { p_id: id, p_approve: approve, p_reason: reason })),
+  adminRemoveBadge: id => run(sb.rpc('admin_remove_badge', { p_provider: id })),
+  shopPhotoLinks: paths => run(sb.storage.from(SHOP_BUCKET).createSignedUrls(paths, 3600)),
+  removeShopPhoto: path => run(sb.storage.from(SHOP_BUCKET).remove([path])),
   report: (listingId, userId, reason, note) => run(sb.from('reports').insert({ listing_id: listingId, reporter_id: userId, reason, note: note || null })),
   adminReports: () => run(sb.from('reports').select('id, reason, note, created_at, listing_id, listings(id, title, provider_name, city, removed_by_admin)').eq('status', 'open').order('created_at', { ascending: true })),
   adminSetRemoved: (reportId, listingId, remove) => run(sb.rpc('admin_set_listing_removed', { p_report_id: reportId, p_listing_id: listingId, p_remove: remove })),
@@ -845,15 +1032,16 @@ const db = {
   listingById: id => run(sb.from('listings').select('*').eq('id', id).maybeSingle()),
   // Uploads a photo. Tries a second time by itself if the first try drops.
   // Storage errors keep their technical details, so a real problem is never shown as "no internet".
-  async uploadPhoto(userId, blob) {
+  async uploadPhoto(userId, blob, bucket) {
+    bucket = bucket || PHOTO_BUCKET;
     const type = blob.type || 'image/jpeg';
     const ext = type === 'image/png' ? '.png' : type === 'image/webp' ? '.webp' : '.jpg';
     let last = '';
     for (let attempt = 1; attempt <= 2; attempt++) {
       const path = userId + '/' + Date.now() + '-' + attempt + ext;
       try {
-        const { error } = await sb.storage.from(PHOTO_BUCKET).upload(path, blob, { contentType: type, upsert: false });
-        if (!error) return { data: sb.storage.from(PHOTO_BUCKET).getPublicUrl(path).data.publicUrl };
+        const { error } = await sb.storage.from(bucket).upload(path, blob, { contentType: type, upsert: false });
+        if (!error) return { data: bucket === PHOTO_BUCKET ? sb.storage.from(bucket).getPublicUrl(path).data.publicUrl : path };
         console.warn('[Tare photo] upload error, try ' + attempt, error);
         last = error;
       } catch (e) {
@@ -866,11 +1054,12 @@ const db = {
     }
     return { error: photoError(last, blob) };
   },
-  // Deletes a photo given its public link. Ignores empty or outside links.
-  removePhoto(url) {
+  // Deletes one or more photos given their public links. Ignores empty or outside links.
+  removePhoto(urls) {
     const marker = '/' + PHOTO_BUCKET + '/';
-    if (!url || url.indexOf(marker) === -1) return Promise.resolve({});
-    return run(sb.storage.from(PHOTO_BUCKET).remove([decodeURIComponent(url.split(marker)[1])]));
+    const paths = [].concat(urls || []).filter(u => u && u.indexOf(marker) !== -1).map(u => decodeURIComponent(u.split(marker)[1]));
+    if (!paths.length) return Promise.resolve({});
+    return run(sb.storage.from(PHOTO_BUCKET).remove(paths));
   }
 };
 
@@ -905,10 +1094,18 @@ async function loadListings(force) {
 }
 const plural = (n, word) => n.toLocaleString('en-NG') + ' ' + word + (n === 1 ? '' : 's');
 
+// Photos of a listing, cover first (older rows only have image_url)
+const photosOf = l => (l.photos && l.photos.length) ? l.photos : (l.image_url ? [l.image_url] : []);
+const VBADGE = '<span class="vbadge" title="Taré checked a live photo of this shop at its location">✓ Verified shop</span>';
+// Star text such as ★★★★☆ for a rating from 1 to 5 (rounded to the nearest whole star)
+const starText = r => { const n = Math.max(0, Math.min(5, Math.round(Number(r) || 0))); return '★'.repeat(n) + '☆'.repeat(5 - n); };
+const ratingHtml = (r, n) => Number(n) > 0 ? `<span class="rate" aria-label="Rated ${Number(r).toFixed(1)} out of 5 from ${plural(Number(n), 'review')}"><span class="stars" aria-hidden="true">★</span> <b>${Number(r).toFixed(1)}</b> (${Number(n)})</span>` : '';
 function card(l) {
   const ev = l.vehicle_category.startsWith('ev_');
+  const np = photosOf(l).length;
+  const meta = (l.provider_verified ? VBADGE : '') + ratingHtml(l.provider_rating, l.provider_reviews);
   return `<div class="lc ${catClass(l.vehicle_category)}" role="button" tabindex="0" aria-label="${esc(l.title)}" onclick="openList('${l.id}')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openList('${l.id}')}">
-    <div class="lc-img">${l.image_url ? `<img src="${esc(l.image_url)}" alt="" loading="lazy" decoding="async">` : vicon(l.vehicle_category)}</div>
+    <div class="lc-img">${l.image_url ? `<img src="${esc(l.image_url)}" alt="" loading="lazy" decoding="async">${np > 1 ? `<span class="pcount" aria-label="${np} photos">📷 ${np}</span>` : ''}` : vicon(l.vehicle_category)}</div>
     <div class="lc-body">
       <div class="tags">
         <span class="tag t-type">${l.type === 'part' ? 'Spare Part' : 'Repair'}</span>
@@ -918,6 +1115,7 @@ function card(l) {
       </div>
       <div class="lc-name">${esc(l.title)}</div>
       <div class="lc-prov">📍 ${esc(l.provider_name || 'Provider')}${l.city ? ' · ' + esc(l.city) : ''}</div>
+      ${meta ? `<div class="lc-meta">${meta}</div>` : ''}
       <div class="lc-foot"><span class="lc-price">${money(l.price)}</span></div>
     </div>
   </div>`;
@@ -948,7 +1146,17 @@ function renderHome() {
   $('featured-grid').innerHTML = items.length ? items.map(card).join('')
     : '<div class="empty">No listings yet. Service providers can sign up and add the first one.</div>';
 }
-function clearChecks() { document.querySelectorAll('.filters input').forEach(c => c.checked = false); $('cat-q').value = ''; $('cat-sort').value = 'best'; }
+function clearChecks() {
+  document.querySelectorAll('.filters input').forEach(c => c.checked = false);
+  $('cat-q').value = ''; $('cat-sort').value = 'best';
+  $('f-state').value = ''; fillLgaFilter();
+}
+function fillLgaFilter() {
+  const st = $('f-state').value, el = $('f-lga');
+  el.innerHTML = lgaOptions(st, '', 'All areas');
+  el.disabled = !st;
+}
+function fStateChange() { fillLgaFilter(); af(); }
 async function fc(c) {
   clearChecks();
   const cb = document.querySelector('.filters input[value="' + c + '"]');
@@ -972,7 +1180,8 @@ function catQuery() {
   const cats = [...document.querySelectorAll('.filters input[data-g="cat"]:checked')].map(x => x.value);
   const types = [...document.querySelectorAll('.filters input[data-g="type"]:checked')].map(x => x.value);
   const q = $('cat-q').value.trim().slice(0, 100);
-  return { p_q: q || null, p_categories: cats.length ? cats : null, p_types: types.length ? types : null, p_sort: $('cat-sort').value || 'best' };
+  return { p_q: q || null, p_categories: cats.length ? cats : null, p_types: types.length ? types : null, p_sort: $('cat-sort').value || 'best',
+    p_state: $('f-state').value || null, p_lga: $('f-lga').value || null, p_verified: !!document.querySelector('.filters input[data-g="ver"]:checked') };
 }
 async function runSearch(reset) {
   if (!sb) return;
@@ -1000,14 +1209,16 @@ async function runSearch(reset) {
   if (reset) $('cat-grid').innerHTML = CAT.items.length ? rows.map(card).join('') : catEmpty();
   else $('cat-grid').insertAdjacentHTML('beforeend', rows.map(card).join('')); // keeps the cards already on screen
   const shown = CAT.items.length, left = Math.max(0, CAT.total - shown);
-  $('rcount').textContent = !CAT.total ? '' : left ? 'Showing ' + shown + ' of ' + plural(CAT.total, 'listing') : plural(CAT.total, 'listing') + ' found';
+  const where = $('f-lga').value ? ' in ' + $('f-lga').value + ', ' + stateLabel($('f-state').value) : $('f-state').value ? ' in ' + stateLabel($('f-state').value) : '';
+  $('rcount').textContent = !CAT.total ? '' : left ? 'Showing ' + shown + ' of ' + plural(CAT.total, 'listing') + where : plural(CAT.total, 'listing') + ' found' + where;
   more.innerHTML = left && rows.length ? `<button class="btn btn-o" onclick="runSearch(false)">Load ${Math.min(left, PAGE)} more</button>` : '';
 }
 function catEmpty() {
   const q = $('cat-q').value.trim();
-  const filtered = document.querySelector('.filters input:checked');
+  const filtered = document.querySelector('.filters input:checked') || $('f-state').value;
   if (!q && !filtered) return '<div class="empty">No listings yet. Service providers can sign up and add the first one.</div>';
-  return `<div class="empty">${q ? 'Nothing matches "' + esc(q) + '". Check the spelling or try fewer words.' : 'No listings match these filters yet.'}<br><button class="btn btn-o" style="margin-top:12px" onclick="clearF()">Clear search and filters</button></div>`;
+  const place = $('f-state').value ? ' Try All areas, or a nearby state.' : '';
+  return `<div class="empty">${q ? 'Nothing matches "' + esc(q) + '". Check the spelling or try fewer words.' + place : 'No listings match these filters yet.' + place}<br><button class="btn btn-o" style="margin-top:12px" onclick="clearF()">Clear search and filters</button></div>`;
 }
 function clearF() { clearChecks(); af(); }
 
@@ -1048,8 +1259,11 @@ async function renderProvider() {
       <div style="min-width:0">
         <h1>${name}${isNew ? '<span class="pill">New on Taré</span>' : ''}</h1>
         <div class="meta">${p.city ? '📍 ' + esc(p.city) + ' · ' : ''}On Taré since ${esc(monthYear(p.member_since))}</div>
+        ${p.shop_verified_at || Number(p.review_count) ? `<div class="lc-meta" style="margin:8px 0 0">${p.shop_verified_at ? VBADGE : ''}${ratingHtml(p.avg_rating, p.review_count)}</div>` : ''}
+        ${p.shop_verified_at ? `<div class="meta" style="font-size:12px">Shop checked by Taré in ${esc(monthYear(p.shop_verified_at))}</div>` : ''}
       </div>
     </div>
+    ${p.shop_verified_at && profile && profile.is_admin ? `<button class="linkbtn" style="margin:-10px 0 8px" onclick="adminRemoveBadge('${p.provider_id}',this)">Admin: remove the Verified badge</button>` : ''}
     ${canShare() ? `<button class="btn btn-o" style="width:auto;margin:-6px 0 16px" onclick="shareLink('provider','${p.provider_id}',this)">🔗 Share this page</button>` : ''}
     ${mine ? '<div class="tip" style="margin:-6px 0 16px">This is how customers see your page. Your phone and address show only inside each listing, to logged-in users.</div>' : ''}
     <div class="dg">
@@ -1060,8 +1274,64 @@ async function renderProvider() {
     <div class="ds"><h2>Listings from ${name}</h2>
       <div class="lg" id="prov-grid">${lr.error ? errorHtml(lr.error, 'renderProvider()') : rows.length ? rows.map(card).join('') : '<div class="empty">No active listings right now.</div>'}</div>
       <div class="more" id="prov-more">${PROV.total > rows.length ? `<button class="btn btn-o" onclick="provMore(this)">Load ${Math.min(PROV.total - rows.length, PAGE)} more</button>` : ''}</div>
-    </div>`;
+    </div>
+    <div class="ds" id="prov-reviews">${loadingHtml('Loading reviews...')}</div>`;
   countUp(el);
+  PROV.page = p;
+  await renderProviderReviews(seq);
+}
+// Reviews on a provider page: summary bars, the newest 10, and a button to write or change your own
+async function renderProviderReviews(seq) {
+  const p = PROV.page, box = $('prov-reviews');
+  if (!p || !box) return;
+  const mine = user && user.id === p.provider_id;
+  const [rr, st] = await Promise.all([
+    db.providerReviews(p.provider_id, 0),
+    user && !mine ? db.myReviewStatus(p.provider_id) : Promise.resolve(null)
+  ]);
+  if (seq !== PROV.seq || !$('prov-reviews')) return;
+  if (rr.error) { box.innerHTML = '<h2>Reviews</h2>' + errorHtml(rr.error, 'renderProviderReviews(PROV.seq)'); return; }
+  const n = Number(p.review_count) || 0;
+  PROV.reviews = rr.data || [];
+  const s = st && st.data && st.data[0];
+  let action = '';
+  if (!user) action = `<p class="tip" style="margin:0 0 12px">Customers who contacted this provider can leave a review. <button class="linkbtn" style="padding:0;min-height:0" onclick="openAuth('login')">Log in</button></p>`;
+  else if (mine) action = '<p class="tip" style="margin:0 0 12px">Only customers who viewed your contact details can review you. Reviews cannot be removed by providers. If one breaks the rules, contact Taré.</p>';
+  else if (s && s.can_review) action = `<button class="btn btn-p" style="margin-bottom:14px" onclick="openReview('${p.provider_id}')">${s.rating ? '✏️ Change your review' : '⭐ Write a review'}</button>`;
+  else if (s) action = '<p class="tip" style="margin:0 0 12px">You can review this provider after you open one of their listings and view the contact details.</p>';
+  const bars = n ? `<div class="rsum"><div><div class="rsum-big">${Number(p.avg_rating).toFixed(1)}</div><div class="stars" aria-hidden="true">${starText(p.avg_rating)}</div><div class="rate">${plural(n, 'review')}</div></div>
+    <div class="rbars" aria-hidden="true">${[5, 4, 3, 2, 1].map(k => { const c = Number(p['stars_' + k]) || 0; return `<div class="rbar">${k} ★<i><b style="width:${Math.round(c * 100 / n)}%"></b></i>${c}</div>`; }).join('')}</div></div>` : '';
+  box.innerHTML = `<h2>Reviews${n ? ' (' + n + ')' : ''}</h2>${bars}${action}
+    <div id="rev-list">${PROV.reviews.length ? PROV.reviews.map(reviewHtml).join('') : '<div class="empty" style="padding:24px">No reviews yet.</div>'}</div>
+    <div class="more" id="rev-more" style="margin-top:12px">${n > PROV.reviews.length && PROV.reviews.length >= 10 ? '<button class="btn btn-o" onclick="moreReviews(this)">More reviews</button>' : ''}</div>`;
+}
+function reviewHtml(r) {
+  const edited = r.updated_at && r.created_at && new Date(r.updated_at) - new Date(r.created_at) > 60000;
+  return `<div class="rev"><div class="rev-h"><b>${esc(r.reviewer)}${r.mine ? ' (you)' : ''}</b><span>${esc(shortDate(r.created_at))}${edited ? ' · edited' : ''}</span></div>
+    <div class="stars" aria-label="${Number(r.rating)} out of 5 stars">${starText(r.rating)}</div>
+    ${r.comment ? `<p>${esc(r.comment)}</p>` : ''}
+    ${r.listing_title ? `<div class="meta">About: ${esc(r.listing_title)}</div>` : ''}</div>`;
+}
+const shortDate = d => { try { return new Date(d).toLocaleDateString('en-NG', { day: 'numeric', month: 'short', year: 'numeric' }); } catch (e) { return ''; } };
+async function moreReviews(btn) {
+  const seq = PROV.seq;
+  busy(btn, true, 'Loading...');
+  const { data, error } = await db.providerReviews(PROV.page.provider_id, PROV.reviews.length);
+  if (seq !== PROV.seq) return;
+  if (error) { busy(btn, false); toast(error); return; }
+  const rows = data || [];
+  PROV.reviews = PROV.reviews.concat(rows);
+  $('rev-list').insertAdjacentHTML('beforeend', rows.map(reviewHtml).join(''));
+  $('rev-more').innerHTML = rows.length >= 10 && Number(PROV.page.review_count) > PROV.reviews.length ? '<button class="btn btn-o" onclick="moreReviews(this)">More reviews</button>' : '';
+}
+async function adminRemoveBadge(id, btn) {
+  if (!(await confirmBox('Remove the Verified badge?', 'The provider loses the badge straight away and can apply again with a new shop photo.', 'Remove badge'))) return;
+  busy(btn, true, 'Removing...');
+  const { error } = await db.adminRemoveBadge(id);
+  if (error) { busy(btn, false); toast(error); return; }
+  staleListings();
+  toast('Badge removed.');
+  await renderProvider();
 }
 async function provMore(btn) {
   const seq = PROV.seq;
@@ -1096,7 +1366,8 @@ async function openFromLink() {
   if (m[1] === 'provider') { await openProvider(m[2]); return; }
   const { data, error } = await db.listingById(m[2]);
   if (error || !data) { toast('That listing is no longer available.'); return; }
-  remember([data]);
+  const full = await db.search({ p_ids: [data.id], p_limit: 1 }); // adds the provider's badge and stars
+  remember(full.data && full.data.length ? full.data : [data]);
   await openList(data.id);
 }
 
@@ -1110,9 +1381,16 @@ async function openList(id) {
   if (!VIEWED.has(id) && !(user && user.id === l.provider_id)) { VIEWED.add(id); db.recordView(id); }
   const onThisProvider = curPage === 'provider' && PROV.id === l.provider_id;
   const who = esc(l.provider_name || 'Provider') + (l.city ? ' · ' + esc(l.city) : '');
+  const ph = photosOf(l);
+  const trust = (l.provider_verified ? VBADGE : '') + ratingHtml(l.provider_rating, l.provider_reviews);
+  // One photo: a plain picture. More: swipe between them, with arrows and a counter.
+  const media = ph.length > 1
+    ? `<div class="gal" id="gal" onscroll="galCount()" aria-label="Photos, swipe for more">${ph.map((u, i) => `<img src="${esc(u)}" alt="${esc(l.title)}, photo ${i + 1} of ${ph.length}"${i ? ' loading="lazy"' : ''}>`).join('')}</div>
+       <div class="gal-bar"><button type="button" onclick="galGo(-1)" aria-label="Previous photo">‹</button><span id="gal-n" aria-live="polite">Photo 1 of ${ph.length}</span><button type="button" onclick="galGo(1)" aria-label="Next photo">›</button></div>`
+    : `<div class="lm-img ${catClass(l.vehicle_category)}">${ph.length ? `<img src="${esc(ph[0])}" alt="${esc(l.title)}">` : vicon(l.vehicle_category)}</div>`;
 
   $('list-body').innerHTML = `
-    <div class="lm-img ${catClass(l.vehicle_category)}">${l.image_url ? `<img src="${esc(l.image_url)}" alt="${esc(l.title)}">` : vicon(l.vehicle_category)}</div>
+    ${media}
     <div class="tags" style="margin-bottom:8px">
       <span class="tag t-type">${l.type === 'part' ? 'Spare Part' : 'Repair Service'}</span>
       ${ev ? '<span class="tag t-ev">⚡ EV</span>' : ''}
@@ -1120,7 +1398,7 @@ async function openList(id) {
     </div>
     <h2 style="font-size:19px;font-weight:700;margin-bottom:5px">${esc(l.title)}</h2>
     ${l.provider_id && !onThisProvider
-      ? `<button class="prov-link" onclick="openProvider('${l.provider_id}')">📍 ${who}<span>See all listings from this provider ›</span></button>`
+      ? `<button class="prov-link" onclick="openProvider('${l.provider_id}')">📍 ${who}${trust ? `<span class="lc-meta" style="margin:6px 0 0">${trust}</span>` : ''}<span>See this provider's page and reviews ›</span></button>`
       : `<p style="font-size:13px;color:var(--muted);margin-bottom:10px">📍 ${who}</p>`}
     <p style="font-size:13px;line-height:1.6;margin-bottom:14px">${esc(l.description || 'No description provided.')}</p>
     <div style="margin-bottom:16px"><span style="font-size:20px;font-weight:700;color:var(--primary)">${money(l.price)}</span></div>
@@ -1165,7 +1443,9 @@ async function openList(id) {
       '</div>';
   }
   if (user.id !== l.provider_id) {
-    $('report-box').innerHTML = `<button class="linkbtn" onclick="openReport('${l.id}')">Report this listing</button>`;
+    // Revealing the contact details is what makes a person able to review this provider
+    const rateBtn = c ? `<button class="btn btn-o" style="width:100%;margin-top:12px" onclick="openReview('${l.provider_id}')">⭐ Dealt with this provider? Rate them</button>` : '';
+    $('report-box').innerHTML = `${rateBtn}<button class="linkbtn" onclick="openReport('${l.id}')">Report this listing</button>`;
   }
   if (savedRes) {
     const isSaved = !!(savedRes.data);
@@ -1173,6 +1453,72 @@ async function openList(id) {
   }
 }
 function closeList() { $('list-ov').classList.remove('open'); }
+function galCount() {
+  const g = $('gal'); if (!g) return;
+  const i = Math.round(g.scrollLeft / Math.max(1, g.clientWidth));
+  $('gal-n').textContent = 'Photo ' + (i + 1) + ' of ' + g.children.length;
+}
+function galGo(d) {
+  const g = $('gal'); if (!g) return;
+  const n = g.children.length, i = Math.round(g.scrollLeft / Math.max(1, g.clientWidth));
+  g.scrollTo({ left: ((i + d + n) % n) * g.clientWidth, behavior: 'smooth' });
+}
+
+// ---------- REVIEWS ----------
+const RV = { provider: null, rating: 0 };
+async function openReview(providerId) {
+  if (!user) { openAuth('login'); return; }
+  RV.provider = providerId; RV.rating = 0;
+  const l = [...CACHE.values()].find(x => x.provider_id === providerId);
+  const pname = (PROV.page && PROV.page.provider_id === providerId && PROV.page.name) || (l && l.provider_name) || 'this provider';
+  $('review-sub').textContent = 'How was your experience with ' + pname + '? Your first name and the first letter of your last name show with your review.';
+  $('review-body').innerHTML = loadingHtml('Loading...');
+  closeList();
+  $('review-ov').classList.add('open');
+  const { data, error } = await db.myReviewStatus(providerId);
+  if (!$('review-ov').classList.contains('open')) return;
+  if (error) { $('review-body').innerHTML = errorHtml(error, `openReview('${providerId}')`); return; }
+  const st = (data && data[0]) || {};
+  if (!st.can_review) { $('review-body').innerHTML = '<div class="empty" style="padding:20px">You can rate this provider after you open one of their listings and view the contact details.</div>'; return; }
+  RV.rating = Number(st.rating) || 0;
+  $('review-body').innerHTML = `
+    <div style="font-size:13px;font-weight:700;margin-bottom:6px" id="rv-lbl">Your rating</div>
+    <div class="starpick" role="radiogroup" aria-labelledby="rv-lbl">${[1, 2, 3, 4, 5].map(k => `<button type="button" role="radio" aria-checked="false" aria-label="${k} star${k > 1 ? 's' : ''}" data-k="${k}" onclick="pickStar(${k})">★</button>`).join('')}</div>
+    <div class="fg"><label for="rv-text">What happened? (optional)</label><textarea id="rv-text" maxlength="500" placeholder="Was the part genuine? Was the work done well and on time? Was the price fair?">${esc(st.comment)}</textarea></div>
+    <div class="tip" style="margin:-4px 0 14px">Be fair and honest. Do not share phone numbers or insults. Taré may hide reviews that break these rules.</div>
+    <button class="btn btn-p" id="rv-btn" style="width:100%;padding:13px" onclick="sendReview()">${st.rating ? 'Save changes' : 'Post review'}</button>
+    ${st.rating ? '<button class="btn btn-d" id="rv-del" onclick="deleteReview()">Delete my review</button>' : ''}`;
+  pickStar(RV.rating);
+}
+function closeReview() { $('review-ov').classList.remove('open'); }
+function pickStar(k) {
+  RV.rating = k;
+  document.querySelectorAll('.starpick button').forEach(b => {
+    const n = Number(b.dataset.k);
+    b.classList.toggle('on', n <= k);
+    b.setAttribute('aria-checked', n === k ? 'true' : 'false');
+  });
+}
+async function afterReviewChange(msg) {
+  closeReview(); staleListings(); toast(msg);
+  if (curPage === 'provider' && PROV.id === RV.provider) await renderProvider();
+}
+async function sendReview() {
+  if (!RV.rating) { toast('Tap a star rating from 1 to 5.'); return; }
+  const btn = $('rv-btn'); busy(btn, true, 'Posting...');
+  const { error } = await db.submitReview(RV.provider, RV.rating, $('rv-text').value.trim());
+  busy(btn, false);
+  if (error) { toast(error); return; }
+  await afterReviewChange('Thank you. Your review is posted.');
+}
+async function deleteReview() {
+  if (!(await confirmBox('Delete your review?', 'Your stars and comment will be removed. You can write a new one later.', 'Delete'))) return;
+  const btn = $('rv-del'); busy(btn, true, 'Deleting...');
+  const { error } = await db.deleteMyReview(RV.provider);
+  busy(btn, false);
+  if (error) { toast(error); return; }
+  await afterReviewChange('Your review was deleted.');
+}
 
 async function toggleSave(id, btn) {
   const wasSaved = btn.dataset.saved === '1';
@@ -1200,19 +1546,20 @@ async function submitReport() {
   const { error } = await db.report(reportingId, user.id, $('rp-reason').value, $('rp-note').value.trim());
   busy(btn, false);
   closeReport();
-  if (error) { toast(error === 'You have already done that.' ? 'You already reported this listing. Thank you.' : error); return; }
+  if (error) { toast(error === 'You have already done that.' ? 'You already reported this listing and Taré is still looking at it. Thank you.' : error); return; }
   toast('Thank you. Taré will review this listing.');
 }
 
 // ---------- EDIT A LISTING ----------
-let editingId = null, editingPhoto = null;
+let editingId = null, editingPhotos = [];
 function catOptions(sel) {
   return CATS.map(([v, name]) => `<option value="${v}"${v === sel ? ' selected' : ''}>${v.startsWith('ev_') ? '⚡ ' : ''}${esc(name)}</option>`).join('');
 }
 async function openEdit(id) {
   const l = EXTRA.find(x => x.id === id);
   if (!l) return;
-  editingId = id; editingPhoto = l.image_url || null;
+  editingId = id; editingPhotos = photosOf(l).slice();
+  PICKS.ed = editingPhotos.map(url => ({ url }));
   $('edit-body').innerHTML = loadingHtml('Loading...');
   $('edit-ov').classList.add('open');
   const { data, error } = await db.getContact(id); // the owner always sees their own contacts
@@ -1225,13 +1572,13 @@ async function openEdit(id) {
       <div class="fg"><label for="ed-type">Type</label><select id="ed-type"><option value="part"${l.type === 'part' ? ' selected' : ''}>Spare Part</option><option value="repair"${l.type === 'repair' ? ' selected' : ''}>Repair Service</option></select></div>
       <div class="fg"><label for="ed-cat">Vehicle category</label><select id="ed-cat">${catOptions(l.vehicle_category)}</select></div>
       <div class="fg"><label for="ed-price">Price in Naira (optional)</label><input type="number" id="ed-price" min="0" inputmode="numeric" value="${l.price == null ? '' : Math.round(Number(l.price))}"></div>
-      <div class="fg"><label for="ed-city">City / Area</label><input type="text" id="ed-city" maxlength="60" value="${esc(l.city)}"></div>
+      ${locFields('ed', l)}
+      ${!l.state && l.city ? `<div class="tip span2" style="margin:-6px 0 12px">Old location text: "${esc(l.city)}". Choose the state and area above.</div>` : ''}
       <div class="fg span2"><label for="ed-desc">Description</label><input type="text" id="ed-desc" maxlength="1000" value="${esc(l.description)}"></div>
       <div class="fg"><label for="ed-phone">Phone</label><input type="tel" id="ed-phone" maxlength="20" value="${esc(c.phone)}"></div>
       <div class="fg"><label for="ed-wa">WhatsApp</label><input type="tel" id="ed-wa" maxlength="20" value="${esc(c.whatsapp)}"></div>
       <div class="fg span2"><label for="ed-addr">Shop / Workshop address</label><input type="text" id="ed-addr" maxlength="200" value="${esc(c.address)}"></div>
-      <div class="fg span2"><label for="ed-photo">${l.image_url ? 'Replace photo (optional)' : 'Photo (optional)'}</label><input type="file" id="ed-photo" accept="image/*">
-        ${l.image_url ? '<label class="fo" style="margin-top:6px"><input type="checkbox" id="ed-rm"> Remove the current photo</label>' : ''}</div>
+      ${photoField('ed')}
     </div>
     <button class="btn btn-p" id="ed-btn" style="width:100%;padding:13px" onclick="saveEdit()">Save changes</button>`;
 }
@@ -1241,31 +1588,23 @@ async function saveEdit() {
   if (!title || !phone) { toast('Listing name and phone are required.'); return; }
   const price = $('ed-price').value;
   if (price && Number(price) < 0) { toast('Price cannot be negative.'); return; }
+  const loc = readLoc('ed');
+  if (!loc.state || !loc.lga) { toast('Choose the state and the area (LGA).'); return; }
+  if (PICKS.ed.some(x => x.file && !x.preview)) { toast('A photo is still opening. Wait a moment and try again.'); return; }
   const btn = $('ed-btn');
-  const file = $('ed-photo').files[0];
-  const rm = !!($('ed-rm') && $('ed-rm').checked);
-  let newUrl = null;
-  if (file) {
-    if (/hei[cf]/i.test(file.type) || /\.hei[cf]$/i.test(file.name)) {
-      toast('This photo is in HEIC format, which phones cannot read here. Take a screenshot of it, or choose a JPEG or PNG photo.'); return;
-    }
-    busy(btn, true, 'Uploading photo...');
-    let blob;
-    try { blob = await preparePhoto(file); } catch (err) { busy(btn, false); toast(err.message); return; }
-    const up = await db.uploadPhoto(user.id, blob);
-    if (up.error) { busy(btn, false); toast('Photo upload failed. ' + up.error, 12000); return; }
-    newUrl = up.data;
-  }
   busy(btn, true, 'Saving...');
+  const up = await uploadPicks('ed', btn);
+  if (up.error) { busy(btn, false); toast(up.error, 12000); return; }
+  btn.textContent = 'Saving...';
   const { error } = await db.updateListing({
     p_id: editingId, p_title: title, p_type: $('ed-type').value, p_vehicle_category: $('ed-cat').value,
-    p_price: price ? Number(price) : null, p_description: $('ed-desc').value.trim(), p_city: $('ed-city').value.trim(),
-    p_image_url: newUrl, p_remove_image: rm && !newUrl,
+    p_price: price ? Number(price) : null, p_description: $('ed-desc').value.trim(),
+    p_state: loc.state, p_lga: loc.lga, p_place: loc.place, p_photos: up.urls,
     p_phone: phone, p_whatsapp: $('ed-wa').value.trim(), p_address: $('ed-addr').value.trim()
   });
   busy(btn, false);
-  if (error) { if (newUrl) await db.removePhoto(newUrl); toast('Could not save. ' + error); return; }
-  if ((newUrl || rm) && editingPhoto) await db.removePhoto(editingPhoto); // delete the old photo file
+  if (error) { await db.removePhoto(up.uploaded); toast('Could not save. ' + error); return; }
+  await db.removePhoto(editingPhotos.filter(u => !up.urls.includes(u))); // delete photo files that were taken out
   closeEdit();
   staleListings();
   toast('Listing updated.');
@@ -1345,7 +1684,65 @@ async function adminHtml() {
         <button class="btn btn-o" onclick="adminAct(${r.id},'${r.listing_id}',false,this)">Dismiss</button>
       </div></div>`;
   });
-  return `<div class="ds"><h2>Reports to review (${items.length})</h2>${items.length ? items.join('') : '<div class="empty" style="padding:24px">No open reports.</div>'}</div>` + await removedHtml();
+  const [shops, removed, reviews] = await Promise.all([shopChecksHtml(), removedHtml(), adminReviewsHtml()]);
+  return shops + `<div class="ds"><h2>Reports to review (${items.length})</h2>${items.length ? items.join('') : '<div class="empty" style="padding:24px">No open reports.</div>'}</div>` + removed + reviews;
+}
+// Admin: live shop photos waiting for a Verified badge decision
+const REJECT = { not_a_shop: 'Photo does not show a shop or workshop', unclear: 'Photo too dark or blurry', location: 'Location does not match the address', other: 'Could not confirm for another reason' };
+async function shopChecksHtml() {
+  const { data, error } = await db.adminShopChecks();
+  if (error) return `<div class="ds"><h2>Shop checks</h2>${errorHtml(error, 'renderDash()')}</div>`;
+  const rows = data || [];
+  const links = {};
+  if (rows.length) {
+    const r = await db.shopPhotoLinks(rows.map(x => x.photo_path));
+    (r.data || []).forEach(x => { if (x && x.signedUrl) links[x.path] = x.signedUrl; });
+  }
+  const items = rows.map(c => {
+    const mins = c.photo_taken_at ? Math.max(0, Math.round((new Date(c.created_at) - new Date(c.photo_taken_at)) / 60000)) : null;
+    const map = 'https://www.google.com/maps?q=' + Number(c.lat).toFixed(6) + ',' + Number(c.lng).toFixed(6);
+    return `<div class="rep vcheck">
+      ${links[c.photo_path] ? `<a href="${esc(links[c.photo_path])}" target="_blank" rel="noopener"><img src="${esc(links[c.photo_path])}" alt="Shop photo from ${esc(c.provider_name)}"></a>` : '<div class="tip">Photo could not be loaded.</div>'}
+      <h3><button class="linkbtn" style="padding:0;min-height:0;font-size:15px;font-weight:800;color:var(--link)" onclick="openProvider('${c.provider_id}')">${esc(c.provider_name || 'Provider')}</button></h3>
+      <div class="meta">Sent ${esc(shortDate(c.created_at))}${mins != null ? ' · photo taken ' + (mins < 1 ? 'just before sending' : mins + ' min before sending') : ''} · location accurate to about ${Number(c.accuracy_m) || '?'} m · ${Number(c.listing_count)} listing(s)</div>
+      ${c.note ? `<p style="font-size:14px;margin-bottom:6px">Landmark: ${esc(c.note)}</p>` : ''}
+      <p style="font-size:13px;margin-bottom:8px;color:var(--muted)">Address on their listings: ${esc(c.listing_addresses || 'none given')}</p>
+      <p style="margin-bottom:10px"><a href="${esc(map)}" target="_blank" rel="noopener" style="font-weight:800">📍 Open the photo's location in Google Maps ›</a></p>
+      <div class="fg" style="margin-bottom:10px"><label for="rj-${c.id}">If you reject, why?</label><select id="rj-${c.id}">${Object.entries(REJECT).map(([k, v]) => `<option value="${k}">${esc(v)}</option>`).join('')}</select></div>
+      <div class="acts">
+        <button class="btn btn-p" onclick="adminShop(${c.id},true,this)">✓ Approve badge</button>
+        <button class="btn btn-o" onclick="adminShop(${c.id},false,this)">Reject</button>
+      </div></div>`;
+  });
+  return `<div class="ds"><h2>Shop checks to review (${items.length})</h2>${items.length ? '<p class="tip" style="margin:0 0 10px">Approve only if the photo shows a real shop or workshop and the map pin matches the address they gave.</p>' + items.join('') : '<div class="empty" style="padding:24px">No shop photos waiting.</div>'}</div>`;
+}
+async function adminShop(id, approve, btn) {
+  const reason = approve ? null : $('rj-' + id).value;
+  busy(btn, true, approve ? 'Approving...' : 'Rejecting...');
+  const { error } = await db.adminReviewShopCheck(id, approve, reason);
+  if (error) { busy(btn, false); toast(error); return; }
+  staleListings();
+  toast(approve ? 'Approved. The provider now shows the Verified shop badge.' : 'Rejected. The provider sees the reason and can try again.');
+  await renderDash();
+}
+// Admin: the 30 newest reviews, with Hide and Show
+async function adminReviewsHtml() {
+  const { data, error } = await db.adminReviews();
+  if (error) return `<div class="ds"><h2>Newest reviews</h2>${errorHtml(error, 'renderDash()')}</div>`;
+  const items = (data || []).map(r => `<div class="rep"${r.status === 'hidden' ? ' style="opacity:.75"' : ''}>
+      <h3><span class="stars" aria-label="${Number(r.rating)} out of 5 stars">${starText(r.rating)}</span> for ${esc(r.provider_name || 'Provider')}</h3>
+      <div class="meta">By ${esc(r.reviewer)} · ${esc(shortDate(r.created_at))}${r.listing_title ? ' · ' + esc(r.listing_title) : ''}${r.status === 'hidden' ? ' · HIDDEN' : ''}</div>
+      ${r.comment ? `<p style="font-size:14px;margin-bottom:10px">${esc(r.comment)}</p>` : ''}
+      <div class="acts"><button class="btn btn-o" onclick="adminReview(${r.id},${r.status !== 'hidden'},this)">${r.status === 'hidden' ? 'Show again' : 'Hide review'}</button></div></div>`);
+  return `<div class="ds"><h2>Newest reviews</h2>${items.length ? items.join('') : '<div class="empty" style="padding:24px">No reviews yet.</div>'}</div>`;
+}
+async function adminReview(id, hide, btn) {
+  busy(btn, true, 'Working...');
+  const { error } = await db.adminHideReview(id, hide);
+  if (error) { busy(btn, false); toast(error); return; }
+  staleListings();
+  toast(hide ? 'Review hidden.' : 'Review visible again.');
+  await renderDash();
 }
 // Listings an admin removed. Restore makes a listing visible again (unless its provider has hidden it).
 async function removedHtml() {
@@ -1382,6 +1779,90 @@ async function adminAct(reportId, listingId, remove, btn) {
   toast(remove ? 'Listing removed.' : 'Report dismissed.');
   await renderDash();
 }
+// ---------- VERIFIED SHOP (provider side) ----------
+const REJECT_FOR_PROVIDER = { not_a_shop: 'the photo did not clearly show a shop or workshop', unclear: 'the photo was too dark or blurry', location: 'the location did not match your shop address', other: 'Taré could not confirm your shop' };
+function shopBoxHtml(vr) {
+  if (!vr || vr.error) return ''; // needs migration 005
+  const v = (vr.data && vr.data[0]) || {};
+  let body;
+  if (v.verified_at) body = `<p style="font-size:14px;line-height:1.6">${VBADGE} Your shop was checked by Taré on ${esc(shortDate(v.verified_at))}. The badge shows on your page and on all your listings.</p>`;
+  else if (v.status === 'pending') body = `<p style="font-size:14px;line-height:1.6">⏳ Your shop photo was sent on ${esc(shortDate(v.created_at))} and is waiting for review. Taré usually checks within 2 days.</p>`;
+  else body = `${v.status === 'rejected' ? `<p style="font-size:14px;line-height:1.6;color:var(--danger);margin-bottom:8px">Your last shop photo was not approved because ${esc(REJECT_FOR_PROVIDER[v.reject_reason] || REJECT_FOR_PROVIDER.other)}. You can try again.</p>` : ''}
+    <p style="font-size:14px;color:var(--muted);line-height:1.6;margin-bottom:12px">Customers trust shops they know are real. Stand at your shop, share your location and take a photo of the shop front. Taré checks it and adds the ${VBADGE} badge. Free, no papers needed.</p>
+    <button class="btn btn-p" onclick="openShopCheck()">Start shop check</button>`;
+  return `<div class="ds"><h2>Verified shop badge</h2>${body}</div>`;
+}
+const SC = { pos: null, file: null, takenAt: null, preview: '' };
+function openShopCheck() {
+  if (SC.preview) URL.revokeObjectURL(SC.preview);
+  SC.pos = null; SC.file = null; SC.takenAt = null; SC.preview = '';
+  $('sc-loc').textContent = ''; $('sc-loc').className = 'vstat';
+  $('sc-photo-stat').textContent = ''; $('sc-photo-stat').className = 'vstat';
+  $('sc-prev').style.display = 'none'; $('sc-prev').removeAttribute('src');
+  $('sc-note').value = '';
+  $('shop-ov').classList.add('open');
+}
+function closeShopCheck() { $('shop-ov').classList.remove('open'); }
+function scStat(id, text, ok) { const el = $(id); el.textContent = text; el.className = 'vstat ' + (ok ? 'ok' : 'bad'); }
+function shopLocate() {
+  if (!navigator.geolocation) { scStat('sc-loc', 'This browser cannot share your location. Try Chrome or Brave.', false); return; }
+  const btn = $('sc-loc-btn');
+  busy(btn, true, 'Finding your location...');
+  navigator.geolocation.getCurrentPosition(pos => {
+    busy(btn, false);
+    const acc = Math.round(pos.coords.accuracy || 0);
+    SC.pos = { lat: pos.coords.latitude, lng: pos.coords.longitude, acc, at: Date.now() };
+    scStat('sc-loc', acc > 150
+      ? '✓ Location found, but it is rough (about ' + acc + ' m). If you can, step outside and tap Share my location again.'
+      : '✓ Location found (accurate to about ' + acc + ' m).', true);
+  }, err => {
+    busy(btn, false);
+    const why = err && err.code === 1
+      ? 'Location is blocked for Taré. In Brave or Chrome, tap the icon on the left of the web address, then Site settings (or Permissions) > Location > Allow. Then tap Share my location again.'
+      : err && err.code === 3
+        ? 'Finding your location took too long. Step outside or near a window and try again.'
+        : 'Your phone could not find your location. Turn on Location (GPS) in your phone\'s quick settings and try again.';
+    scStat('sc-loc', why, false);
+  }, { enableHighAccuracy: true, timeout: 25000, maximumAge: 0 });
+}
+function shopPhotoPicked(file, input) {
+  if (isHeic(file)) { scStat('sc-photo-stat', 'This photo is in HEIC format, which cannot be read here. Use the camera button again.', false); return; }
+  // A photo taken just now has a fresh time stamp. Old gallery photos are refused.
+  if (file.lastModified && Date.now() - file.lastModified > 15 * 60000) {
+    scStat('sc-photo-stat', 'This looks like an older photo. Tap Take shop photo and take a new one now, at your shop.', false);
+    if (input) input.value = '';
+    return;
+  }
+  readPhotoNow(file).then(b => {
+    if (SC.preview) URL.revokeObjectURL(SC.preview);
+    SC.file = file; SC.takenAt = new Date(file.lastModified || Date.now()).toISOString(); SC.preview = URL.createObjectURL(b);
+    $('sc-prev').src = SC.preview; $('sc-prev').style.display = 'block';
+    scStat('sc-photo-stat', '✓ Photo ready. Tap Take shop photo again to replace it.', true);
+    if (input) input.value = '';
+  }).catch(err => scStat('sc-photo-stat', unreadableMsg(err), false));
+}
+async function submitShopCheck() {
+  if (!SC.pos) { toast('Step 1: tap Share my location first.'); return; }
+  if (!SC.file) { toast('Step 2: take a photo of your shop first.'); return; }
+  if (Date.now() - SC.pos.at > 20 * 60000) { toast('Your location is more than 20 minutes old. Tap Share my location again.'); return; }
+  const btn = $('sc-btn');
+  busy(btn, true, 'Uploading photo...');
+  let blob;
+  try { blob = await preparePhoto(SC.file); } catch (err) { busy(btn, false); toast(err.message, 12000); return; }
+  const up = await db.uploadPhoto(user.id, blob, SHOP_BUCKET);
+  if (up.error) { busy(btn, false); toast('Photo upload failed. ' + up.error, 12000); return; }
+  btn.textContent = 'Sending...';
+  const { error } = await db.submitShopCheck({
+    p_photo_path: up.data, p_lat: SC.pos.lat, p_lng: SC.pos.lng, p_accuracy: SC.pos.acc,
+    p_taken_at: SC.takenAt, p_note: $('sc-note').value.trim()
+  });
+  busy(btn, false);
+  if (error) { await db.removeShopPhoto(up.data); toast(error, 10000); return; }
+  closeShopCheck();
+  toast('Sent. Taré will check your shop photo, usually within 2 days.');
+  await renderDash();
+}
+
 async function renderDashInner() {
   if (!user) { go('home'); return; }
   const el = $('dash-body');
@@ -1422,15 +1903,18 @@ async function renderDashInner() {
           <div class="fg"><label for="pf-name">Full Name</label><input type="text" id="pf-name" maxlength="80" value="${esc(profile && profile.full_name)}"></div>
           <div class="fg"><label for="pf-email">Email</label><input type="email" id="pf-email" value="${esc(user.email)}" disabled></div>
           <div class="fg"><label for="pf-phone">Phone</label><input type="tel" id="pf-phone" maxlength="20" value="${esc(profile && profile.phone)}" placeholder="+234 ..."></div>
-          <div class="fg"><label for="pf-city">City</label><input type="text" id="pf-city" maxlength="60" value="${esc(profile && profile.city)}" placeholder="City, State"></div>
+          <div class="fg"><label for="pf-state">State</label><select id="pf-state" onchange="locStateChange('pf')">${stateOptions(profile && profile.state, 'Choose a state')}</select></div>
+          <div class="fg"><label for="pf-lga">Area (LGA)</label><select id="pf-lga"${profile && profile.state ? '' : ' disabled'}>${lgaOptions(profile && profile.state, profile && profile.lga, profile && profile.state ? 'Choose an area' : 'Choose a state first')}</select></div>
         </div>
         <button class="btn btn-p" id="pf-btn" onclick="saveProfile()">Save Changes</button>
       </div>`;
   } else {
-    const [lr, sr] = await Promise.all([db.myListings(user.id), db.myStats()]);
+    const [lr, sr, vr] = await Promise.all([db.myListings(user.id), db.myStats(), db.myShopCheck()]);
     if (lr.error) { el.innerHTML = errorHtml(lr.error, 'renderDash()'); return; }
     const mine = lr.data || [];
     EXTRA = mine;
+    PICKS.nl = [];
+    const noLoc = mine.filter(l => !l.state).length;
     const activeCount = mine.filter(l => l.is_active && !l.removed_by_admin).length;
     // Stats need migration 004. Without it the dashboard still works, just without numbers.
     const st = new Map((sr.data || []).map(r => [r.listing_id, r]));
@@ -1446,6 +1930,8 @@ async function renderDashInner() {
         <div class="sc"><div class="sc-ic">❤️</div><div class="sc-lbl">Saved by customers</div><div class="sc-val" data-count="${sum('saves')}">0</div></div>`}
       </div>
       ${sr.error ? `<div class="tip" role="status" style="margin:-8px 0 18px">Views and contacts are not available yet. ${esc(sr.error)}</div>` : ''}
+      ${noLoc ? `<div class="ds" style="border-color:var(--yellow)"><h2>📍 Add a location to ${noLoc === 1 ? '1 listing' : noLoc + ' listings'}</h2><p style="font-size:14px;color:var(--muted);line-height:1.5">Customers can now search by state and area. Listings without them do not show up in those searches. Tap Edit on the listings marked below and choose the state and area.</p></div>` : ''}
+      ${shopBoxHtml(vr)}
       <div class="ds">
         <h2>➕ Add New Listing</h2>
         <div class="alf">
@@ -1459,22 +1945,26 @@ async function renderDashInner() {
           </select></div>
           <div class="fg"><label for="nl-price">Price in Naira (optional)</label><input type="number" id="nl-price" min="0" inputmode="numeric" placeholder="e.g. 8500"></div>
           <div class="fg span2"><label for="nl-desc">Description</label><input type="text" id="nl-desc" maxlength="1000" placeholder="Describe your part or service..."></div>
-          <div class="fg"><label for="nl-city">City / Area</label><input type="text" id="nl-city" maxlength="60" placeholder="e.g. Ikeja, Lagos"></div>
+          ${locFields('nl')}
           <div class="fg"><label for="nl-phone">Phone</label><input type="tel" id="nl-phone" maxlength="20" placeholder="+234 ..."></div>
           <div class="fg"><label for="nl-wa">WhatsApp</label><input type="tel" id="nl-wa" maxlength="20" placeholder="+234 ..."></div>
           <div class="fg"><label for="nl-addr">Shop / Workshop Address</label><input type="text" id="nl-addr" maxlength="200" placeholder="Full address"></div>
-          <div class="fg span2"><label for="nl-photo">Photo (optional)</label><input type="file" id="nl-photo" accept="image/*"></div>
+          ${photoField('nl')}
         </div>
         <button class="btn btn-p" id="pub-btn" style="margin-top:6px" onclick="publishListing()">Publish Listing</button>
       </div>
-      <div class="ds"><h2>My Listings</h2><div class="lg">${mine.length ? mine.map(l => `<div>${card(l)}${lstat(l.id)}${l.removed_by_admin ? '<div class="gone-note" style="margin-top:8px">Taré removed this listing after a report. Contact support if you think this is a mistake.</div>' : ''}<div style="display:flex;gap:8px;margin-top:8px"><button class="btn btn-o" style="flex:1" onclick="openEdit('${l.id}')">Edit</button>${l.removed_by_admin ? '' : `<button class="btn btn-o" style="flex:1" onclick="toggleActive('${l.id}',this)">${l.is_active ? 'Hide' : 'Show'}</button>`}<button class="btn btn-d" style="flex:1;margin-top:0" onclick="delListing('${l.id}',this)">Delete</button></div></div>`).join('') : '<div class="empty">You have not added any listings yet.</div>'}</div></div>`;
+      <div class="ds"><h2>My Listings</h2><div class="lg">${mine.length ? mine.map(l => `<div>${card(l)}${lstat(l.id)}${l.removed_by_admin ? '<div class="gone-note" style="margin-top:8px">Taré removed this listing after a report. Contact support if you think this is a mistake.</div>' : ''}${!l.state ? '<div class="gone-note" style="margin-top:8px;color:var(--yellow)">📍 No state or area yet. Tap Edit to add them.</div>' : ''}<div style="display:flex;gap:8px;margin-top:8px"><button class="btn btn-o" style="flex:1" onclick="openEdit('${l.id}')">Edit</button>${l.removed_by_admin ? '' : `<button class="btn btn-o" style="flex:1" onclick="toggleActive('${l.id}',this)">${l.is_active ? 'Hide' : 'Show'}</button>`}<button class="btn btn-d" style="flex:1;margin-top:0" onclick="delListing('${l.id}',this)">Delete</button></div></div>`).join('') : '<div class="empty">You have not added any listings yet.</div>'}</div></div>`;
   }
 }
 async function saveProfile() {
-  const full_name = $('pf-name').value.trim(), phone = $('pf-phone').value.trim(), city = $('pf-city').value.trim();
+  const full_name = $('pf-name').value.trim(), phone = $('pf-phone').value.trim();
+  const state = $('pf-state').value || null, lga = $('pf-lga').value || null;
   if (!full_name) { toast('Name cannot be empty.'); return; }
+  if (state && !lga) { toast('Choose your area (LGA) too, or leave the state empty.'); return; }
   const btn = $('pf-btn'); busy(btn, true, 'Saving...');
-  const { error } = await db.updateProfile(user.id, { full_name, phone, city });
+  const fields = { full_name, phone, state, lga };
+  if (!state) fields.city = null;
+  const { error } = await db.updateProfile(user.id, fields);
   busy(btn, false);
   if (error) { toast(error); return; }
   await afterAuth(); toast('Profile saved.');
@@ -1533,10 +2023,72 @@ function unreadableMsg(err) {
 }
 document.addEventListener('change', e => {
   const t = e.target;
-  if (t && t.type === 'file' && (t.id === 'nl-photo' || t.id === 'ed-photo') && t.files && t.files[0]) {
-    readPhotoNow(t.files[0]).catch(err => { console.warn('[Tare photo] read failed', err); toast(unreadableMsg(err), 15000); });
-  }
+  if (!t || t.type !== 'file' || !t.files || !t.files.length) return;
+  const files = [...t.files];
+  if (t.id === 'nl-photo' || t.id === 'ed-photo') addPicks(t.id.slice(0, 2), files, t);
+  else if (t.id === 'sc-photo') shopPhotoPicked(files[0], t);
 });
+
+// ---------- PHOTO PICKER: up to 4 photos per listing, the first is the cover ----------
+const MAX_PHOTOS = 4;
+const PICKS = { nl: [], ed: [] }; // each item is { url } (already online) or { file, preview } (new)
+const isHeic = f => /hei[cf]/i.test(f.type) || /\.hei[cf]$/i.test(f.name || '');
+function photoField(key) {
+  return `<div class="fg span2"><span style="display:block;font-size:13px;font-weight:700;margin-bottom:2px">Photos (up to ${MAX_PHOTOS}, optional)</span>
+    <input type="file" id="${key}-photo" accept="image/*" multiple class="sr-only">
+    <div class="pgrid" id="${key}-pgrid">${picksHtml(key)}</div>
+    <div class="phint">The first photo is the cover customers see first. Clear photos of the actual part or your workshop get more calls.</div></div>`;
+}
+function picksHtml(key) {
+  const items = PICKS[key];
+  return items.map((it, i) => `<div class="pthumb">${it.url || it.preview ? `<img src="${esc(it.url || it.preview)}" alt="Photo ${i + 1}">` : '<div class="empty" style="border:0;padding:20px 4px"><span class="spin" aria-hidden="true"></span></div>'}
+      <button type="button" class="px" onclick="removePick('${key}',${i})" aria-label="Remove photo ${i + 1}">✕</button>
+      ${i === 0 ? '<span class="pcover">Cover</span>' : `<button type="button" class="pcover" onclick="coverPick('${key}',${i})">Make cover</button>`}</div>`).join('')
+    + (items.length < MAX_PHOTOS ? `<label class="padd" for="${key}-photo"><span aria-hidden="true">＋</span>${items.length ? 'Add more' : 'Add photos'}</label>` : '');
+}
+function renderPicks(key) { const g = $(key + '-pgrid'); if (g) g.innerHTML = picksHtml(key); }
+function addPicks(key, files, input) {
+  const room = MAX_PHOTOS - PICKS[key].length;
+  if (files.length > room) toast(room ? 'A listing can have up to 4 photos. The first ' + room + ' you picked were added.' : 'A listing can have up to 4 photos. Remove one to add another.');
+  const reads = [];
+  files.slice(0, Math.max(0, room)).forEach(f => {
+    if (isHeic(f)) { toast('This photo is in HEIC format, which phones cannot read here. Take a screenshot of it, or choose a JPEG or PNG photo.'); return; }
+    const it = { file: f, preview: '' };
+    PICKS[key].push(it);
+    // Photos are read the moment they are picked (some phones only allow that for a short time)
+    reads.push(readPhotoNow(f).then(b => { it.preview = URL.createObjectURL(b); renderPicks(key); })
+      .catch(err => { console.warn('[Tare photo] read failed', err); PICKS[key] = PICKS[key].filter(x => x !== it); renderPicks(key); toast(unreadableMsg(err), 15000); }));
+  });
+  renderPicks(key);
+  Promise.all(reads).then(() => { if (input) input.value = ''; }); // so the same photo can be picked again later
+}
+function removePick(key, i) {
+  const it = PICKS[key][i];
+  if (it && it.preview) URL.revokeObjectURL(it.preview);
+  PICKS[key].splice(i, 1); renderPicks(key);
+}
+function coverPick(key, i) {
+  const it = PICKS[key].splice(i, 1)[0];
+  PICKS[key].unshift(it); renderPicks(key);
+}
+// Uploads the new photos in order. Returns the final list of links, or an error (and cleans up).
+async function uploadPicks(key, btn) {
+  const urls = [], uploaded = [];
+  const fresh = PICKS[key].filter(x => x.file).length;
+  let k = 0;
+  for (const it of PICKS[key]) {
+    if (it.url) { urls.push(it.url); continue; }
+    k++;
+    if (btn) btn.textContent = fresh > 1 ? 'Uploading photo ' + k + ' of ' + fresh + '...' : 'Uploading photo...';
+    let blob;
+    try { blob = await preparePhoto(it.file); }
+    catch (err) { await db.removePhoto(uploaded); return { error: 'Photo ' + (urls.length + 1) + ': ' + err.message }; }
+    const up = await db.uploadPhoto(user.id, blob);
+    if (up.error) { await db.removePhoto(uploaded); return { error: 'Photo upload failed. ' + up.error }; }
+    urls.push(up.data); uploaded.push(up.data);
+  }
+  return { urls, uploaded };
+}
 // Returns a photo ready to upload, or throws an Error with a plain message
 async function preparePhoto(file) {
   let data;
@@ -1557,26 +2109,14 @@ async function publishListing() {
   if (!title || !phone) { toast('Listing name and phone are required.'); return; }
   const price = $('nl-price').value;
   if (price && Number(price) < 0) { toast('Price cannot be negative.'); return; }
+  const loc = readLoc('nl');
+  if (!loc.state || !loc.lga) { toast('Choose the state and the area (LGA) of your shop.'); return; }
+  if (PICKS.nl.some(x => x.file && !x.preview)) { toast('A photo is still opening. Wait a moment and try again.'); return; }
   const btn = $('pub-btn');
-
-  let image_url = null;
-  const file = $('nl-photo').files[0];
-  if (file) {
-    // iPhone/Google Photos HEIC pictures cannot be read by most Android browsers
-    if (/hei[cf]/i.test(file.type) || /\.hei[cf]$/i.test(file.name)) {
-      toast('This photo is in HEIC format, which phones cannot read here. Take a screenshot of it, or choose a JPEG or PNG photo.');
-      return;
-    }
-    busy(btn, true, 'Uploading photo...');
-    let blob;
-    try { blob = await preparePhoto(file); }
-    catch (err) { busy(btn, false); toast(err.message); return; }
-    const up = await db.uploadPhoto(user.id, blob);
-    if (up.error) { busy(btn, false); toast('Photo upload failed. ' + up.error, 12000); return; }
-    image_url = up.data;
-  }
-
   busy(btn, true, 'Publishing...');
+  const up = await uploadPicks('nl', btn);
+  if (up.error) { busy(btn, false); toast(up.error, 12000); return; }
+  btn.textContent = 'Publishing...';
   // Listing and contacts are saved together in one database step: both succeed or neither does
   const { error } = await db.createListing({
     p_title: title,
@@ -1584,18 +2124,19 @@ async function publishListing() {
     p_vehicle_category: $('nl-cat').value,
     p_price: price ? Number(price) : null,
     p_description: $('nl-desc').value.trim(),
-    p_city: $('nl-city').value.trim(),
-    p_image_url: image_url,
+    p_state: loc.state, p_lga: loc.lga, p_place: loc.place,
+    p_photos: up.urls,
     p_phone: phone,
     p_whatsapp: $('nl-wa').value.trim(),
     p_address: $('nl-addr').value.trim()
   });
   busy(btn, false);
   if (error) {
-    await db.removePhoto(image_url); // do not leave an unused photo behind
+    await db.removePhoto(up.uploaded); // do not leave unused photos behind
     toast('Could not publish. ' + error);
     return;
   }
+  PICKS.nl = [];
   staleListings(); // make the new listing appear on Home and Catalogue straight away
   toast('Listing published.');
   await renderDash();
@@ -1629,7 +2170,7 @@ async function delListing(id, btn) {
   }, async () => {
     const r = await db.deleteListing(id);
     if (r.error) { toast('Could not finish deleting. The listing is hidden. ' + r.error); await renderDash(); return; }
-    await db.removePhoto(l.image_url); // the contact details, saves and view log are removed by the database
+    await db.removePhoto(photosOf(l)); // the contact details, saves and view log are removed by the database
     staleListings();
     if (getRole() === 'provider' && $('page-dashboard').classList.contains('active')) await renderDash();
   });
@@ -1691,6 +2232,7 @@ function sendVA() {
 // ---------- START ----------
 (async () => {
   renderCats();
+  $('f-state').innerHTML = stateOptions('', 'All of Nigeria');
   applyTheme(document.documentElement.getAttribute('data-theme') === 'day' ? 'day' : 'dark');
   if (!sb) return;
   $('featured-grid').innerHTML = skeletonHtml(3);
