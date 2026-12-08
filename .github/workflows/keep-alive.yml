@@ -1,0 +1,35 @@
+# Taré keep-alive
+# Supabase pauses free projects after about a week without activity.
+# This job asks the database for one public listing every 3 days so the project stays awake.
+# It uses only the publishable key, which is already public inside the app. No secrets.
+name: Keep Supabase awake
+
+on:
+  schedule:
+    - cron: "17 6 */3 * *"   # 06:17 UTC on every 3rd day of the month (about 07:17 in Lagos)
+  workflow_dispatch:          # adds a "Run workflow" button for a manual run
+
+permissions:
+  contents: read
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Ask the database for one listing
+        env:
+          SUPABASE_URL: https://mypfvwjsqrsiqcgqvrvc.supabase.co
+          SUPABASE_KEY: sb_publishable_1eqrpiqD0bRUAPtOQxxM5w_bgbdy_7z
+        run: |
+          code=$(curl -sS -o body.txt -w "%{http_code}" --retry 3 --retry-delay 20 \
+            -X POST "$SUPABASE_URL/rest/v1/rpc/search_listings" \
+            -H "apikey: $SUPABASE_KEY" \
+            -H "Content-Type: application/json" \
+            -d '{"p_sort":"newest","p_limit":1}')
+          echo "Supabase answered with status $code"
+          head -c 300 body.txt; echo
+          if [ "$code" != "200" ]; then
+            echo "::error::Supabase did not answer normally (status $code). The project may be paused: open the Supabase dashboard and restore it."
+            exit 1
+          fi
