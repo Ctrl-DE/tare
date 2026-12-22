@@ -1025,15 +1025,21 @@ function photoError(err, blob) {
   return 'Something went wrong with the photo.' + details;
 }
 // Every call returns { data } or { error } and never throws.
+// Logs as plain text only: some test sites (like CodePen's console) crash when given a raw error object.
+function logWarn(tag, err) {
+  try { console.warn(tag + ' ' + ((err && (err.message || err.code)) || String(err)) + (err && err.details ? ' | ' + err.details : '') + (err && err.hint ? ' | ' + err.hint : '')); } catch (e) { /* never let logging break the app */ }
+}
 async function run(promise) {
+  let res;
   try {
-    const { data, error } = await promise;
-    if (error) { console.warn('[Tare db]', error); return { error: friendly(error) }; }
-    return { data };
+    res = await promise;
   } catch (e) {
-    console.warn('[Tare db]', e);
+    logWarn('[Tare db]', e);
     return { error: friendly(e) };
   }
+  const { data, error } = res || {};
+  if (error) { logWarn('[Tare db]', error); return { error: friendly(error) }; }
+  return { data };
 }
 const PHOTO_BUCKET = 'listing-photos';
 const SHOP_BUCKET = 'shop-checks'; // private: only the provider and admins can open these photos
@@ -1108,10 +1114,10 @@ const db = {
       try {
         const { error } = await sb.storage.from(bucket).upload(path, blob, { contentType: type, upsert: false });
         if (!error) return { data: bucket === PHOTO_BUCKET ? sb.storage.from(bucket).getPublicUrl(path).data.publicUrl : path };
-        console.warn('[Tare photo] upload error, try ' + attempt, error);
+        logWarn('[Tare photo] upload error, try ' + attempt, error);
         last = error;
       } catch (e) {
-        console.warn('[Tare photo] upload threw, try ' + attempt, e);
+        logWarn('[Tare photo] upload threw, try ' + attempt, e);
         last = e;
       }
       const m = (last && last.message) || String(last || '');
@@ -2332,7 +2338,7 @@ async function saveProfile() {
 // Tries the fast decoder first, then the classic one.
 async function decodePhoto(f) {
   if (window.createImageBitmap) {
-    try { return await createImageBitmap(f); } catch (e) { console.warn('[Tare photo] createImageBitmap failed', e); }
+    try { return await createImageBitmap(f); } catch (e) { logWarn('[Tare photo] createImageBitmap failed', e); }
   }
   return await new Promise((res, rej) => {
     const img = new Image();
@@ -2415,7 +2421,7 @@ function addPicks(key, files, input) {
     PICKS[key].push(it);
     // Photos are read the moment they are picked (some phones only allow that for a short time)
     reads.push(readPhotoNow(f).then(b => { it.preview = URL.createObjectURL(b); renderPicks(key); })
-      .catch(err => { console.warn('[Tare photo] read failed', err); PICKS[key] = PICKS[key].filter(x => x !== it); renderPicks(key); toast(unreadableMsg(err), 15000); }));
+      .catch(err => { logWarn('[Tare photo] read failed', err); PICKS[key] = PICKS[key].filter(x => x !== it); renderPicks(key); toast(unreadableMsg(err), 15000); }));
   });
   renderPicks(key);
   Promise.all(reads).then(() => { if (input) input.value = ''; }); // so the same photo can be picked again later
@@ -2451,11 +2457,11 @@ async function uploadPicks(key, btn) {
 async function preparePhoto(file) {
   let data;
   try { data = await readPhotoNow(file); }
-  catch (e) { console.warn('[Tare photo] read failed', e); throw new Error(unreadableMsg(e)); }
+  catch (e) { logWarn('[Tare photo] read failed', e); throw new Error(unreadableMsg(e)); }
   if (!data.size) throw new Error('This photo is empty on your phone. It may only be stored online. Open it in your gallery, download it, then try again.');
   try { return await shrinkPhoto(data); }
   catch (e) {
-    console.warn('[Tare photo] shrink failed, trying the original file', e);
+    logWarn('[Tare photo] shrink failed, trying the original file', e);
     // The phone could not shrink it, but the original may still be fine to upload as it is
     if (PHOTO_TYPES.includes(file.type) && data.size <= PHOTO_MAX) return data;
     if (data.size > PHOTO_MAX) throw new Error('This photo could not be opened and is too large (over 2 MB) to upload as it is. Take a screenshot of it and upload the screenshot.');
