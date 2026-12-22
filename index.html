@@ -3,12 +3,12 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<title>Taré | Vehicle Parts and Repairs in Nigeria</title>
+<title>TaréParts | Vehicle Parts and Repairs in Nigeria</title>
 <meta name="description" content="Find spare parts and trusted mechanics for bikes, keke, cars and trucks, including electric vehicles, across Nigeria.">
 <meta name="theme-color" content="#050A14" id="meta-theme">
 <meta property="og:type" content="website">
-<meta property="og:site_name" content="Taré">
-<meta property="og:title" content="Taré | Vehicle Parts and Repairs in Nigeria">
+<meta property="og:site_name" content="TaréParts">
+<meta property="og:title" content="TaréParts | Vehicle Parts and Repairs in Nigeria">
 <meta property="og:description" content="Find spare parts and trusted mechanics for bikes, keke, cars and trucks, including electric vehicles, across Nigeria.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%233D8BFF'/%3E%3Cstop offset='1' stop-color='%233DFF6A'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='14' fill='%23050A14'/%3E%3Cpath d='M32 8l20.8 12v24L32 56 11.2 44V20z' fill='none' stroke='url(%23g)' stroke-width='5' stroke-linejoin='round'/%3E%3Cpath d='M35 18L23 35h9l-3 11 12-17h-9z' fill='%23FFE600'/%3E%3C/svg%3E">
 <style>
@@ -104,7 +104,7 @@ nav::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:2px;ba
 @keyframes pageIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
 
 /* =========================================================
-   BACKDROP: the owner's wavy pattern, lit with the Taré gradient (D-016)
+   BACKDROP: the owner's wavy pattern, lit with the TaréParts gradient (D-016)
    The pattern is a see-through mask (about 12 KB, inside this file, no extra download).
    The colour comes from the gradient, so it follows Night and Day mode by itself.
    Cards and forms stay solid so text is always easy to read.
@@ -489,6 +489,12 @@ footer{border-top:1px solid var(--line);padding:28px 16px 100px;text-align:cente
 @media (prefers-reduced-motion:reduce){
   *,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
 }
+@media(max-width:400px){
+  .logo-word{font-size:18px;letter-spacing:-.6px}
+  .logo svg{width:26px;height:26px}
+  .nav-links .btn{padding:7px 9px}
+  .nav-signup{display:none}  /* narrow phones: the Log In box has a Sign Up tab */
+}
 </style>
 <script>
 // Apply the saved day/night choice before the page paints, to avoid a flash
@@ -499,9 +505,9 @@ try { var t = localStorage.getItem('tare-theme'); if (t === 'day' || t === 'dark
 
 <nav aria-label="Main">
   <div class="nav-inner">
-    <button class="logo" onclick="go('home')" aria-label="Taré home">
+    <button class="logo" onclick="go('home')" aria-label="TaréParts home">
       <svg viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="lg-logo" x1="0" y1="0" x2="1" y2="1"><stop offset="0" style="stop-color:var(--blue)"/><stop offset="1" style="stop-color:var(--green)"/></linearGradient></defs><path d="M32 6l22.5 13v26L32 58 9.5 45V19z" fill="none" stroke="url(#lg-logo)" stroke-width="5" stroke-linejoin="round"/><path d="M35 17L22 35h9.5L28 47l13-18h-9.5z" style="fill:var(--bolt)"/></svg>
-      <span class="logo-word grad-text">Taré</span>
+      <span class="logo-word grad-text">TaréParts</span>
     </button>
     <div class="nav-links">
       <button class="nav-link home-link" onclick="go('home')">Home</button>
@@ -509,7 +515,7 @@ try { var t = localStorage.getItem('tare-theme'); if (t === 'day' || t === 'dark
       <button class="icon-btn" id="theme-btn" onclick="toggleTheme()" aria-label="Switch to day mode" title="Day or night mode"></button>
       <div id="nav-auth" style="display:flex;gap:6px">
         <button class="btn btn-o" onclick="openAuth('login')">Log In</button>
-        <button class="btn btn-p" onclick="openAuth('signup')">Sign Up</button>
+        <button class="btn btn-p nav-signup" onclick="openAuth('signup')">Sign Up</button>
       </div>
       <div id="nav-user" style="display:none;gap:6px;align-items:center">
         <button class="btn btn-o nav-ico" onclick="go('dashboard')" aria-label="Dashboard"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg><span class="lbl">Dashboard</span></button>
@@ -540,7 +546,7 @@ try { var t = localStorage.getItem('tare-theme'); if (t === 'day' || t === 'dark
   </section>
 
   <section class="how-bg">
-    <h2 class="sec-t" style="text-align:center;max-width:1200px;margin:0 auto 4px">How Taré works</h2>
+    <h2 class="sec-t" style="text-align:center;max-width:1200px;margin:0 auto 4px">How TaréParts works</h2>
     <p class="sec-s" style="text-align:center;max-width:1200px;margin:0 auto 26px">Three steps to get back on the road</p>
     <div class="steps">
       <div class="step"><div class="step-n"><span>1</span></div><h3>Search or browse</h3><p>Look for the part you need, or browse by vehicle and service type.</p></div>
@@ -551,7 +557,7 @@ try { var t = localStorage.getItem('tare-theme'); if (t === 'day' || t === 'dark
 
   <section class="sec">
     <h2 class="sec-t">Latest listings</h2>
-    <p class="sec-s">Newest parts and services on Taré</p>
+    <p class="sec-s">Newest parts and services on TaréParts</p>
     <div class="lg" id="featured-grid"></div>
     <div style="text-align:center;margin-top:26px">
       <button class="btn btn-o" style="padding:12px 28px;font-size:15px" onclick="go('catalogue')">View all listings</button>
@@ -618,7 +624,7 @@ try { var t = localStorage.getItem('tare-theme'); if (t === 'day' || t === 'dark
 </main>
 
 <footer>
-  <span class="grad-text" style="font-weight:800">Taré</span> · Vehicle parts and repairs across Nigeria
+  <span class="grad-text" style="font-weight:800">TaréParts</span> · Vehicle parts and repairs across Nigeria
   <div class="flinks"><button onclick="go('terms')">Terms of Use</button><button onclick="go('privacy')">Privacy Notice</button></div>
 </footer>
 
@@ -626,7 +632,7 @@ try { var t = localStorage.getItem('tare-theme'); if (t === 'day' || t === 'dark
 <div class="ov" id="auth-ov" role="dialog" aria-modal="true" aria-labelledby="auth-title">
   <div class="modal">
     <button class="mc" onclick="closeAuth()" aria-label="Close">✕</button>
-    <h2 id="auth-title">Welcome to <span class="grad-text">Taré</span></h2>
+    <h2 id="auth-title">Welcome to <span class="grad-text">TaréParts</span></h2>
     <p class="sub">Log in to see contact details and reach providers</p>
     <div class="tabs" role="tablist">
       <button class="tab active" id="tl" role="tab" onclick="switchTab('login')">Log In</button>
@@ -676,7 +682,7 @@ try { var t = localStorage.getItem('tare-theme'); if (t === 'day' || t === 'dark
   <div class="modal" style="max-width:380px">
     <button class="mc" onclick="closeReport()" aria-label="Close">✕</button>
     <h2 id="report-title">Report this listing</h2>
-    <p class="sub">Tell us what is wrong. Taré will look at it.</p>
+    <p class="sub">Tell us what is wrong. TaréParts will look at it.</p>
     <div class="fg"><label for="rp-reason">What is the problem?</label>
       <select id="rp-reason">
         <option value="scam">It looks like a scam</option>
@@ -714,7 +720,7 @@ try { var t = localStorage.getItem('tare-theme'); if (t === 'day' || t === 'dark
   <div class="modal" style="max-width:460px">
     <button class="mc" onclick="closeShopCheck()" aria-label="Close">✕</button>
     <h2 id="shop-title">Get the Verified shop badge</h2>
-    <p class="sub">Stand in front of your shop or workshop. Taré checks a photo you take now, together with your phone's location. Only the Taré team sees the photo and the location.</p>
+    <p class="sub">Stand in front of your shop or workshop. TaréParts checks a photo you take now, together with your phone's location. Only the TaréParts team sees the photo and the location.</p>
     <div class="vstep">
       <h3>1. Share your location</h3>
       <p>Turn on Location on your phone. When the browser asks, tap Allow.</p>
@@ -749,17 +755,17 @@ try { var t = localStorage.getItem('tare-theme'); if (t === 'day' || t === 'dark
 </div>
 
 <!-- VIRTUAL ASSISTANT -->
-<button class="va-btn" onclick="toggleVA()" aria-label="Open Taré Assistant">
+<button class="va-btn" onclick="toggleVA()" aria-label="Open TaréParts Assistant">
   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.8 7L4 20l1.1-4.6A8 8 0 1 1 21 12z"/><path d="M12.5 7.5L10 12h4l-2.5 4.5"/></svg>
   <span class="va-badge">1</span>
 </button>
-<div class="va-panel" id="va-panel" role="dialog" aria-label="Taré Assistant">
+<div class="va-panel" id="va-panel" role="dialog" aria-label="TaréParts Assistant">
   <div class="va-hdr">
     <div class="va-hdr-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 3L5 13h6l-1 8 8-10h-6z"/></svg></div>
-    <div><h3>Taré Assistant</h3><p>Ask about parts, repairs and more</p></div>
+    <div><h3>TaréParts Assistant</h3><p>Ask about parts, repairs and more</p></div>
   </div>
   <div class="va-msgs" id="va-msgs" aria-live="polite">
-    <div class="vm bot">Hi there! 👋 I'm your Taré assistant. I can help you find spare parts, locate repair services, or find your way around. What do you need today?</div>
+    <div class="vm bot">Hi there! 👋 I'm your TaréParts assistant. I can help you find spare parts, locate repair services, or find your way around. What do you need today?</div>
   </div>
   <div class="chips">
     <button class="chip" onclick="vaChip('Find brake pads')">🔩 Brake pads</button>
@@ -972,7 +978,7 @@ const FRIENDLY = [
   [/listings_image_url_own_bucket/i, 'That photo link is not allowed. Please upload the photo again.'],
   [/Bucket not found/i, 'Photo storage is not set up yet. Please contact support.'],
   [/duplicate key|already exists/i, 'You have already done that.'],
-  [/Could not find the function|PGRST202|schema cache|column .* does not exist/i, 'Taré needs a database update. Run the newest SQL file (005) in Supabase: Dashboard > SQL Editor.'],
+  [/Could not find the function|PGRST202|schema cache|column .* does not exist/i, 'TaréParts needs a database update. Run the newest SQL file (005) in Supabase: Dashboard > SQL Editor.'],
   [/location_required/i, 'Choose the state and the area (LGA).'],
   [/ng_areas|state_lga_fkey|state_fkey/i, 'Choose the state and the area (LGA) from the lists.'],
   [/too_many_photos|listings_photos_ok/i, 'A listing can have at most 4 photos.'],
@@ -985,7 +991,7 @@ const FRIENDLY = [
   [/shop_check_pending/i, 'Your shop photo is already waiting for review.'],
   [/shop_check_limit/i, 'You have sent 3 shop photos today. Please try again tomorrow.'],
   [/already_reviewed/i, 'This was already reviewed. Refresh the page.'],
-  [/admin_only/i, 'Only Taré admins can do that.'],
+  [/admin_only/i, 'Only TaréParts admins can do that.'],
   [/not_your_listing/i, 'You can only edit your own listings.'],
   [/Password should be/i, 'Password needs at least 6 characters.'],
   [/listing_unavailable/i, 'This listing is not available for orders right now.'],
@@ -996,7 +1002,7 @@ const FRIENDLY = [
   [/order_daily_limit/i, 'You have placed 10 orders today. Please try again tomorrow.'],
   [/order_open_limit/i, 'You already have 3 open orders with this seller. Finish or cancel one first.'],
   [/order_not_open/i, 'This order has already changed. Refresh the page.'],
-  [/code_locked/i, 'Too many wrong codes. Contact Taré support to finish this order.'],
+  [/code_locked/i, 'Too many wrong codes. Contact TaréParts support to finish this order.'],
   [/paid_method_required/i, 'Choose how the customer paid.'],
   [/bad_account_number/i, 'A Nigerian bank account number has 10 digits.'],
   [/payout_fields_required/i, 'Fill in the bank name and the account name.'],
@@ -1168,7 +1174,7 @@ const plural = (n, word) => n.toLocaleString('en-NG') + ' ' + word + (n === 1 ? 
 
 // Photos of a listing, cover first (older rows only have image_url)
 const photosOf = l => (l.photos && l.photos.length) ? l.photos : (l.image_url ? [l.image_url] : []);
-const VBADGE = '<span class="vbadge" title="Taré checked a live photo of this shop at its location">✓ Verified shop</span>';
+const VBADGE = '<span class="vbadge" title="TaréParts checked a live photo of this shop at its location">✓ Verified shop</span>';
 // Star text such as ★★★★☆ for a rating from 1 to 5 (rounded to the nearest whole star)
 const starText = r => { const n = Math.max(0, Math.min(5, Math.round(Number(r) || 0))); return '★'.repeat(n) + '☆'.repeat(5 - n); };
 const ratingHtml = (r, n) => Number(n) > 0 ? `<span class="rate" aria-label="Rated ${Number(r).toFixed(1)} out of 5 from ${plural(Number(n), 'review')}"><span class="stars" aria-hidden="true">★</span> <b>${Number(r).toFixed(1)}</b> (${Number(n)})</span>` : '';
@@ -1331,10 +1337,10 @@ async function renderProvider() {
     <div class="ph">
       <div class="ph-av" aria-hidden="true">${esc((p.name || '?').trim().charAt(0).toUpperCase())}</div>
       <div style="min-width:0">
-        <h1>${name}${isNew ? '<span class="pill">New on Taré</span>' : ''}</h1>
-        <div class="meta">${p.city ? '📍 ' + esc(p.city) + ' · ' : ''}On Taré since ${esc(monthYear(p.member_since))}</div>
+        <h1>${name}${isNew ? '<span class="pill">New on TaréParts</span>' : ''}</h1>
+        <div class="meta">${p.city ? '📍 ' + esc(p.city) + ' · ' : ''}On TaréParts since ${esc(monthYear(p.member_since))}</div>
         ${p.shop_verified_at || Number(p.review_count) ? `<div class="lc-meta" style="margin:8px 0 0">${p.shop_verified_at ? VBADGE : ''}${ratingHtml(p.avg_rating, p.review_count)}</div>` : ''}
-        ${p.shop_verified_at ? `<div class="meta" style="font-size:12px">Shop checked by Taré in ${esc(monthYear(p.shop_verified_at))}</div>` : ''}
+        ${p.shop_verified_at ? `<div class="meta" style="font-size:12px">Shop checked by TaréParts in ${esc(monthYear(p.shop_verified_at))}</div>` : ''}
       </div>
     </div>
     ${p.shop_verified_at && profile && profile.is_admin ? `<button class="linkbtn" style="margin:-10px 0 8px" onclick="adminRemoveBadge('${p.provider_id}',this)">Admin: remove the Verified badge</button>` : ''}
@@ -1370,7 +1376,7 @@ async function renderProviderReviews(seq) {
   const s = st && st.data && st.data[0];
   let action = '';
   if (!user) action = `<p class="tip" style="margin:0 0 12px">Customers who contacted this provider can leave a review. <button class="linkbtn" style="padding:0;min-height:0" onclick="openAuth('login')">Log in</button></p>`;
-  else if (mine) action = '<p class="tip" style="margin:0 0 12px">Only customers who viewed your contact details can review you. Reviews cannot be removed by providers. If one breaks the rules, contact Taré.</p>';
+  else if (mine) action = '<p class="tip" style="margin:0 0 12px">Only customers who viewed your contact details can review you. Reviews cannot be removed by providers. If one breaks the rules, contact TaréParts.</p>';
   else if (s && s.can_review) action = `<button class="btn btn-p" style="margin-bottom:14px" onclick="openReview('${p.provider_id}')">${s.rating ? '✏️ Change your review' : '⭐ Write a review'}</button>`;
   else if (s) action = '<p class="tip" style="margin:0 0 12px">You can review this provider after you open one of their listings and view the contact details.</p>';
   const bars = n ? `<div class="rsum"><div><div class="rsum-big">${Number(p.avg_rating).toFixed(1)}</div><div class="stars" aria-hidden="true">${starText(p.avg_rating)}</div><div class="rate">${plural(n, 'review')}</div></div>
@@ -1426,7 +1432,7 @@ async function provMore(btn) {
 function canShare() { try { return window.top === window.self && /^https?:$/.test(location.protocol); } catch (e) { return false; } }
 async function shareLink(kind, id, btn) {
   const url = location.origin + location.pathname + '#' + kind + '/' + id;
-  const title = kind === 'listing' ? ((findListing(id) || {}).title || 'Listing on Taré') : 'Provider on Taré';
+  const title = kind === 'listing' ? ((findListing(id) || {}).title || 'Listing on TaréParts') : 'Provider on TaréParts';
   if (navigator.share) { try { await navigator.share({ title, url }); return; } catch (e) { if (e && e.name === 'AbortError') return; } }
   try { await navigator.clipboard.writeText(url); toast('Link copied. Paste it in WhatsApp or anywhere.'); }
   catch (e) { toast('Copy this link: ' + url, 10000); }
@@ -1513,14 +1519,14 @@ async function openList(id) {
     const waNum = (c.whatsapp || '').replace(/\D/g, '');
     $('contact-box').innerHTML = '<div style="display:flex;flex-direction:column;gap:8px">' +
       (c.phone ? `<div style="font-size:13px">📞 <a href="tel:${esc(c.phone)}" style="font-weight:800">${esc(c.phone)}</a></div>` : '') +
-      (waNum ? `<div style="font-size:13px">💬 <a href="${waLink(c.whatsapp, 'Hello, I saw "' + l.title + '" (' + money(l.price) + ') on Taré. Is it available?')}" target="_blank" rel="noopener" class="wa-link">WhatsApp: ${esc(c.whatsapp)}</a></div>` : '') +
+      (waNum ? `<div style="font-size:13px">💬 <a href="${waLink(c.whatsapp, 'Hello, I saw "' + l.title + '" (' + money(l.price) + ') on TaréParts. Is it available?')}" target="_blank" rel="noopener" class="wa-link">WhatsApp: ${esc(c.whatsapp)}</a></div>` : '') +
       (c.address ? `<div style="font-size:13px">📍 ${esc(c.address)}</div>` : '') +
       '</div>';
   }
   ORDER.wa = c ? (c.whatsapp || c.phone || '') : '';
   if (user.id !== l.provider_id && l.is_active && !l.removed_by_admin && $('order-box')) {
     $('order-box').innerHTML = `<button class="btn btn-p" style="width:100%;margin-top:12px;padding:13px" onclick="openOrder('${l.id}')">🛒 Order this</button>
-      <div class="tip" style="margin-top:6px">You pay the seller directly after you check the part. Taré never asks you to pay Taré.</div>`;
+      <div class="tip" style="margin-top:6px">You pay the seller directly after you check the part. TaréParts never asks you to pay TaréParts.</div>`;
   }
   if (user.id !== l.provider_id) {
     // Revealing the contact details is what makes a person able to review this provider
@@ -1565,7 +1571,7 @@ async function openReview(providerId) {
     <div style="font-size:13px;font-weight:700;margin-bottom:6px" id="rv-lbl">Your rating</div>
     <div class="starpick" role="radiogroup" aria-labelledby="rv-lbl">${[1, 2, 3, 4, 5].map(k => `<button type="button" role="radio" aria-checked="false" aria-label="${k} star${k > 1 ? 's' : ''}" data-k="${k}" onclick="pickStar(${k})">★</button>`).join('')}</div>
     <div class="fg"><label for="rv-text">What happened? (optional)</label><textarea id="rv-text" maxlength="500" placeholder="Was the part genuine? Was the work done well and on time? Was the price fair?">${esc(st.comment)}</textarea></div>
-    <div class="tip" style="margin:-4px 0 14px">Be fair and honest. Do not share phone numbers or insults. Taré may hide reviews that break these rules.</div>
+    <div class="tip" style="margin:-4px 0 14px">Be fair and honest. Do not share phone numbers or insults. TaréParts may hide reviews that break these rules.</div>
     <button class="btn btn-p" id="rv-btn" style="width:100%;padding:13px" onclick="sendReview()">${st.rating ? 'Save changes' : 'Post review'}</button>
     ${st.rating ? '<button class="btn btn-d" id="rv-del" onclick="deleteReview()">Delete my review</button>' : ''}`;
   pickStar(RV.rating);
@@ -1626,8 +1632,8 @@ async function submitReport() {
   const { error } = await db.report(reportingId, user.id, $('rp-reason').value, $('rp-note').value.trim());
   busy(btn, false);
   closeReport();
-  if (error) { toast(error === 'You have already done that.' ? 'You already reported this listing and Taré is still looking at it. Thank you.' : error); return; }
-  toast('Thank you. Taré will review this listing.');
+  if (error) { toast(error === 'You have already done that.' ? 'You already reported this listing and TaréParts is still looking at it. Thank you.' : error); return; }
+  toast('Thank you. TaréParts will review this listing.');
 }
 
 // ---------- EDIT A LISTING ----------
@@ -1753,7 +1759,7 @@ function updNav() {
 
 // ---------- ORDERS, PAYOUT ACCOUNT, TERMS (launch batch, migration 006) ----------
 // Pilot rules (D-029, D-032, D-033): the customer pays the seller directly after checking the part.
-// Taré never holds money. The 4-digit handover code proves the customer received the order.
+// TaréParts never holds money. The 4-digit handover code proves the customer received the order.
 const TERMS_VERSION = '2026-12-22';
 const SUPPORT_CONTACT = '[support email or WhatsApp to be added]'; // PLACEHOLDER: owner to supply
 const ORDER = { listing: null, wa: '' };
@@ -1807,7 +1813,7 @@ async function submitOrder() {
   busy(btn, false);
   if (r.error) { toast(r.error); return; }
   const ref = r.data && r.data[0] && r.data[0].order_ref;
-  const msg = `Hello, I just placed order ${ref} on Taré: ${qty} x ${l.title}. Deliver to: ${to}. My number: ${ph}. Please accept it in your Taré dashboard.`;
+  const msg = `Hello, I just placed order ${ref} on TaréParts: ${qty} x ${l.title}. Deliver to: ${to}. My number: ${ph}. Please accept it in your TaréParts dashboard.`;
   $('order-title').textContent = 'Order sent';
   $('order-body').innerHTML = `
     <div class="paybox" style="text-align:center"><div style="font-size:13px;color:var(--muted)">Your order number</div><div style="font-size:24px;font-weight:800;letter-spacing:1px">${esc(ref)}</div></div>
@@ -1837,22 +1843,22 @@ function orderCard(o) {
     if (o.status === 'accepted') {
       const pay = o.pay_number
         ? `Pay only to: <b>${esc(o.pay_name)}</b><br>${esc(o.pay_bank)} · <b>${esc(o.pay_number)}</b><br>Write <b>${esc(o.ref)}</b> as the transfer note or reference.
-           ${o.pay_checked ? '<div style="color:var(--ok);font-size:13px">✓ Taré checked that this account name matches the shop.</div>' : '<div class="warn">Taré has not checked this account yet. Pay only after you have the part in your hands.</div>'}`
+           ${o.pay_checked ? '<div style="color:var(--ok);font-size:13px">✓ TaréParts checked that this account name matches the shop.</div>' : '<div class="warn">TaréParts has not checked this account yet. Pay only after you have the part in your hands.</div>'}`
         : `<div class="warn">This seller has not added a bank account yet. Ask them in WhatsApp, or pay cash to the rider for small orders.</div>`;
       body = `<div class="hcode"><div style="font-size:13px">Your handover code</div><b>${esc(o.handover_code || '----')}</b><div style="font-size:13px;color:var(--muted)">Give this code to the rider only after you have checked the part and paid. Never share it before.</div></div>
-        <div class="paybox">${pay}<div style="font-size:13px;color:var(--muted);margin-top:6px">Never pay anyone who says they are from Taré. Taré does not collect money.</div></div>`;
+        <div class="paybox">${pay}<div style="font-size:13px;color:var(--muted);margin-top:6px">Never pay anyone who says they are from TaréParts. TaréParts does not collect money.</div></div>`;
       acts = `<button class="btn btn-d" onclick="orderCancel('${o.id}',this)">Cancel order</button>`;
     }
   } else {
     const contact = o.status === 'requested' || o.status === 'accepted'
-      ? `<div class="meta" style="margin-top:6px">Drop-off: ${esc(o.deliver_to || '')}<br>Phone: <a href="tel:${esc(o.customer_phone || '')}">${esc(o.customer_phone || '')}</a> · <a class="wa-link" target="_blank" rel="noopener" href="${waLink(o.customer_phone, 'Hello, this is about your Taré order ' + o.ref + ' (' + o.title + ').')}">WhatsApp</a>${o.note ? '<br>Note: ' + esc(o.note) : ''}</div>` : '';
+      ? `<div class="meta" style="margin-top:6px">Drop-off: ${esc(o.deliver_to || '')}<br>Phone: <a href="tel:${esc(o.customer_phone || '')}">${esc(o.customer_phone || '')}</a> · <a class="wa-link" target="_blank" rel="noopener" href="${waLink(o.customer_phone, 'Hello, this is about your TaréParts order ' + o.ref + ' (' + o.title + ').')}">WhatsApp</a>${o.note ? '<br>Note: ' + esc(o.note) : ''}</div>` : '';
     if (o.status === 'requested') {
       body = contact;
       acts = `<button class="btn btn-p" onclick="orderRespond('${o.id}',true,this)">Accept</button><button class="btn btn-d" onclick="orderRespond('${o.id}',false,this)">Decline</button>`;
     }
     if (o.status === 'accepted') {
       body = contact + (o.code_locked
-        ? `<div class="warn" style="color:var(--danger);font-size:13px;margin-top:8px">Too many wrong codes were tried. Contact Taré support: ${esc(SUPPORT_CONTACT)}</div>`
+        ? `<div class="warn" style="color:var(--danger);font-size:13px;margin-top:8px">Too many wrong codes were tried. Contact TaréParts support: ${esc(SUPPORT_CONTACT)}</div>`
         : `<div class="paybox"><div style="font-size:13px;margin-bottom:8px">At handover: when the customer has checked the part and paid, ask for their 4-digit code.</div>
             <div class="fg"><label for="oc-${o.id}">Customer's code</label><input type="text" id="oc-${o.id}" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="1234"></div>
             <div class="fg"><label for="op-${o.id}">How did they pay?</label><select id="op-${o.id}"><option value="">Choose</option><option value="transfer">Bank transfer or USSD</option><option value="cash">Cash</option></select></div>
@@ -1924,7 +1930,7 @@ async function payoutHtml() {
   if (r.error) return '';
   const p = (r.data && r.data[0]) || {};
   const status = p.account_number
-    ? (p.checked_at ? '<div class="vstat ok">✓ Taré checked this account.</div>' : '<div class="vstat" style="color:var(--yellow)">Waiting for Taré to check that the account name matches your shop.</div>')
+    ? (p.checked_at ? '<div class="vstat ok">✓ TaréParts checked this account.</div>' : '<div class="vstat" style="color:var(--yellow)">Waiting for TaréParts to check that the account name matches your shop.</div>')
     : '';
   return `<div class="ds"><h2>🏦 Where customers pay you</h2>
     <p style="font-size:14px;color:var(--muted);line-height:1.5;margin-bottom:12px">Customers see this account only on orders you accepted, with the order number as the reference. Use an account in your name or your shop's name.</p>
@@ -1944,7 +1950,7 @@ async function savePayout() {
   const r = await db.setPayout(bank, num, name);
   busy(btn, false);
   if (r.error) { toast(r.error); return; }
-  toast('Saved. Taré will check the name matches your shop.');
+  toast('Saved. TaréParts will check the name matches your shop.');
   await renderDash();
 }
 
@@ -1979,7 +1985,7 @@ async function adminOrdersHtml() {
 function termsBannerHtml() {
   if (!profile || !('terms_accepted_at' in profile) || profile.terms_accepted_at) return '';
   return `<div class="ds" style="border-color:var(--yellow)"><h2>📄 Please accept the Terms</h2>
-    <p style="font-size:14px;color:var(--muted);line-height:1.5;margin-bottom:12px">Taré now has <button class="linkbtn" style="display:inline;padding:0" onclick="go('terms')">Terms of Use</button> and a <button class="linkbtn" style="display:inline;padding:0" onclick="go('privacy')">Privacy Notice</button>. Please read them and tap Accept to keep ordering and selling.</p>
+    <p style="font-size:14px;color:var(--muted);line-height:1.5;margin-bottom:12px">TaréParts now has <button class="linkbtn" style="display:inline;padding:0" onclick="go('terms')">Terms of Use</button> and a <button class="linkbtn" style="display:inline;padding:0" onclick="go('privacy')">Privacy Notice</button>. Please read them and tap Accept to keep ordering and selling.</p>
     <button class="btn btn-p" id="terms-btn" onclick="acceptTermsNow()">I accept</button></div>`;
 }
 async function acceptTermsNow() {
@@ -1996,25 +2002,25 @@ async function acceptTermsNow() {
 const LEGAL = {
   terms: `<h1>Terms of Use</h1><p style="color:var(--muted)">Last updated 22 December 2026 · Version ${TERMS_VERSION}</p>
 <div class="draft">Draft for the pilot. To be reviewed by a Nigerian lawyer before public launch. Operator details and support contact are placeholders.</div>
-<h2>1. What Taré is</h2><p>Taré is an online marketplace that helps people in Nigeria find vehicle spare parts and repair services, and contact the sellers and mechanics who offer them. Taré is run by [operator name to be added] ("we").</p>
-<p>Taré is not the seller. Each part or service is sold by the provider who listed it. The sale is between the customer and the provider.</p>
+<h2>1. What TaréParts is</h2><p>TaréParts is an online marketplace that helps people in Nigeria find vehicle spare parts and repair services, and contact the sellers and mechanics who offer them. TaréParts is run by [operator name to be added] ("we").</p>
+<p>TaréParts is not the seller. Each part or service is sold by the provider who listed it. The sale is between the customer and the provider.</p>
 <h2>2. Your account</h2><ul><li>You must be 18 or older to create an account.</li><li>Give true details and keep your password private. You are responsible for what happens in your account.</li><li>You may not create an account for someone else without their permission, or create many accounts to get around limits.</li></ul>
 <h2>3. Rules for providers</h2><ul><li>List only real parts and services that you can supply, with honest descriptions, photos and prices.</li><li>Never list stolen, fake or unsafe parts, or anything illegal.</li><li>Accept only orders you can fulfil, and answer customers quickly.</li><li>The bank account you add for payments must be in your name or your shop's name.</li><li>Keep customer details private and use them only for their order.</li></ul>
 <h2>4. Rules for customers</h2><ul><li>Order only what you intend to buy, and give a correct drop-off point and phone number.</li><li>Treat sellers and riders with respect.</li><li>Use reviews and reports honestly.</li></ul>
-<h2>5. Orders, payment and handover</h2><ul><li>During the pilot, customers pay the provider directly, by bank transfer, USSD or, for small orders, cash. Taré does not collect, hold or refund money.</li><li>Pay only to the account shown on your accepted order, and only after you have checked the part. Taré staff will never ask you to send money to them.</li><li>When the seller accepts, you get a 4-digit handover code. Give it to the rider or seller only when you have the part and have paid. Entering the code marks the order delivered.</li><li>Prices, delivery fees, returns and warranties are agreed between the customer and the provider. Please agree them before paying.</li></ul>
+<h2>5. Orders, payment and handover</h2><ul><li>During the pilot, customers pay the provider directly, by bank transfer, USSD or, for small orders, cash. TaréParts does not collect, hold or refund money.</li><li>Pay only to the account shown on your accepted order, and only after you have checked the part. TaréParts staff will never ask you to send money to them.</li><li>When the seller accepts, you get a 4-digit handover code. Give it to the rider or seller only when you have the part and have paid. Entering the code marks the order delivered.</li><li>Prices, delivery fees, returns and warranties are agreed between the customer and the provider. Please agree them before paying.</li></ul>
 <h2>6. Reviews, reports and removal</h2><p>We may hide reviews, remove listings or suspend accounts that break these Terms, look like fraud, or put people at risk. You can report a listing with the Report button.</p>
-<h2>7. Our responsibility</h2><p>We work to keep Taré safe, with verified shops, reviews and reports, but we cannot check every part or promise that every provider will perform. To the extent the law allows, Taré is not liable for losses from a sale between a customer and a provider. Nothing in these Terms removes rights you have under Nigerian consumer protection law.</p>
+<h2>7. Our responsibility</h2><p>We work to keep TaréParts safe, with verified shops, reviews and reports, but we cannot check every part or promise that every provider will perform. To the extent the law allows, TaréParts is not liable for losses from a sale between a customer and a provider. Nothing in these Terms removes rights you have under Nigerian consumer protection law.</p>
 <h2>8. Changes</h2><p>We may update these Terms. If the changes are important, we will tell you in the app and ask you to accept them again.</p>
 <h2>9. Law and contact</h2><p>These Terms are governed by the laws of the Federal Republic of Nigeria. Questions or complaints: ${esc(SUPPORT_CONTACT)}.</p>`,
   privacy: `<h1>Privacy Notice</h1><p style="color:var(--muted)">Last updated 22 December 2026</p>
 <div class="draft">Draft for the pilot, written to follow the Nigeria Data Protection Act 2023. To be reviewed by a Nigerian lawyer before public launch. Operator details and contact are placeholders.</div>
-<h2>Who we are</h2><p>Taré is run by [operator name to be added], the data controller for the information below. Contact: ${esc(SUPPORT_CONTACT)}.</p>
-<h2>What we collect</h2><ul><li><b>Account:</b> name, email address, password (stored scrambled by our login provider), whether you are a customer or provider, and your phone, state and area if you add them.</li><li><b>Listings:</b> titles, descriptions, prices, photos, location, and the provider's phone, WhatsApp and address.</li><li><b>Orders:</b> what you ordered, quantity, drop-off point, the phone number you give, notes, order status and how you paid (transfer or cash). Taré does not see your bank or card details.</li><li><b>Provider bank account:</b> the bank, account number and account name a provider adds, so customers know where to pay.</li><li><b>Shop verification:</b> a live shop photo and the phone's location when it was taken.</li><li><b>Activity:</b> which contacts you opened (to stop scraping), listing views, saves, reviews and reports.</li></ul>
-<h2>Why we use it, and our legal basis</h2><ul><li>To run your account, listings and orders (needed for our contract with you).</li><li>To keep Taré safe: limits on viewing contacts, shop checks, reviews and reports (our legitimate interest in preventing fraud).</li><li>To share a provider's contacts and an order's details with the other side of that order (needed for the contract).</li><li>Anything else, such as marketing messages, only with your consent, which you can withdraw at any time.</li></ul>
-<h2>Who can see it</h2><ul><li>Anyone can see active listings. Only logged-in users can see a provider's contact details, one listing at a time.</li><li>Only the customer and the provider on an order see its details. Only the customer sees the handover code. Only customers with an accepted order see the provider's bank account.</li><li>Taré admins can see reports, shop photos and orders to settle problems.</li><li>We use Supabase to store data and run logins. Its servers for Taré are in London, United Kingdom, so your data is transferred outside Nigeria, with safeguards required by the Act. We do not sell your data.</li></ul>
+<h2>Who we are</h2><p>TaréParts is run by [operator name to be added], the data controller for the information below. Contact: ${esc(SUPPORT_CONTACT)}.</p>
+<h2>What we collect</h2><ul><li><b>Account:</b> name, email address, password (stored scrambled by our login provider), whether you are a customer or provider, and your phone, state and area if you add them.</li><li><b>Listings:</b> titles, descriptions, prices, photos, location, and the provider's phone, WhatsApp and address.</li><li><b>Orders:</b> what you ordered, quantity, drop-off point, the phone number you give, notes, order status and how you paid (transfer or cash). TaréParts does not see your bank or card details.</li><li><b>Provider bank account:</b> the bank, account number and account name a provider adds, so customers know where to pay.</li><li><b>Shop verification:</b> a live shop photo and the phone's location when it was taken.</li><li><b>Activity:</b> which contacts you opened (to stop scraping), listing views, saves, reviews and reports.</li></ul>
+<h2>Why we use it, and our legal basis</h2><ul><li>To run your account, listings and orders (needed for our contract with you).</li><li>To keep TaréParts safe: limits on viewing contacts, shop checks, reviews and reports (our legitimate interest in preventing fraud).</li><li>To share a provider's contacts and an order's details with the other side of that order (needed for the contract).</li><li>Anything else, such as marketing messages, only with your consent, which you can withdraw at any time.</li></ul>
+<h2>Who can see it</h2><ul><li>Anyone can see active listings. Only logged-in users can see a provider's contact details, one listing at a time.</li><li>Only the customer and the provider on an order see its details. Only the customer sees the handover code. Only customers with an accepted order see the provider's bank account.</li><li>TaréParts admins can see reports, shop photos and orders to settle problems.</li><li>We use Supabase to store data and run logins. Its servers for TaréParts are in London, United Kingdom, so your data is transferred outside Nigeria, with safeguards required by the Act. We do not sell your data.</li></ul>
 <h2>How long we keep it</h2><p>While your account is open. Deleted listings in customers' saved lists are cleared after 3 days. Order records are kept for up to 2 years for disputes and fraud checks, then deleted. [Final retention periods to be confirmed with the lawyer.]</p>
 <h2>Your rights</h2><p>You can ask to see, correct, download or delete your data, object to some uses, or withdraw consent. Contact us at ${esc(SUPPORT_CONTACT)}. If you are not happy with our answer, you can complain to the Nigeria Data Protection Commission (NDPC).</p>
-<h2>Children</h2><p>Taré is for people aged 18 and over.</p>
+<h2>Children</h2><p>TaréParts is for people aged 18 and over.</p>
 <h2>Security</h2><p>Data is sent over encrypted connections, and the database only lets each person read what they are allowed to. No system is perfect: if a breach affects you, we will tell you and the NDPC as the law requires.</p>`
 };
 function renderLegal(kind) {
@@ -2144,15 +2150,15 @@ async function adminAct(reportId, listingId, remove, btn) {
   await renderDash();
 }
 // ---------- VERIFIED SHOP (provider side) ----------
-const REJECT_FOR_PROVIDER = { not_a_shop: 'the photo did not clearly show a shop or workshop', unclear: 'the photo was too dark or blurry', location: 'the location did not match your shop address', other: 'Taré could not confirm your shop' };
+const REJECT_FOR_PROVIDER = { not_a_shop: 'the photo did not clearly show a shop or workshop', unclear: 'the photo was too dark or blurry', location: 'the location did not match your shop address', other: 'TaréParts could not confirm your shop' };
 function shopBoxHtml(vr) {
   if (!vr || vr.error) return ''; // needs migration 005
   const v = (vr.data && vr.data[0]) || {};
   let body;
-  if (v.verified_at) body = `<p style="font-size:14px;line-height:1.6">${VBADGE} Your shop was checked by Taré on ${esc(shortDate(v.verified_at))}. The badge shows on your page and on all your listings.</p>`;
-  else if (v.status === 'pending') body = `<p style="font-size:14px;line-height:1.6">⏳ Your shop photo was sent on ${esc(shortDate(v.created_at))} and is waiting for review. Taré usually checks within 2 days.</p>`;
+  if (v.verified_at) body = `<p style="font-size:14px;line-height:1.6">${VBADGE} Your shop was checked by TaréParts on ${esc(shortDate(v.verified_at))}. The badge shows on your page and on all your listings.</p>`;
+  else if (v.status === 'pending') body = `<p style="font-size:14px;line-height:1.6">⏳ Your shop photo was sent on ${esc(shortDate(v.created_at))} and is waiting for review. TaréParts usually checks within 2 days.</p>`;
   else body = `${v.status === 'rejected' ? `<p style="font-size:14px;line-height:1.6;color:var(--danger);margin-bottom:8px">Your last shop photo was not approved because ${esc(REJECT_FOR_PROVIDER[v.reject_reason] || REJECT_FOR_PROVIDER.other)}. You can try again.</p>` : ''}
-    <p style="font-size:14px;color:var(--muted);line-height:1.6;margin-bottom:12px">Customers trust shops they know are real. Stand at your shop, share your location and take a photo of the shop front. Taré checks it and adds the ${VBADGE} badge. Free, no papers needed.</p>
+    <p style="font-size:14px;color:var(--muted);line-height:1.6;margin-bottom:12px">Customers trust shops they know are real. Stand at your shop, share your location and take a photo of the shop front. TaréParts checks it and adds the ${VBADGE} badge. Free, no papers needed.</p>
     <button class="btn btn-p" onclick="openShopCheck()">Start shop check</button>`;
   return `<div class="ds"><h2>Verified shop badge</h2>${body}</div>`;
 }
@@ -2182,7 +2188,7 @@ function shopLocate() {
   }, err => {
     busy(btn, false);
     const why = err && err.code === 1
-      ? 'Location is blocked for Taré. In Brave or Chrome, tap the icon on the left of the web address, then Site settings (or Permissions) > Location > Allow. Then tap Share my location again.'
+      ? 'Location is blocked for TaréParts. In Brave or Chrome, tap the icon on the left of the web address, then Site settings (or Permissions) > Location > Allow. Then tap Share my location again.'
       : err && err.code === 3
         ? 'Finding your location took too long. Step outside or near a window and try again.'
         : 'Your phone could not find your location. Turn on Location (GPS) in your phone\'s quick settings and try again.';
@@ -2223,7 +2229,7 @@ async function submitShopCheck() {
   busy(btn, false);
   if (error) { await db.removeShopPhoto(up.data); toast(error, 10000); return; }
   closeShopCheck();
-  toast('Sent. Taré will check your shop photo, usually within 2 days.');
+  toast('Sent. TaréParts will check your shop photo, usually within 2 days.');
   await renderDash();
 }
 
@@ -2317,7 +2323,7 @@ async function renderDashInner() {
         </div>
         <button class="btn btn-p" id="pub-btn" style="margin-top:6px" onclick="publishListing()">Publish Listing</button>
       </div>
-      <div class="ds"><h2>My Listings</h2><div class="lg">${mine.length ? mine.map(l => `<div>${card(l)}${lstat(l.id)}${l.removed_by_admin ? '<div class="gone-note" style="margin-top:8px">Taré removed this listing after a report. Contact support if you think this is a mistake.</div>' : ''}${!l.state ? '<div class="gone-note" style="margin-top:8px;color:var(--yellow)">📍 No state or area yet. Tap Edit to add them.</div>' : ''}<div style="display:flex;gap:8px;margin-top:8px"><button class="btn btn-o" style="flex:1" onclick="openEdit('${l.id}')">Edit</button>${l.removed_by_admin ? '' : `<button class="btn btn-o" style="flex:1" onclick="toggleActive('${l.id}',this)">${l.is_active ? 'Hide' : 'Show'}</button>`}<button class="btn btn-d" style="flex:1;margin-top:0" onclick="delListing('${l.id}',this)">Delete</button></div></div>`).join('') : '<div class="empty">You have not added any listings yet.</div>'}</div></div>`;
+      <div class="ds"><h2>My Listings</h2><div class="lg">${mine.length ? mine.map(l => `<div>${card(l)}${lstat(l.id)}${l.removed_by_admin ? '<div class="gone-note" style="margin-top:8px">TaréParts removed this listing after a report. Contact support if you think this is a mistake.</div>' : ''}${!l.state ? '<div class="gone-note" style="margin-top:8px;color:var(--yellow)">📍 No state or area yet. Tap Edit to add them.</div>' : ''}<div style="display:flex;gap:8px;margin-top:8px"><button class="btn btn-o" style="flex:1" onclick="openEdit('${l.id}')">Edit</button>${l.removed_by_admin ? '' : `<button class="btn btn-o" style="flex:1" onclick="toggleActive('${l.id}',this)">${l.is_active ? 'Hide' : 'Show'}</button>`}<button class="btn btn-d" style="flex:1;margin-top:0" onclick="delListing('${l.id}',this)">Delete</button></div></div>`).join('') : '<div class="empty">You have not added any listings yet.</div>'}</div></div>`;
   }
 }
 async function saveProfile() {
@@ -2559,12 +2565,12 @@ function toggleVA() {
   document.querySelector('.va-badge').style.display = 'none';
 }
 const VARES = {
-  greet: "Hi! 👋 How can I help? Ask about spare parts, repair services, or how Taré works.",
+  greet: "Hi! 👋 How can I help? Ask about spare parts, repair services, or how TaréParts works.",
   parts: "You can find spare parts in the Catalogue. Filter by your vehicle type. We cover 2-wheelers, 3-wheelers, 4-wheelers, trucks, and all EV versions.",
   repair: "Open the Catalogue and filter by Repair Services. You will find mechanics and workshops for all vehicle categories.",
   order: "Open a listing and tap Order this. The seller accepts, you get a 4-digit handover code, and you pay the seller directly after you check the part. Give the code to the rider only when you are happy. Your orders are in your Dashboard.",
   contact: "To see a provider's phone, WhatsApp, or address you need to be signed in. Sign-up is free and takes under a minute.",
-  ev: "Taré has dedicated sections for all EV categories: e-bikes, electric keke, electric cars, and electric trucks. Look for the ⚡ badge.",
+  ev: "TaréParts has dedicated sections for all EV categories: e-bikes, electric keke, electric cars, and electric trucks. Look for the ⚡ badge.",
   auth: "Tap Sign Up at the top. Choose Customer to browse, or Service Provider to list your parts and services.",
   keke: "For 3-wheelers (keke), choose the Three Wheelers category in the Catalogue to see parts and repair shops.",
   brake: "Search 'brake' in the Catalogue to see brake pads, kits and brake services.",
