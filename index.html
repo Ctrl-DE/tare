@@ -234,6 +234,32 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;
 .rep h3{font-size:15px;font-weight:800;margin-bottom:2px}
 .rep .meta{font-size:13px;color:var(--muted);margin-bottom:8px}
 .rep .acts{display:flex;gap:8px;flex-wrap:wrap}
+/* Orders (launch batch, migration 006) */
+.ord{border:1px solid var(--line);background:var(--raised);border-radius:14px;padding:14px;margin-bottom:10px}
+.ord h3{font-size:15px;font-weight:800;margin:6px 0 2px}
+.ord .meta{font-size:13px;color:var(--muted);line-height:1.5}
+.ord .acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.ord .acts .btn-d{width:auto;margin-top:0}
+.ost{font-size:11px;font-weight:800;padding:3px 9px;border-radius:999px;border:1px solid var(--line);background:var(--surface)}
+.ost.requested{color:var(--yellow);border-color:var(--yellow)}
+.ost.accepted{color:var(--blue);border-color:var(--blue)}
+.ost.delivered{color:var(--ok);border-color:var(--ok)}
+.ost.declined,.ost.cancelled{color:var(--muted)}
+.hcode{margin-top:10px;border:1px solid var(--blue);border-radius:12px;padding:12px;background:var(--surface)}
+.hcode b{display:block;font-size:30px;letter-spacing:8px;font-variant-numeric:tabular-nums;margin:4px 0}
+.paybox{margin-top:10px;border:1px solid var(--line);border-radius:12px;padding:12px;background:var(--surface);font-size:14px;line-height:1.6}
+.paybox .warn{color:var(--yellow);font-size:13px}
+.legal{max-width:760px;margin:0 auto;line-height:1.65;font-size:15px}
+.legal h1{font-size:26px;margin-bottom:6px}
+.legal h2{font-size:18px;margin:22px 0 6px}
+.legal p,.legal li{margin-bottom:8px}
+.legal ul{padding-left:20px}
+.legal .draft{border:1px solid var(--yellow);color:var(--text);border-radius:12px;padding:10px 12px;font-size:13px;margin:10px 0 18px}
+.flinks{margin-top:10px;display:flex;gap:16px;justify-content:center;flex-wrap:wrap}
+.flinks button{background:none;border:0;color:var(--muted);text-decoration:underline;font:inherit;cursor:pointer;padding:6px}
+.chk{display:flex;gap:10px;align-items:flex-start;font-size:13px;line-height:1.5;margin:4px 0 14px}
+.chk input{width:20px;height:20px;flex:none;margin-top:1px}
+.chk button{background:none;border:0;color:var(--blue);text-decoration:underline;font:inherit;padding:0;cursor:pointer}
 .linkbtn{background:none;border:none;color:var(--muted);text-decoration:underline;font-size:13px;cursor:pointer;padding:10px 4px;min-height:40px}
 .tip{font-size:12px;color:var(--muted);margin-top:12px;line-height:1.5}
 .err{grid-column:1/-1;text-align:center;padding:30px 16px;color:var(--danger);font-size:15px;line-height:1.6;border:1px solid var(--danger);border-radius:18px}
@@ -585,10 +611,15 @@ try { var t = localStorage.getItem('tare-theme'); if (t === 'day' || t === 'dark
 <div class="page" id="page-dashboard">
   <div class="dash" id="dash-body"></div>
 </div>
+
+<!-- TERMS AND PRIVACY (draft, to be checked by a Nigerian lawyer before launch) -->
+<div class="page" id="page-terms"><div class="dash"><div class="legal" id="terms-body"></div></div></div>
+<div class="page" id="page-privacy"><div class="dash"><div class="legal" id="privacy-body"></div></div></div>
 </main>
 
 <footer>
   <span class="grad-text" style="font-weight:800">Taré</span> · Vehicle parts and repairs across Nigeria
+  <div class="flinks"><button onclick="go('terms')">Terms of Use</button><button onclick="go('privacy')">Privacy Notice</button></div>
 </footer>
 
 <!-- AUTH MODAL -->
@@ -617,6 +648,7 @@ try { var t = localStorage.getItem('tare-theme'); if (t === 'day' || t === 'dark
       <div class="fg"><label for="sn">Full name or business name</label><input type="text" id="sn" maxlength="80" autocomplete="name" placeholder="Your name"></div>
       <div class="fg"><label for="se">Email address</label><input type="email" id="se" autocomplete="email" placeholder="you@example.com"></div>
       <div class="fg"><label for="sp">Password (at least 6 characters)</label><input type="password" id="sp" autocomplete="new-password" placeholder="Create a password"></div>
+      <label class="chk"><input type="checkbox" id="s-terms"><span>I agree to the <button type="button" onclick="closeAuth();go('terms')">Terms of Use</button> and have read the <button type="button" onclick="closeAuth();go('privacy')">Privacy Notice</button>.</span></label>
       <button class="btn btn-p" id="signup-btn" style="width:100%;padding:13px;font-size:15px" onclick="doSignup()">Create Account</button>
     </div>
   </div>
@@ -655,6 +687,15 @@ try { var t = localStorage.getItem('tare-theme'); if (t === 'day' || t === 'dark
       </select></div>
     <div class="fg"><label for="rp-note">More details (optional)</label><input type="text" id="rp-note" maxlength="500" placeholder="What happened?"></div>
     <button class="btn btn-p" id="rp-btn" style="width:100%;padding:13px" onclick="submitReport()">Send report</button>
+  </div>
+</div>
+
+<!-- ORDER MODAL (launch batch: the order is logged, payment goes straight to the seller) -->
+<div class="ov" id="order-ov" role="dialog" aria-modal="true" aria-labelledby="order-title">
+  <div class="modal" style="max-width:420px">
+    <button class="mc" onclick="closeOrder()" aria-label="Close">✕</button>
+    <h2 id="order-title">Order this</h2>
+    <div id="order-body"></div>
   </div>
 </div>
 
@@ -947,6 +988,19 @@ const FRIENDLY = [
   [/admin_only/i, 'Only Taré admins can do that.'],
   [/not_your_listing/i, 'You can only edit your own listings.'],
   [/Password should be/i, 'Password needs at least 6 characters.'],
+  [/listing_unavailable/i, 'This listing is not available for orders right now.'],
+  [/own_listing/i, 'You cannot order your own listing.'],
+  [/bad_quantity/i, 'Choose a quantity from 1 to 20.'],
+  [/deliver_to_required/i, 'Tell the seller where to bring it (a landmark helps).'],
+  [/phone_required/i, 'Enter a phone number the rider can call.'],
+  [/order_daily_limit/i, 'You have placed 10 orders today. Please try again tomorrow.'],
+  [/order_open_limit/i, 'You already have 3 open orders with this seller. Finish or cancel one first.'],
+  [/order_not_open/i, 'This order has already changed. Refresh the page.'],
+  [/code_locked/i, 'Too many wrong codes. Contact Taré support to finish this order.'],
+  [/paid_method_required/i, 'Choose how the customer paid.'],
+  [/bad_account_number/i, 'A Nigerian bank account number has 10 digits.'],
+  [/payout_fields_required/i, 'Fill in the bank name and the account name.'],
+  [/Could not find the function public\.(place_order|my_orders|seller_respond_order|cancel_order|confirm_delivery|my_payout|set_my_payout|admin_payouts|admin_check_payout|admin_orders|accept_terms)/i, 'Orders are not switched on yet. The database update (migration 006) still needs to be run.'],
   [/valid email|invalid format/i, 'Please enter a valid email address.']
 ];
 function friendly(err) {
@@ -971,21 +1025,27 @@ function photoError(err, blob) {
   return 'Something went wrong with the photo.' + details;
 }
 // Every call returns { data } or { error } and never throws.
+// Logs as plain text only: some test sites (like CodePen's console) crash when given a raw error object.
+function logWarn(tag, err) {
+  try { console.warn(tag + ' ' + ((err && (err.message || err.code)) || String(err)) + (err && err.details ? ' | ' + err.details : '') + (err && err.hint ? ' | ' + err.hint : '')); } catch (e) { /* never let logging break the app */ }
+}
 async function run(promise) {
+  let res;
   try {
-    const { data, error } = await promise;
-    if (error) { console.warn('[Tare db]', error); return { error: friendly(error) }; }
-    return { data };
+    res = await promise;
   } catch (e) {
-    console.warn('[Tare db]', e);
+    logWarn('[Tare db]', e);
     return { error: friendly(e) };
   }
+  const { data, error } = res || {};
+  if (error) { logWarn('[Tare db]', error); return { error: friendly(error) }; }
+  return { data };
 }
 const PHOTO_BUCKET = 'listing-photos';
 const SHOP_BUCKET = 'shop-checks'; // private: only the provider and admins can open these photos
 const db = {
   getSession: () => run(sb.auth.getSession()),
-  signUp: (email, password, full_name, role) => run(sb.auth.signUp({ email, password, options: { data: { full_name, role } } })),
+  signUp: (email, password, full_name, role) => run(sb.auth.signUp({ email, password, options: { data: { full_name, role, terms_version: TERMS_VERSION } } })),
   signIn: (email, password) => run(sb.auth.signInWithPassword({ email, password })),
   signOut: () => run(sb.auth.signOut()),
   getProfile: id => run(sb.from('profiles').select('*').eq('id', id).maybeSingle()),
@@ -1030,6 +1090,18 @@ const db = {
   adminRemovedListings: () => run(sb.from('listings').select('id, title, provider_name, city, is_active, created_at').eq('removed_by_admin', true).order('created_at', { ascending: false }).limit(100)),
   adminRemovalReasons: ids => run(sb.from('reports').select('listing_id, reason, note').eq('status', 'hidden').in('listing_id', ids)),
   listingById: id => run(sb.from('listings').select('*').eq('id', id).maybeSingle()),
+  // Launch batch (migration 006): Terms consent, shop payout account, orders with handover codes
+  acceptTerms: v => run(sb.rpc('accept_terms', { p_version: v })),
+  myPayout: () => run(sb.rpc('my_payout')),
+  setPayout: (bank, number, name) => run(sb.rpc('set_my_payout', { p_bank: bank, p_number: number, p_name: name })),
+  adminPayouts: () => run(sb.rpc('admin_payouts')),
+  adminCheckPayout: (id, ok) => run(sb.rpc('admin_check_payout', { p_provider: id, p_ok: ok })),
+  placeOrder: f => run(sb.rpc('place_order', f)),
+  myOrders: () => run(sb.rpc('my_orders')),
+  respondOrder: (id, accept, reason) => run(sb.rpc('seller_respond_order', { p_id: id, p_accept: accept, p_reason: reason || null })),
+  cancelOrder: (id, reason) => run(sb.rpc('cancel_order', { p_id: id, p_reason: reason || null })),
+  confirmDelivery: (id, code, paid) => run(sb.rpc('confirm_delivery', { p_id: id, p_code: code, p_paid_method: paid })),
+  adminOrders: () => run(sb.rpc('admin_orders')),
   // Uploads a photo. Tries a second time by itself if the first try drops.
   // Storage errors keep their technical details, so a real problem is never shown as "no internet".
   async uploadPhoto(userId, blob, bucket) {
@@ -1042,10 +1114,10 @@ const db = {
       try {
         const { error } = await sb.storage.from(bucket).upload(path, blob, { contentType: type, upsert: false });
         if (!error) return { data: bucket === PHOTO_BUCKET ? sb.storage.from(bucket).getPublicUrl(path).data.publicUrl : path };
-        console.warn('[Tare photo] upload error, try ' + attempt, error);
+        logWarn('[Tare photo] upload error, try ' + attempt, error);
         last = error;
       } catch (e) {
-        console.warn('[Tare photo] upload threw, try ' + attempt, e);
+        logWarn('[Tare photo] upload threw, try ' + attempt, e);
         last = e;
       }
       const m = (last && last.message) || String(last || '');
@@ -1138,6 +1210,8 @@ async function go(pg) {
   }
   if (pg === 'provider') { await renderProvider(); }
   if (pg === 'dashboard') { await renderDash(); }
+  if (pg === 'terms') renderLegal('terms');
+  if (pg === 'privacy') renderLegal('privacy');
 }
 async function retryListings(pg) { staleListings(); await go(pg); }
 function renderHome() {
@@ -1406,6 +1480,7 @@ async function openList(id) {
       <div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:var(--muted);margin-bottom:10px">Contact Provider</div>
       <div id="contact-box">${user ? loadingHtml('Loading contact details...') : ''}</div>
     </div>
+    <div id="order-box"></div>
     <div id="save-box"></div>
     <div class="tip">Safety tip: do not pay before you have seen the part or the work.</div>
     <div id="report-box"></div>
@@ -1438,9 +1513,14 @@ async function openList(id) {
     const waNum = (c.whatsapp || '').replace(/\D/g, '');
     $('contact-box').innerHTML = '<div style="display:flex;flex-direction:column;gap:8px">' +
       (c.phone ? `<div style="font-size:13px">📞 <a href="tel:${esc(c.phone)}" style="font-weight:800">${esc(c.phone)}</a></div>` : '') +
-      (waNum ? `<div style="font-size:13px">💬 <a href="https://wa.me/${waNum}" target="_blank" rel="noopener" class="wa-link">WhatsApp: ${esc(c.whatsapp)}</a></div>` : '') +
+      (waNum ? `<div style="font-size:13px">💬 <a href="${waLink(c.whatsapp, 'Hello, I saw "' + l.title + '" (' + money(l.price) + ') on Taré. Is it available?')}" target="_blank" rel="noopener" class="wa-link">WhatsApp: ${esc(c.whatsapp)}</a></div>` : '') +
       (c.address ? `<div style="font-size:13px">📍 ${esc(c.address)}</div>` : '') +
       '</div>';
+  }
+  ORDER.wa = c ? (c.whatsapp || c.phone || '') : '';
+  if (user.id !== l.provider_id && l.is_active && !l.removed_by_admin && $('order-box')) {
+    $('order-box').innerHTML = `<button class="btn btn-p" style="width:100%;margin-top:12px;padding:13px" onclick="openOrder('${l.id}')">🛒 Order this</button>
+      <div class="tip" style="margin-top:6px">You pay the seller directly after you check the part. Taré never asks you to pay Taré.</div>`;
   }
   if (user.id !== l.provider_id) {
     // Revealing the contact details is what makes a person able to review this provider
@@ -1634,12 +1714,19 @@ async function afterAuth() {
     const r = await db.getProfile(user.id);
     if (r.error) toast('Could not load your profile. ' + r.error);
     profile = r.data || null;
+    // Record Terms consent given at sign-up (stored in the account until the profile has it)
+    const tv = user.user_metadata && user.user_metadata.terms_version;
+    if (profile && !profile.terms_accepted_at && tv) {
+      const a = await db.acceptTerms(tv);
+      if (!a.error) { profile.terms_accepted_at = new Date().toISOString(); profile.terms_version = tv; }
+    }
   }
   updNav();
 }
 async function doSignup() {
   const name = $('sn').value.trim(), email = $('se').value.trim(), pw = $('sp').value;
   if (!name || !email || pw.length < 6) { toast('Fill in all fields. Password needs at least 6 characters.'); return; }
+  if (!$('s-terms').checked) { toast('Please tick the box to agree to the Terms of Use.'); $('s-terms').focus(); return; }
   const btn = $('signup-btn'); busy(btn, true, 'Creating account...');
   const { data, error } = await db.signUp(email, pw, name, role);
   busy(btn, false);
@@ -1664,9 +1751,286 @@ function updNav() {
   $('nav-user').style.display = user ? 'flex' : 'none';
 }
 
+// ---------- ORDERS, PAYOUT ACCOUNT, TERMS (launch batch, migration 006) ----------
+// Pilot rules (D-029, D-032, D-033): the customer pays the seller directly after checking the part.
+// Taré never holds money. The 4-digit handover code proves the customer received the order.
+const TERMS_VERSION = '2026-12-22';
+const SUPPORT_CONTACT = '[support email or WhatsApp to be added]'; // PLACEHOLDER: owner to supply
+const ORDER = { listing: null, wa: '' };
+const OSTATUS = { requested: 'Waiting for seller', accepted: 'Accepted', delivered: 'Delivered', declined: 'Declined', cancelled: 'Cancelled' };
+const PAID = { transfer: 'bank transfer or USSD', cash: 'cash' };
+const BANKS = ['Access Bank', 'Ecobank', 'Fidelity Bank', 'First Bank', 'FCMB', 'GTBank', 'Kuda', 'Moniepoint', 'OPay', 'PalmPay', 'Polaris Bank', 'Stanbic IBTC', 'Sterling Bank', 'UBA', 'Union Bank', 'Wema Bank', 'Zenith Bank'];
+
+// WhatsApp link with a ready-made message. Turns 0803... into 234803...
+function waLink(num, text) {
+  let d = String(num || '').replace(/\D/g, '');
+  if (d.length === 11 && d[0] === '0') d = '234' + d.slice(1);
+  return esc('https://wa.me/' + d + (text ? '?text=' + encodeURIComponent(text) : ''));
+}
+const orderTotal = o => o.unit_price == null ? 'Price to agree with the seller' : money(Number(o.unit_price) * o.qty);
+const orderDate = d => d ? new Date(d).toLocaleString('en-NG', { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' }) : '';
+
+function openOrder(id) {
+  if (!user) { closeList(); openAuth('login'); return; }
+  const l = findListing(id);
+  if (!l) return;
+  ORDER.listing = l;
+  $('order-title').textContent = 'Order: ' + l.title;
+  $('order-body').innerHTML = `
+    <p class="sub">${esc(l.provider_name || 'Seller')} · ${money(l.price)} each</p>
+    <div class="fg"><label for="or-qty">How many?</label><input type="number" id="or-qty" min="1" max="20" value="1" inputmode="numeric" oninput="orderSum()"></div>
+    <div class="fg"><label for="or-to">Where should it come to?</label><input type="text" id="or-to" maxlength="200" placeholder="e.g. Gate 3, Redemption Camp, near the bus stop"></div>
+    <div class="fg"><label for="or-ph">Phone the rider can call</label><input type="tel" id="or-ph" maxlength="20" value="${esc(profile && profile.phone)}" placeholder="0803 ..."></div>
+    <div class="fg"><label for="or-note">Note for the seller (optional)</label><input type="text" id="or-note" maxlength="500" placeholder="e.g. For a 2015 Bajaj RE keke"></div>
+    <div class="paybox" id="or-sum" aria-live="polite"></div>
+    <div class="tip">How it works: the seller accepts, you get a 4-digit handover code, the part is brought to you, you check it, then you pay the seller directly. Give the code only when you are happy.</div>
+    <button class="btn btn-p" id="or-btn" style="width:100%;padding:13px;margin-top:12px" onclick="submitOrder()">Send order</button>`;
+  orderSum();
+  $('order-ov').classList.add('open');
+}
+function closeOrder() { $('order-ov').classList.remove('open'); }
+function orderSum() {
+  const l = ORDER.listing, el = $('or-sum'); if (!l || !el) return;
+  const q = Math.max(1, Math.min(20, parseInt($('or-qty').value, 10) || 1));
+  el.innerHTML = l.price == null
+    ? 'Price: ask the seller. Delivery fee, if any, is agreed with the seller.'
+    : `Part total: <b>${money(Number(l.price) * q)}</b><br><span style="color:var(--muted);font-size:13px">Delivery fee, if any, is agreed with the seller.</span>`;
+}
+async function submitOrder() {
+  const l = ORDER.listing; if (!l) return;
+  const qty = parseInt($('or-qty').value, 10), to = $('or-to').value.trim(), ph = $('or-ph').value.trim(), note = $('or-note').value.trim();
+  if (!(qty >= 1 && qty <= 20)) { toast('Choose a quantity from 1 to 20.'); return; }
+  if (to.length < 3) { toast('Tell the seller where to bring it (a landmark helps).'); $('or-to').focus(); return; }
+  if (ph.replace(/\D/g, '').length < 10) { toast('Enter a phone number the rider can call.'); $('or-ph').focus(); return; }
+  const btn = $('or-btn'); busy(btn, true, 'Sending order...');
+  const r = await db.placeOrder({ p_listing_id: l.id, p_qty: qty, p_deliver_to: to, p_phone: ph, p_note: note });
+  busy(btn, false);
+  if (r.error) { toast(r.error); return; }
+  const ref = r.data && r.data[0] && r.data[0].order_ref;
+  const msg = `Hello, I just placed order ${ref} on Taré: ${qty} x ${l.title}. Deliver to: ${to}. My number: ${ph}. Please accept it in your Taré dashboard.`;
+  $('order-title').textContent = 'Order sent';
+  $('order-body').innerHTML = `
+    <div class="paybox" style="text-align:center"><div style="font-size:13px;color:var(--muted)">Your order number</div><div style="font-size:24px;font-weight:800;letter-spacing:1px">${esc(ref)}</div></div>
+    <ol style="font-size:14px;line-height:1.6;padding-left:20px;margin:14px 0">
+      <li>Tell the seller on WhatsApp so they see it quickly.</li>
+      <li>When they accept, your handover code appears in your Dashboard under My orders.</li>
+      <li>Check the part, pay the seller directly, then give the rider the code.</li>
+    </ol>
+    ${ORDER.wa ? `<a class="btn btn-p" style="width:100%;padding:13px;display:block;text-align:center" href="${waLink(ORDER.wa, msg)}" target="_blank" rel="noopener">💬 Tell the seller on WhatsApp</a>` : ''}
+    <button class="btn btn-o" style="width:100%;margin-top:10px" onclick="closeOrder();closeList();go('dashboard')">See my orders</button>`;
+}
+
+function orderCard(o) {
+  const buyer = o.side === 'buyer';
+  const head = `<div style="display:flex;justify-content:space-between;gap:8px;align-items:center"><span class="ost ${esc(o.status)}">${esc(OSTATUS[o.status] || o.status)}</span><span class="meta">${esc(o.ref)} · ${esc(orderDate(o.created_at))}</span></div>
+    <h3>${o.qty} x ${esc(o.title)}</h3>
+    <div class="meta">${esc(orderTotal(o))} · ${buyer ? 'Seller: ' : 'Customer: '}${esc(o.other_name || '')}</div>`;
+  let body = '', acts = '';
+  const closed = o.status === 'declined' || o.status === 'cancelled';
+  if (closed) body = `<div class="meta" style="margin-top:6px">${o.status === 'declined' ? 'The seller declined.' : 'Cancelled.'}${o.close_reason ? ' Reason: ' + esc(o.close_reason) : ''}</div>`;
+  if (o.status === 'delivered') body = `<div class="meta" style="margin-top:6px;color:var(--ok)">Delivered ${esc(orderDate(o.closed_at))}${o.paid_method ? ', paid by ' + esc(PAID[o.paid_method] || o.paid_method) : ''}.</div>`;
+  if (buyer) {
+    if (o.status === 'requested') {
+      body = `<div class="meta" style="margin-top:6px">Waiting for the seller to accept. Drop-off: ${esc(o.deliver_to || '')}</div>`;
+      acts = `<button class="btn btn-d" onclick="orderCancel('${o.id}',this)">Cancel order</button>`;
+    }
+    if (o.status === 'accepted') {
+      const pay = o.pay_number
+        ? `Pay only to: <b>${esc(o.pay_name)}</b><br>${esc(o.pay_bank)} · <b>${esc(o.pay_number)}</b><br>Write <b>${esc(o.ref)}</b> as the transfer note or reference.
+           ${o.pay_checked ? '<div style="color:var(--ok);font-size:13px">✓ Taré checked that this account name matches the shop.</div>' : '<div class="warn">Taré has not checked this account yet. Pay only after you have the part in your hands.</div>'}`
+        : `<div class="warn">This seller has not added a bank account yet. Ask them in WhatsApp, or pay cash to the rider for small orders.</div>`;
+      body = `<div class="hcode"><div style="font-size:13px">Your handover code</div><b>${esc(o.handover_code || '----')}</b><div style="font-size:13px;color:var(--muted)">Give this code to the rider only after you have checked the part and paid. Never share it before.</div></div>
+        <div class="paybox">${pay}<div style="font-size:13px;color:var(--muted);margin-top:6px">Never pay anyone who says they are from Taré. Taré does not collect money.</div></div>`;
+      acts = `<button class="btn btn-d" onclick="orderCancel('${o.id}',this)">Cancel order</button>`;
+    }
+  } else {
+    const contact = o.status === 'requested' || o.status === 'accepted'
+      ? `<div class="meta" style="margin-top:6px">Drop-off: ${esc(o.deliver_to || '')}<br>Phone: <a href="tel:${esc(o.customer_phone || '')}">${esc(o.customer_phone || '')}</a> · <a class="wa-link" target="_blank" rel="noopener" href="${waLink(o.customer_phone, 'Hello, this is about your Taré order ' + o.ref + ' (' + o.title + ').')}">WhatsApp</a>${o.note ? '<br>Note: ' + esc(o.note) : ''}</div>` : '';
+    if (o.status === 'requested') {
+      body = contact;
+      acts = `<button class="btn btn-p" onclick="orderRespond('${o.id}',true,this)">Accept</button><button class="btn btn-d" onclick="orderRespond('${o.id}',false,this)">Decline</button>`;
+    }
+    if (o.status === 'accepted') {
+      body = contact + (o.code_locked
+        ? `<div class="warn" style="color:var(--danger);font-size:13px;margin-top:8px">Too many wrong codes were tried. Contact Taré support: ${esc(SUPPORT_CONTACT)}</div>`
+        : `<div class="paybox"><div style="font-size:13px;margin-bottom:8px">At handover: when the customer has checked the part and paid, ask for their 4-digit code.</div>
+            <div class="fg"><label for="oc-${o.id}">Customer's code</label><input type="text" id="oc-${o.id}" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="1234"></div>
+            <div class="fg"><label for="op-${o.id}">How did they pay?</label><select id="op-${o.id}"><option value="">Choose</option><option value="transfer">Bank transfer or USSD</option><option value="cash">Cash</option></select></div>
+            <button class="btn btn-p" style="width:100%" onclick="orderDeliver('${o.id}',this)">Confirm delivery</button></div>`);
+      acts = `<button class="btn btn-d" onclick="orderCancel('${o.id}',this)">Cancel order</button>`;
+    }
+  }
+  return `<div class="ord">${head}${body}${acts ? `<div class="acts">${acts}</div>` : ''}</div>`;
+}
+function orderList(list, emptyText) {
+  const open = list.filter(o => o.status === 'requested' || o.status === 'accepted');
+  const done = list.filter(o => !(o.status === 'requested' || o.status === 'accepted')).slice(0, 10);
+  if (!open.length && !done.length) return `<div class="empty" style="padding:24px">${esc(emptyText)}</div>`;
+  return open.map(orderCard).join('') + (done.length ? `<div style="font-size:13px;color:var(--muted);margin:14px 0 8px">Recent finished orders</div>` + done.map(orderCard).join('') : '');
+}
+async function ordersHtml() {
+  const r = await db.myOrders();
+  if (r.error) return `<div class="ds"><h2>🛒 Orders</h2><div class="tip" role="status">${esc(r.error)}</div></div>`;
+  const all = r.data || [];
+  const sell = all.filter(o => o.side === 'seller'), buy = all.filter(o => o.side === 'buyer');
+  let out = '';
+  if (getRole() === 'provider') {
+    const waiting = sell.filter(o => o.status === 'requested').length;
+    out += `<div class="ds"${waiting ? ' style="border-color:var(--yellow)"' : ''}><h2>🛒 Orders for your shop${waiting ? ' (' + waiting + ' new)' : ''}</h2>${orderList(sell, 'No orders yet. Customers can now tap Order this on your listings.')}</div>`;
+    if (buy.length) out += `<div class="ds"><h2>🧾 My orders</h2>${orderList(buy, '')}</div>`;
+  } else {
+    out += `<div class="ds"><h2>🧾 My orders</h2>${orderList(buy, 'No orders yet. Open a listing and tap Order this.')}</div>`;
+  }
+  return out;
+}
+async function orderRespond(id, accept, btn) {
+  let reason = null;
+  if (!accept) {
+    if (!await confirmBox('Decline this order?', 'The customer will see that you declined it.', 'Decline')) return;
+    reason = 'Not available';
+  }
+  busy(btn, true, accept ? 'Accepting...' : 'Declining...');
+  const r = await db.respondOrder(id, accept, reason);
+  busy(btn, false);
+  if (r.error) { toast(r.error); return; }
+  toast(accept ? 'Accepted. The customer now has their handover code.' : 'Order declined.');
+  await renderDash();
+}
+async function orderCancel(id, btn) {
+  if (!await confirmBox('Cancel this order?', 'This cannot be undone. The other side will see it was cancelled.', 'Cancel order')) return;
+  busy(btn, true, 'Cancelling...');
+  const r = await db.cancelOrder(id, null);
+  busy(btn, false);
+  if (r.error) { toast(r.error); return; }
+  toast('Order cancelled.');
+  await renderDash();
+}
+async function orderDeliver(id, btn) {
+  const code = $('oc-' + id).value.trim(), paid = $('op-' + id).value;
+  if (!/^\d{4}$/.test(code)) { toast('The code has 4 numbers.'); $('oc-' + id).focus(); return; }
+  if (!paid) { toast('Choose how the customer paid.'); $('op-' + id).focus(); return; }
+  busy(btn, true, 'Checking code...');
+  const r = await db.confirmDelivery(id, code, paid);
+  busy(btn, false);
+  if (r.error) { toast(r.error); return; }
+  if (r.data !== true) { toast('That code is not right. Ask the customer to read it again. After 5 wrong tries the order locks.'); await renderDash(); return; }
+  toast('Delivered. Well done! 🎉');
+  await renderDash();
+}
+
+// Provider: the bank account customers pay into (shown only on their accepted orders)
+async function payoutHtml() {
+  const r = await db.myPayout();
+  if (r.error) return '';
+  const p = (r.data && r.data[0]) || {};
+  const status = p.account_number
+    ? (p.checked_at ? '<div class="vstat ok">✓ Taré checked this account.</div>' : '<div class="vstat" style="color:var(--yellow)">Waiting for Taré to check that the account name matches your shop.</div>')
+    : '';
+  return `<div class="ds"><h2>🏦 Where customers pay you</h2>
+    <p style="font-size:14px;color:var(--muted);line-height:1.5;margin-bottom:12px">Customers see this account only on orders you accepted, with the order number as the reference. Use an account in your name or your shop's name.</p>
+    <div class="alf" style="max-width:520px">
+      <div class="fg"><label for="po-bank">Bank</label><input type="text" id="po-bank" list="po-banks" maxlength="60" value="${esc(p.bank_name)}" placeholder="e.g. GTBank, OPay, Moniepoint"><datalist id="po-banks">${BANKS.map(b => `<option value="${esc(b)}">`).join('')}</datalist></div>
+      <div class="fg"><label for="po-num">Account number (10 digits)</label><input type="text" id="po-num" inputmode="numeric" maxlength="10" value="${esc(p.account_number)}"></div>
+      <div class="fg span2"><label for="po-name">Account name, exactly as the bank shows it</label><input type="text" id="po-name" maxlength="80" value="${esc(p.account_name)}"></div>
+    </div>
+    ${status}
+    <button class="btn btn-p" id="po-btn" style="margin-top:10px" onclick="savePayout()">Save account</button></div>`;
+}
+async function savePayout() {
+  const bank = $('po-bank').value.trim(), num = $('po-num').value.replace(/\D/g, ''), name = $('po-name').value.trim();
+  if (num.length !== 10) { toast('A Nigerian bank account number has 10 digits.'); $('po-num').focus(); return; }
+  if (bank.length < 2 || name.length < 2) { toast('Fill in the bank name and the account name.'); return; }
+  const btn = $('po-btn'); busy(btn, true, 'Saving...');
+  const r = await db.setPayout(bank, num, name);
+  busy(btn, false);
+  if (r.error) { toast(r.error); return; }
+  toast('Saved. Taré will check the name matches your shop.');
+  await renderDash();
+}
+
+// Admin: payout accounts waiting for a check, and recent orders for disputes
+async function adminPayoutsHtml() {
+  const r = await db.adminPayouts();
+  if (r.error) return '';
+  const rows = r.data || [];
+  return `<div class="ds"><h2>Payout accounts to check (${rows.length})</h2>${rows.length ? rows.map(p => `<div class="rep"><h3>${esc(p.provider_name || 'Provider')}</h3>
+    <div class="meta">${esc(p.bank_name)} · ${esc(p.account_number)} · ${esc(p.account_name)}</div>
+    <p style="font-size:13px;margin-bottom:8px">Does the account name match the shop or its owner?</p>
+    <div class="acts"><button class="btn btn-p" onclick="adminPayout('${p.provider_id}',true,this)">Matches</button><button class="btn btn-d" style="width:auto;margin-top:0" onclick="adminPayout('${p.provider_id}',false,this)">Does not match (remove)</button></div></div>`).join('') : '<div class="empty" style="padding:24px">Nothing to check.</div>'}</div>`;
+}
+async function adminPayout(id, ok, btn) {
+  if (!ok && !await confirmBox('Remove this account?', 'The provider will need to add a correct account again.', 'Remove')) return;
+  busy(btn, true, 'Saving...');
+  const r = await db.adminCheckPayout(id, ok);
+  busy(btn, false);
+  if (r.error) { toast(r.error); return; }
+  toast(ok ? 'Account marked as checked.' : 'Account removed.');
+  await renderDash();
+}
+async function adminOrdersHtml() {
+  const r = await db.adminOrders();
+  if (r.error) return '';
+  const rows = (r.data || []).slice(0, 30);
+  return `<div class="ds"><h2>Recent orders (${rows.length})</h2>${rows.length ? rows.map(o => `<div class="rep"><div style="display:flex;justify-content:space-between;gap:8px"><span class="ost ${esc(o.status)}">${esc(OSTATUS[o.status] || o.status)}</span><span class="meta">${esc(o.ref)} · ${esc(orderDate(o.created_at))}</span></div>
+    <h3>${o.qty} x ${esc(o.title)}</h3><div class="meta">${esc(orderTotal(o))} · Seller: ${esc(o.seller || '')} · Customer: ${esc(o.buyer || '')}${o.paid_method ? ' · Paid by ' + esc(PAID[o.paid_method]) : ''}${o.close_reason ? ' · ' + esc(o.close_reason) : ''}</div></div>`).join('') : '<div class="empty" style="padding:24px">No orders yet.</div>'}</div>`;
+}
+
+// Accounts made before the Terms existed are asked once on the dashboard
+function termsBannerHtml() {
+  if (!profile || !('terms_accepted_at' in profile) || profile.terms_accepted_at) return '';
+  return `<div class="ds" style="border-color:var(--yellow)"><h2>📄 Please accept the Terms</h2>
+    <p style="font-size:14px;color:var(--muted);line-height:1.5;margin-bottom:12px">Taré now has <button class="linkbtn" style="display:inline;padding:0" onclick="go('terms')">Terms of Use</button> and a <button class="linkbtn" style="display:inline;padding:0" onclick="go('privacy')">Privacy Notice</button>. Please read them and tap Accept to keep ordering and selling.</p>
+    <button class="btn btn-p" id="terms-btn" onclick="acceptTermsNow()">I accept</button></div>`;
+}
+async function acceptTermsNow() {
+  const btn = $('terms-btn'); busy(btn, true, 'Saving...');
+  const r = await db.acceptTerms(TERMS_VERSION);
+  busy(btn, false);
+  if (r.error) { toast(r.error); return; }
+  profile.terms_accepted_at = new Date().toISOString();
+  toast('Thank you.');
+  await renderDash();
+}
+
+// DRAFT legal text. Written in plain English for the pilot. A Nigerian lawyer must review it before launch.
+const LEGAL = {
+  terms: `<h1>Terms of Use</h1><p style="color:var(--muted)">Last updated 22 December 2026 · Version ${TERMS_VERSION}</p>
+<div class="draft">Draft for the pilot. To be reviewed by a Nigerian lawyer before public launch. Operator details and support contact are placeholders.</div>
+<h2>1. What Taré is</h2><p>Taré is an online marketplace that helps people in Nigeria find vehicle spare parts and repair services, and contact the sellers and mechanics who offer them. Taré is run by [operator name to be added] ("we").</p>
+<p>Taré is not the seller. Each part or service is sold by the provider who listed it. The sale is between the customer and the provider.</p>
+<h2>2. Your account</h2><ul><li>You must be 18 or older to create an account.</li><li>Give true details and keep your password private. You are responsible for what happens in your account.</li><li>You may not create an account for someone else without their permission, or create many accounts to get around limits.</li></ul>
+<h2>3. Rules for providers</h2><ul><li>List only real parts and services that you can supply, with honest descriptions, photos and prices.</li><li>Never list stolen, fake or unsafe parts, or anything illegal.</li><li>Accept only orders you can fulfil, and answer customers quickly.</li><li>The bank account you add for payments must be in your name or your shop's name.</li><li>Keep customer details private and use them only for their order.</li></ul>
+<h2>4. Rules for customers</h2><ul><li>Order only what you intend to buy, and give a correct drop-off point and phone number.</li><li>Treat sellers and riders with respect.</li><li>Use reviews and reports honestly.</li></ul>
+<h2>5. Orders, payment and handover</h2><ul><li>During the pilot, customers pay the provider directly, by bank transfer, USSD or, for small orders, cash. Taré does not collect, hold or refund money.</li><li>Pay only to the account shown on your accepted order, and only after you have checked the part. Taré staff will never ask you to send money to them.</li><li>When the seller accepts, you get a 4-digit handover code. Give it to the rider or seller only when you have the part and have paid. Entering the code marks the order delivered.</li><li>Prices, delivery fees, returns and warranties are agreed between the customer and the provider. Please agree them before paying.</li></ul>
+<h2>6. Reviews, reports and removal</h2><p>We may hide reviews, remove listings or suspend accounts that break these Terms, look like fraud, or put people at risk. You can report a listing with the Report button.</p>
+<h2>7. Our responsibility</h2><p>We work to keep Taré safe, with verified shops, reviews and reports, but we cannot check every part or promise that every provider will perform. To the extent the law allows, Taré is not liable for losses from a sale between a customer and a provider. Nothing in these Terms removes rights you have under Nigerian consumer protection law.</p>
+<h2>8. Changes</h2><p>We may update these Terms. If the changes are important, we will tell you in the app and ask you to accept them again.</p>
+<h2>9. Law and contact</h2><p>These Terms are governed by the laws of the Federal Republic of Nigeria. Questions or complaints: ${esc(SUPPORT_CONTACT)}.</p>`,
+  privacy: `<h1>Privacy Notice</h1><p style="color:var(--muted)">Last updated 22 December 2026</p>
+<div class="draft">Draft for the pilot, written to follow the Nigeria Data Protection Act 2023. To be reviewed by a Nigerian lawyer before public launch. Operator details and contact are placeholders.</div>
+<h2>Who we are</h2><p>Taré is run by [operator name to be added], the data controller for the information below. Contact: ${esc(SUPPORT_CONTACT)}.</p>
+<h2>What we collect</h2><ul><li><b>Account:</b> name, email address, password (stored scrambled by our login provider), whether you are a customer or provider, and your phone, state and area if you add them.</li><li><b>Listings:</b> titles, descriptions, prices, photos, location, and the provider's phone, WhatsApp and address.</li><li><b>Orders:</b> what you ordered, quantity, drop-off point, the phone number you give, notes, order status and how you paid (transfer or cash). Taré does not see your bank or card details.</li><li><b>Provider bank account:</b> the bank, account number and account name a provider adds, so customers know where to pay.</li><li><b>Shop verification:</b> a live shop photo and the phone's location when it was taken.</li><li><b>Activity:</b> which contacts you opened (to stop scraping), listing views, saves, reviews and reports.</li></ul>
+<h2>Why we use it, and our legal basis</h2><ul><li>To run your account, listings and orders (needed for our contract with you).</li><li>To keep Taré safe: limits on viewing contacts, shop checks, reviews and reports (our legitimate interest in preventing fraud).</li><li>To share a provider's contacts and an order's details with the other side of that order (needed for the contract).</li><li>Anything else, such as marketing messages, only with your consent, which you can withdraw at any time.</li></ul>
+<h2>Who can see it</h2><ul><li>Anyone can see active listings. Only logged-in users can see a provider's contact details, one listing at a time.</li><li>Only the customer and the provider on an order see its details. Only the customer sees the handover code. Only customers with an accepted order see the provider's bank account.</li><li>Taré admins can see reports, shop photos and orders to settle problems.</li><li>We use Supabase to store data and run logins. Its servers for Taré are in London, United Kingdom, so your data is transferred outside Nigeria, with safeguards required by the Act. We do not sell your data.</li></ul>
+<h2>How long we keep it</h2><p>While your account is open. Deleted listings in customers' saved lists are cleared after 3 days. Order records are kept for up to 2 years for disputes and fraud checks, then deleted. [Final retention periods to be confirmed with the lawyer.]</p>
+<h2>Your rights</h2><p>You can ask to see, correct, download or delete your data, object to some uses, or withdraw consent. Contact us at ${esc(SUPPORT_CONTACT)}. If you are not happy with our answer, you can complain to the Nigeria Data Protection Commission (NDPC).</p>
+<h2>Children</h2><p>Taré is for people aged 18 and over.</p>
+<h2>Security</h2><p>Data is sent over encrypted connections, and the database only lets each person read what they are allowed to. No system is perfect: if a breach affects you, we will tell you and the NDPC as the law requires.</p>`
+};
+function renderLegal(kind) {
+  const el = $(kind + '-body'); if (!el) return;
+  el.innerHTML = `<button class="btn btn-o" style="margin-bottom:14px" onclick="go(prevPage && prevPage !== '${kind}' ? prevPage : 'home')">‹ Back</button>` + LEGAL[kind];
+}
+
 // ---------- DASHBOARDS ----------
 async function renderDash() {
   await renderDashInner();
+  const head = user && $('dash-body').querySelector('.dh');
+  if (head) {
+    const extra = [termsBannerHtml(), await ordersHtml()];
+    if (getRole() === 'provider') extra.push(await payoutHtml());
+    head.insertAdjacentHTML('afterend', extra.join(''));
+  }
   if (profile && profile.is_admin && user) $('dash-body').insertAdjacentHTML('beforeend', await adminHtml());
   countUp($('dash-body'));
 }
@@ -1684,8 +2048,8 @@ async function adminHtml() {
         <button class="btn btn-o" onclick="adminAct(${r.id},'${r.listing_id}',false,this)">Dismiss</button>
       </div></div>`;
   });
-  const [shops, removed, reviews] = await Promise.all([shopChecksHtml(), removedHtml(), adminReviewsHtml()]);
-  return shops + `<div class="ds"><h2>Reports to review (${items.length})</h2>${items.length ? items.join('') : '<div class="empty" style="padding:24px">No open reports.</div>'}</div>` + removed + reviews;
+  const [shops, removed, reviews, payouts, orders] = await Promise.all([shopChecksHtml(), removedHtml(), adminReviewsHtml(), adminPayoutsHtml(), adminOrdersHtml()]);
+  return shops + payouts + `<div class="ds"><h2>Reports to review (${items.length})</h2>${items.length ? items.join('') : '<div class="empty" style="padding:24px">No open reports.</div>'}</div>` + removed + reviews + orders;
 }
 // Admin: live shop photos waiting for a Verified badge decision
 const REJECT = { not_a_shop: 'Photo does not show a shop or workshop', unclear: 'Photo too dark or blurry', location: 'Location does not match the address', other: 'Could not confirm for another reason' };
@@ -1974,7 +2338,7 @@ async function saveProfile() {
 // Tries the fast decoder first, then the classic one.
 async function decodePhoto(f) {
   if (window.createImageBitmap) {
-    try { return await createImageBitmap(f); } catch (e) { console.warn('[Tare photo] createImageBitmap failed', e); }
+    try { return await createImageBitmap(f); } catch (e) { logWarn('[Tare photo] createImageBitmap failed', e); }
   }
   return await new Promise((res, rej) => {
     const img = new Image();
@@ -2057,7 +2421,7 @@ function addPicks(key, files, input) {
     PICKS[key].push(it);
     // Photos are read the moment they are picked (some phones only allow that for a short time)
     reads.push(readPhotoNow(f).then(b => { it.preview = URL.createObjectURL(b); renderPicks(key); })
-      .catch(err => { console.warn('[Tare photo] read failed', err); PICKS[key] = PICKS[key].filter(x => x !== it); renderPicks(key); toast(unreadableMsg(err), 15000); }));
+      .catch(err => { logWarn('[Tare photo] read failed', err); PICKS[key] = PICKS[key].filter(x => x !== it); renderPicks(key); toast(unreadableMsg(err), 15000); }));
   });
   renderPicks(key);
   Promise.all(reads).then(() => { if (input) input.value = ''; }); // so the same photo can be picked again later
@@ -2093,11 +2457,11 @@ async function uploadPicks(key, btn) {
 async function preparePhoto(file) {
   let data;
   try { data = await readPhotoNow(file); }
-  catch (e) { console.warn('[Tare photo] read failed', e); throw new Error(unreadableMsg(e)); }
+  catch (e) { logWarn('[Tare photo] read failed', e); throw new Error(unreadableMsg(e)); }
   if (!data.size) throw new Error('This photo is empty on your phone. It may only be stored online. Open it in your gallery, download it, then try again.');
   try { return await shrinkPhoto(data); }
   catch (e) {
-    console.warn('[Tare photo] shrink failed, trying the original file', e);
+    logWarn('[Tare photo] shrink failed, trying the original file', e);
     // The phone could not shrink it, but the original may still be fine to upload as it is
     if (PHOTO_TYPES.includes(file.type) && data.size <= PHOTO_MAX) return data;
     if (data.size > PHOTO_MAX) throw new Error('This photo could not be opened and is too large (over 2 MB) to upload as it is. Take a screenshot of it and upload the screenshot.');
@@ -2198,6 +2562,7 @@ const VARES = {
   greet: "Hi! 👋 How can I help? Ask about spare parts, repair services, or how Taré works.",
   parts: "You can find spare parts in the Catalogue. Filter by your vehicle type. We cover 2-wheelers, 3-wheelers, 4-wheelers, trucks, and all EV versions.",
   repair: "Open the Catalogue and filter by Repair Services. You will find mechanics and workshops for all vehicle categories.",
+  order: "Open a listing and tap Order this. The seller accepts, you get a 4-digit handover code, and you pay the seller directly after you check the part. Give the code to the rider only when you are happy. Your orders are in your Dashboard.",
   contact: "To see a provider's phone, WhatsApp, or address you need to be signed in. Sign-up is free and takes under a minute.",
   ev: "Taré has dedicated sections for all EV categories: e-bikes, electric keke, electric cars, and electric trucks. Look for the ⚡ badge.",
   auth: "Tap Sign Up at the top. Choose Customer to browse, or Service Provider to list your parts and services.",
@@ -2214,6 +2579,7 @@ function getReply(m) {
   if (/keke|tricycle|3.wheel|three/.test(m)) return VARES.keke;
   if (/part|spare/.test(m)) return VARES.parts;
   if (/repair|fix|service|mechanic|workshop/.test(m)) return VARES.repair;
+  if (/order|buy|deliver|code|pay/.test(m)) return VARES.order;
   if (/contact|phone|whatsapp|number|address/.test(m)) return VARES.contact;
   if (/\bev\b|electric/.test(m)) return VARES.ev;
   if (/sign|register|account|login/.test(m)) return VARES.auth;

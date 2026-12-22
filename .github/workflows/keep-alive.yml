@@ -15,21 +15,29 @@ permissions:
 jobs:
   ping:
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 10
     steps:
       - name: Ask the database for one listing
         env:
           SUPABASE_URL: https://mypfvwjsqrsiqcgqvrvc.supabase.co
           SUPABASE_KEY: sb_publishable_1eqrpiqD0bRUAPtOQxxM5w_bgbdy_7z
         run: |
-          code=$(curl -sS -o body.txt -w "%{http_code}" --retry 3 --retry-delay 20 \
-            -X POST "$SUPABASE_URL/rest/v1/rpc/search_listings" \
-            -H "apikey: $SUPABASE_KEY" \
-            -H "Content-Type: application/json" \
-            -d '{"p_sort":"newest","p_limit":1}')
-          echo "Supabase answered with status $code"
+          # Try up to 6 times, 60 seconds apart. Short hiccups on Supabase's side
+          # (for example status 526 or 503) clear up within minutes, so only a
+          # problem that lasts about 5 minutes fails the job and sends an email.
+          for attempt in 1 2 3 4 5 6; do
+            code=$(curl -sS -o body.txt -w "%{http_code}" --max-time 30 \
+              -X POST "$SUPABASE_URL/rest/v1/rpc/search_listings" \
+              -H "apikey: $SUPABASE_KEY" \
+              -H "Content-Type: application/json" \
+              -d '{"p_sort":"newest","p_limit":1}' || echo "000")
+            echo "Attempt $attempt: Supabase answered with status $code"
+            if [ "$code" = "200" ]; then
+              head -c 300 body.txt; echo
+              exit 0
+            fi
+            [ "$attempt" -lt 6 ] && sleep 60
+          done
           head -c 300 body.txt; echo
-          if [ "$code" != "200" ]; then
-            echo "::error::Supabase did not answer normally (status $code). The project may be paused: open the Supabase dashboard and restore it."
-            exit 1
-          fi
+          echo "::error::Supabase did not answer normally for about 5 minutes (last status $code). Open the Supabase dashboard: if the project says Paused, tap Restore. Otherwise check status.supabase.com."
+          exit 1
