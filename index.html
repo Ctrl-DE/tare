@@ -12,11 +12,14 @@
 <meta property="og:description" content="Find spare parts and trusted mechanics for bikes, keke, cars and trucks, including electric vehicles, across Nigeria.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%233D8BFF'/%3E%3Cstop offset='1' stop-color='%233DFF6A'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='14' fill='%23050A14'/%3E%3Cpath d='M32 8l20.8 12v24L32 56 11.2 44V20z' fill='none' stroke='url(%23g)' stroke-width='5' stroke-linejoin='round'/%3E%3Cpath d='M35 18L23 35h9l-3 11 12-17h-9z' fill='%23FFE600'/%3E%3C/svg%3E">
 <link rel="preload" href="fonts/roboto-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/saira-latin.woff2" as="font" type="font/woff2" crossorigin>
 <style>
 /* =========================================================
-   FONT (D-042, owner's choice): Roboto, self-hosted so no third party sees visitors.
-   Free (SIL Open Font License). One variable file covers every weight from 400 to 900.
+   FONTS (D-042, owner's choice): Saira for headings, logo and main buttons (motorsport feel),
+   Roboto for everything else. Self-hosted so no third party sees visitors. Both free (SIL Open Font License).
    ========================================================= */
+@font-face{font-family:'Saira';font-style:normal;font-weight:600 900;font-stretch:100% 125%;font-display:swap;src:url(fonts/saira-latin.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:'Saira';font-style:normal;font-weight:600 900;font-stretch:100% 125%;font-display:swap;src:url(fonts/saira-latin-ext.woff2) format('woff2');unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+1E00-1E9F,U+20A0-20AB,U+20AD-20C4,U+2113,U+2C60-2C7F,U+A720-A7FF}
 @font-face{font-family:'Roboto';font-style:normal;font-weight:400 900;font-display:swap;src:url(fonts/roboto-latin.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
 @font-face{font-family:'Roboto';font-style:normal;font-weight:400 900;font-display:swap;src:url(fonts/roboto-latin-ext.woff2) format('woff2');unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+1E00-1E9F,U+20A0-20AB,U+20AD-20C4,U+2113,U+2C60-2C7F,U+A720-A7FF}
 /* =========================================================
@@ -24,7 +27,7 @@
    ========================================================= */
 :root{
   --font-body: 'Roboto', system-ui, -apple-system, 'Segoe UI', Arial, sans-serif;
-  --font-display: var(--font-body);
+  --font-display: 'Saira', 'Roboto', system-ui, -apple-system, 'Segoe UI', Arial, sans-serif;
 }
 :root, [data-theme="dark"] {
   /* Neon garage at night: green, yellow and blue on a deep navy base */
@@ -628,6 +631,10 @@ footer{border-top:1px solid var(--line);padding:28px 16px 100px;text-align:cente
   .nav-links .btn{padding:7px 9px}
   .nav-signup{display:none}  /* narrow phones: the Log In box has a Sign Up tab */
 }
+/* Saira headings: slightly wide for a fast, technical look (D-042) */
+.hero h1,.sec-t,.logo-word,.rp-q,.rp-nm,.vc-nm,.ad-house h3,.step h3,.step-n,.modal h2,.ds h2,.dh h1,.legal h1,.lc-name,.btn-p,.sbar button{font-family:var(--font-display);font-stretch:112%}
+.hero h1{font-weight:800;letter-spacing:-.02em}
+.sec-t{font-weight:800;letter-spacing:-.015em}
 </style>
 <script>
 // Apply the saved day/night choice before the page paints, to avoid a flash
