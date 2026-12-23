@@ -1,0 +1,6 @@
+# Files Cloudflare must NOT publish on the website
+.git
+.github
+wrangler.jsonc
+.assetsignore
+*.md

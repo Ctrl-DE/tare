@@ -1,0 +1,17 @@
+{
+  "name": "TaréParts",
+  "short_name": "TaréParts",
+  "description": "Vehicle spare parts and repairs across Nigeria",
+  "lang": "en-NG",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#050A14",
+  "theme_color": "#050A14",
+  "categories": ["shopping", "business"],
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icons/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

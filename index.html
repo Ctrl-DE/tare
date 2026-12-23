@@ -11,6 +11,12 @@
 <meta property="og:title" content="TaréParts | Vehicle Parts and Repairs in Nigeria">
 <meta property="og:description" content="Find spare parts and trusted mechanics for bikes, keke, cars and trucks, including electric vehicles, across Nigeria.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%233D8BFF'/%3E%3Cstop offset='1' stop-color='%233DFF6A'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='14' fill='%23050A14'/%3E%3Cpath d='M32 8l20.8 12v24L32 56 11.2 44V20z' fill='none' stroke='url(%23g)' stroke-width='5' stroke-linejoin='round'/%3E%3Cpath d='M35 18L23 35h9l-3 11 12-17h-9z' fill='%23FFE600'/%3E%3C/svg%3E">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="TaréParts">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="preload" href="fonts/roboto-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/barlow-condensed-900-latin.woff2" as="font" type="font/woff2" crossorigin>
 <style>
@@ -116,6 +122,25 @@ nav::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:2px;ba
 .btn-p:hover{box-shadow:0 0 calc(26px * var(--glow-strength)) rgba(61,255,106,.5)}
 .btn-d{background:transparent;color:var(--danger);border:1px solid var(--danger);margin-top:8px;width:100%}
 .btn-d:hover{background:rgba(255,107,107,.12)}
+.btn-d:disabled{opacity:.45;cursor:not-allowed}
+.delist{margin:0 0 14px 18px;font-size:14px;line-height:1.5;color:var(--muted)}
+.delist li{margin-bottom:6px}
+.delist b{color:var(--text)}
+.acct-acts{display:flex;flex-wrap:wrap;gap:10px}
+.rider-line{font-size:14px;margin:8px 0;padding:10px 12px;border-radius:10px;background:var(--raised)}
+.rider-pick{display:flex;align-items:center;gap:10px;margin:8px 0}
+.rider-pick label{font-size:13px;font-weight:700;color:var(--muted)}
+.rider-pick select{flex:1;min-width:0;border:1px solid var(--line);border-radius:12px;padding:10px 12px;font-size:16px;background:var(--raised);color:var(--text);min-height:46px}
+.rider-row{padding:12px 0;border-bottom:1px solid var(--line)}
+.rider-row .meta{font-weight:400}
+.rider-row.off{opacity:.6}
+.rider-row .acts{display:flex;gap:8px;margin-top:8px}
+.rider-row .acts .btn{width:auto;margin-top:0}
+.cashrec{font-size:13px;margin-top:8px;padding:10px 12px;border-radius:10px;border:1px solid var(--line);line-height:1.5}
+.cashrec.ok{border-color:var(--ok);color:var(--ok)}
+.cashrec.warn-b{border-color:var(--yellow)}
+.cashrec .btn{margin-top:8px;width:auto}
+.acct-acts .btn{width:auto;margin-top:0}
 .btn:disabled{opacity:.6;cursor:not-allowed;transform:none}
 .page{display:none}.page.active{display:block;animation:pageIn .35s ease}
 @keyframes pageIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
@@ -347,6 +372,7 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;
 .legal .draft{border:1px solid var(--yellow);color:var(--text);border-radius:12px;padding:10px 12px;font-size:13px;margin:10px 0 18px}
 .flinks{margin-top:10px;display:flex;gap:16px;justify-content:center;flex-wrap:wrap}
 .flinks button{background:none;border:0;color:var(--muted);text-decoration:underline;font:inherit;cursor:pointer;padding:6px}
+[hidden]{display:none!important}
 .chk{display:flex;gap:10px;align-items:flex-start;font-size:13px;line-height:1.5;margin:4px 0 14px}
 .chk input{width:20px;height:20px;flex:none;margin-top:1px}
 .chk button{background:none;border:0;color:var(--blue);text-decoration:underline;font:inherit;padding:0;cursor:pointer}
@@ -803,7 +829,7 @@ try { var t = localStorage.getItem('tare-theme'); if (t === 'day' || t === 'dark
 
 <footer>
   <span class="grad-text" style="font-weight:800">TaréParts</span> · Vehicle parts and repairs across Nigeria
-  <div class="flinks"><button onclick="openAdvertise()">Advertise with us</button><button onclick="go('terms')">Terms of Use</button><button onclick="go('privacy')">Privacy Notice</button></div>
+  <div class="flinks"><button id="install-link" onclick="installApp()" hidden>Install the app</button><button onclick="openAdvertise()">Advertise with us</button><button onclick="go('terms')">Terms of Use</button><button onclick="go('privacy')">Privacy Notice</button></div>
 </footer>
 
 <!-- AUTH MODAL -->
@@ -978,6 +1004,22 @@ try { var t = localStorage.getItem('tare-theme'); if (t === 'day' || t === 'dark
   </div>
 </div>
 
+<!-- DELETE ACCOUNT MODAL (migration 009) -->
+<div class="ov" id="del-ov" role="dialog" aria-modal="true" aria-labelledby="del-title">
+  <div class="modal" style="max-width:420px">
+    <button class="mc" onclick="closeDelete()" aria-label="Close">✕</button>
+    <h2 id="del-title">Delete your account?</h2>
+    <p class="sub">This cannot be undone. Download your data first if you want a copy.</p>
+    <ul class="delist">
+      <li><b>Deleted:</b> your login, profile, listings and their photos, shop photos, bank account details, riders you added, saved listings, reviews you wrote and received, and reports you sent.</li>
+      <li><b>Kept:</b> past orders stay in the other person's history so they have a record, with your name, phone, drop-off point and notes removed.</li>
+    </ul>
+    <div class="fg"><label for="del-word">Type DELETE to confirm</label><input type="text" id="del-word" autocomplete="off" autocapitalize="characters" spellcheck="false" oninput="$('del-btn').disabled=this.value.trim()!=='DELETE'" onkeydown="if(event.key==='Enter'&&!$('del-btn').disabled)deleteAccount()"></div>
+    <div id="del-msg" role="status" aria-live="polite"></div>
+    <button class="btn btn-d" id="del-btn" style="padding:13px" disabled onclick="deleteAccount()">Delete my account for good</button>
+  </div>
+</div>
+
 <!-- VIRTUAL ASSISTANT -->
 <button class="va-btn" onclick="toggleVA()" aria-label="Open TaréParts Assistant">
   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.8 7L4 20l1.1-4.6A8 8 0 1 1 21 12z"/><path d="M12.5 7.5L10 12h4l-2.5 4.5"/></svg>
@@ -1004,7 +1046,7 @@ try { var t = localStorage.getItem('tare-theme'); if (t === 'day' || t === 'dark
   </div>
 </div>
 
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0/dist/umd/supabase.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0/dist/umd/supabase.js" crossorigin="anonymous"></script>
 <script>
 // ---------- CONNECTION ----------
 const SUPABASE_URL = 'https://mypfvwjsqrsiqcgqvrvc.supabase.co';
@@ -1301,7 +1343,16 @@ const FRIENDLY = [
   [/listings_image_url_own_bucket/i, 'That photo link is not allowed. Please upload the photo again.'],
   [/Bucket not found/i, 'Photo storage is not set up yet. Please contact support.'],
   [/duplicate key|already exists/i, 'You have already done that.'],
-  [/Could not find the function|PGRST202|schema cache|column .* does not exist/i, 'TaréParts needs a database update. Run the newest SQL file (008) in Supabase: Dashboard > SQL Editor.'],
+  [/rider_blocked/i, 'This rider still owes cash from an earlier day. Tap "Rider paid me" once they hand it over, then you can give them new jobs.'],
+  [/rider_owes_cash/i, 'This rider still owes cash. Settle it before removing them.'],
+  [/not_your_rider/i, 'You can only use your own riders or TaréParts pool riders.'],
+  [/rider_name_required/i, "Enter the rider's name."],
+  [/rider_limit/i, 'You can have up to 20 riders. Remove one you no longer use first.'],
+  [/cash_amount_required/i, 'Enter how much cash the customer paid.'],
+  [/open_orders/i, 'You have orders that are still open. Finish or cancel them first, then delete your account.'],
+  [/admin_cannot_delete/i, 'Admin accounts cannot be deleted from the app. Remove admin access in Supabase first.'],
+  [/confirm_word/i, 'Type DELETE in capital letters to confirm.'],
+  [/Could not find the function|PGRST202|schema cache|column .* does not exist/i, 'TaréParts needs a database update. Run the newest SQL file (010) in Supabase: Dashboard > SQL Editor.'],
   [/location_required/i, 'Choose the state and the area (LGA).'],
   [/ng_areas|state_lga_fkey|state_fkey/i, 'Choose the state and the area (LGA) from the lists.'],
   [/too_many_photos|listings_photos_ok/i, 'A listing can have at most 4 photos.'],
@@ -1434,8 +1485,21 @@ const db = {
   myOrders: () => run(sb.rpc('my_orders')),
   respondOrder: (id, accept, reason) => run(sb.rpc('seller_respond_order', { p_id: id, p_accept: accept, p_reason: reason || null })),
   cancelOrder: (id, reason) => run(sb.rpc('cancel_order', { p_id: id, p_reason: reason || null })),
-  confirmDelivery: (id, code, paid) => run(sb.rpc('confirm_delivery', { p_id: id, p_code: code, p_paid_method: paid })),
+  confirmDelivery: (id, code, paid, cash) => run(sb.rpc('confirm_delivery', cash == null ? { p_id: id, p_code: code, p_paid_method: paid } : { p_id: id, p_code: code, p_paid_method: paid, p_cash_amount: cash })),
+  // Riders and the cash record (migration 010)
+  myRiders: () => run(sb.rpc('my_riders')),
+  saveRider: f => run(sb.rpc('save_rider', f)),
+  deleteRider: id => run(sb.rpc('delete_rider', { p_id: id })),
+  assignRider: (order, rider) => run(sb.rpc('assign_rider', { p_order: order, p_rider: rider || null })),
+  buyerConfirmCash: id => run(sb.rpc('buyer_confirm_cash', { p_id: id })),
+  settleCash: id => run(sb.rpc('settle_rider_cash', { p_id: id })),
+  adminRiders: () => run(sb.rpc('admin_riders')),
   adminOrders: () => run(sb.rpc('admin_orders')),
+  // Your data and account (migration 009)
+  exportMyData: () => run(sb.rpc('export_my_data')),
+  accountFiles: () => run(sb.rpc('my_account_files')),
+  removeFiles: (bucket, paths) => run(sb.storage.from(bucket).remove(paths)),
+  deleteAccount: word => run(sb.rpc('delete_my_account', { p_confirm: word })),
   // Uploads a photo. Tries a second time by itself if the first try drops.
   // Storage errors keep their technical details, so a real problem is never shown as "no internet".
   async uploadPhoto(userId, blob, bucket) {
@@ -2173,6 +2237,89 @@ async function saveNewPassword() {
   toast('Password changed. You are logged in.');
   go('dashboard');
 }
+// ---------- INSTALLABLE APP (PWA) ----------
+// Android and desktop Chrome/Edge/Brave offer an install prompt; iPhones need Share > Add to Home Screen.
+let installPrompt = null;
+const isStandalone = () => window.matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+const isIos = () => /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+function showInstall() {
+  const el = $('install-link'); if (!el) return;
+  el.hidden = isStandalone() || !(installPrompt || isIos());
+}
+window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); installPrompt = e; showInstall(); });
+window.addEventListener('appinstalled', () => { installPrompt = null; showInstall(); toast('TaréParts is now on your home screen.'); });
+async function installApp() {
+  if (installPrompt) {
+    installPrompt.prompt();
+    const choice = await installPrompt.userChoice.catch(() => null);
+    installPrompt = null; showInstall();
+    if (choice && choice.outcome === 'dismissed') toast('No problem. You can install it later from this link.');
+    return;
+  }
+  if (isIos()) toast('On iPhone: tap the Share button in Safari, then "Add to Home Screen".', 8000);
+}
+if ('serviceWorker' in navigator && location.protocol === 'https:' && !/codepen|cdpn/.test(location.hostname)) {
+  window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(e => logWarn('[Tare sw]', e)));
+}
+document.addEventListener('DOMContentLoaded', showInstall);
+
+// ---------- YOUR DATA AND ACCOUNT (Nigeria Data Protection Act: download and erase) ----------
+function accountHtml() {
+  return `<div class="ds" id="acct">
+    <h2>Your data and account</h2>
+    <p class="tip" style="margin:0 0 12px">Download a copy of everything TaréParts holds about you, or delete your account.</p>
+    <div class="acct-acts">
+      <button class="btn btn-o" id="exp-btn" onclick="downloadMyData()">Download my data</button>
+      <button class="btn btn-d" onclick="openDelete()">Delete my account</button>
+    </div></div>`;
+}
+async function downloadMyData() {
+  const btn = $('exp-btn'); busy(btn, true, 'Preparing...');
+  const { data, error } = await db.exportMyData();
+  busy(btn, false);
+  if (error) { toast(error, 6000); return; }
+  const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'tareparts-my-data-' + new Date().toISOString().slice(0, 10) + '.json';
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 10000);
+  toast('Your data file is downloading. Open it with any text or notes app.', 5000);
+}
+function openDelete() {
+  $('del-word').value = ''; $('del-btn').disabled = true; $('del-msg').innerHTML = '';
+  $('del-ov').classList.add('open');
+  setTimeout(() => $('del-word').focus(), 50);
+}
+function closeDelete() { $('del-ov').classList.remove('open'); }
+async function deleteAccount() {
+  const btn = $('del-btn'), msg = $('del-msg');
+  if ($('del-word').value.trim() !== 'DELETE') return;
+  msg.innerHTML = '';
+  busy(btn, true, 'Checking...');
+  // 1. The database checks nothing blocks it and lists your photo files
+  const files = await db.accountFiles();
+  if (files.error) { busy(btn, false); msg.innerHTML = errorHtml(files.error); return; }
+  // 2. Photos are removed through Storage (SQL is not allowed to delete them)
+  busy(btn, true, 'Removing photos...');
+  const byBucket = {};
+  (files.data || []).forEach(f => { (byBucket[f.bucket] = byBucket[f.bucket] || []).push(f.path); });
+  for (const [bucket, paths] of Object.entries(byBucket)) {
+    for (let i = 0; i < paths.length; i += 100) {
+      const r = await db.removeFiles(bucket, paths.slice(i, i + 100));
+      if (r.error) { busy(btn, false); msg.innerHTML = errorHtml('Your photos could not be removed, so nothing was deleted. ' + r.error); return; }
+    }
+  }
+  // 3. Everything else, then the login itself
+  busy(btn, true, 'Deleting account...');
+  const { error } = await db.deleteAccount('DELETE');
+  if (error) { busy(btn, false); msg.innerHTML = errorHtml(error); return; }
+  busy(btn, false);
+  closeDelete();
+  await db.signOut(); // the login is already gone; this clears it from this phone
+  user = null; profile = null; EXTRA = []; clearAuthForms(); updNav(); go('home');
+  toast('Your account has been deleted. Thank you for using TaréParts.', 6000);
+}
 async function doLogout() {
   await db.signOut(); user = null; profile = null; EXTRA = []; clearAuthForms(); updNav(); go('home');
 }
@@ -2258,7 +2405,7 @@ function orderCard(o) {
   let body = '', acts = '';
   const closed = o.status === 'declined' || o.status === 'cancelled';
   if (closed) body = `<div class="meta" style="margin-top:6px">${o.status === 'declined' ? 'The seller declined.' : 'Cancelled.'}${o.close_reason ? ' Reason: ' + esc(o.close_reason) : ''}</div>`;
-  if (o.status === 'delivered') body = `<div class="meta" style="margin-top:6px;color:var(--ok)">Delivered ${esc(orderDate(o.closed_at))}${o.paid_method ? ', paid by ' + esc(PAID[o.paid_method] || o.paid_method) : ''}.</div>`;
+  if (o.status === 'delivered') body = `<div class="meta" style="margin-top:6px;color:var(--ok)">Delivered ${esc(orderDate(o.closed_at))}${o.paid_method ? ', paid by ' + esc(PAID[o.paid_method] || o.paid_method) : ''}${o.cash_amount ? ' (' + esc(money(o.cash_amount)) + ')' : ''}.</div>` + cashRecordHtml(o, buyer);
   if (buyer) {
     if (o.status === 'requested') {
       body = `<div class="meta" style="margin-top:6px">Waiting for the seller to accept. Drop-off: ${esc(o.deliver_to || '')}</div>`;
@@ -2269,7 +2416,7 @@ function orderCard(o) {
         ? `Pay only to: <b>${esc(o.pay_name)}</b><br>${esc(o.pay_bank)} · <b>${esc(o.pay_number)}</b><br>Write <b>${esc(o.ref)}</b> as the transfer note or reference.
            ${o.pay_checked ? '<div style="color:var(--ok);font-size:13px">✓ TaréParts checked that this account name matches the shop.</div>' : '<div class="warn">TaréParts has not checked this account yet. Pay only after you have the part in your hands.</div>'}`
         : `<div class="warn">This seller has not added a bank account yet. Ask them in WhatsApp, or pay cash to the rider for small orders.</div>`;
-      body = `<div class="hcode"><div style="font-size:13px">Your handover code</div><b>${esc(o.handover_code || '----')}</b><div style="font-size:13px;color:var(--muted)">Give this code to the rider only after you have checked the part and paid. Never share it before.</div></div>
+      body = riderLineHtml(o) + `<div class="hcode"><div style="font-size:13px">Your handover code</div><b>${esc(o.handover_code || '----')}</b><div style="font-size:13px;color:var(--muted)">Give this code to the rider only after you have checked the part and paid. Never share it before.</div></div>
         <div class="paybox">${pay}<div style="font-size:13px;color:var(--muted);margin-top:6px">Never pay anyone who says they are from TaréParts. TaréParts does not collect money.</div></div>`;
       acts = `<button class="btn btn-d" onclick="orderCancel('${o.id}',this)">Cancel order</button>`;
     }
@@ -2285,8 +2432,10 @@ function orderCard(o) {
         ? `<div class="warn" style="color:var(--danger);font-size:13px;margin-top:8px">Too many wrong codes were tried. Contact TaréParts support: ${esc(SUPPORT_CONTACT)}</div>`
         : `<div class="paybox"><div style="font-size:13px;margin-bottom:8px">At handover: when the customer has checked the part and paid, ask for their 4-digit code.</div>
             <div class="fg"><label for="oc-${o.id}">Customer's code</label><input type="text" id="oc-${o.id}" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="1234"></div>
-            <div class="fg"><label for="op-${o.id}">How did they pay?</label><select id="op-${o.id}"><option value="">Choose</option><option value="transfer">Bank transfer or USSD</option><option value="cash">Cash</option></select></div>
+            <div class="fg"><label for="op-${o.id}">How did they pay?</label><select id="op-${o.id}" onchange="$('ocash-${o.id}').hidden=this.value!=='cash'"><option value="">Choose</option><option value="transfer">Bank transfer or USSD</option><option value="cash">Cash</option></select></div>
+            <div class="fg" id="ocash-${o.id}" hidden><label for="oa-${o.id}">Cash paid, in Naira${o.rider_name ? ' (the rider now holds it)' : ''}</label><input type="number" id="oa-${o.id}" min="1" inputmode="numeric" value="${o.unit_price != null ? Number(o.unit_price) * o.qty : ''}"></div>
             <button class="btn btn-p" style="width:100%" onclick="orderDeliver('${o.id}',this)">Confirm delivery</button></div>`);
+      body = riderPickHtml(o) + body;
       acts = `<button class="btn btn-d" onclick="orderCancel('${o.id}',this)">Cancel order</button>`;
     }
   }
@@ -2305,9 +2454,12 @@ async function ordersHtml() {
   const sell = all.filter(o => o.side === 'seller'), buy = all.filter(o => o.side === 'buyer');
   let out = '';
   if (getRole() === 'provider') {
+    const rr = await db.myRiders();
+    RIDERS = rr.error ? null : (rr.data || []);
     const waiting = sell.filter(o => o.status === 'requested').length;
     out += `<div class="ds"${waiting ? ' style="border-color:var(--yellow)"' : ''}><h2>🛒 Orders for your shop${waiting ? ' (' + waiting + ' new)' : ''}</h2>${orderList(sell, 'No orders yet. Customers can now tap Order this on your listings.')}</div>`;
     if (buy.length) out += `<div class="ds"><h2>🧾 My orders</h2>${orderList(buy, '')}</div>`;
+    out += ridersHtml(sell);
   } else {
     out += `<div class="ds"><h2>🧾 My orders</h2>${orderList(buy, 'No orders yet. Open a listing and tap Order this.')}</div>`;
   }
@@ -2339,13 +2491,149 @@ async function orderDeliver(id, btn) {
   const code = $('oc-' + id).value.trim(), paid = $('op-' + id).value;
   if (!/^\d{4}$/.test(code)) { toast('The code has 4 numbers.'); $('oc-' + id).focus(); return; }
   if (!paid) { toast('Choose how the customer paid.'); $('op-' + id).focus(); return; }
+  let cash = null;
+  if (paid === 'cash') {
+    cash = Number($('oa-' + id).value);
+    if (!(cash > 0)) { toast('Enter how much cash the customer paid.'); $('oa-' + id).focus(); return; }
+  }
   busy(btn, true, 'Checking code...');
-  const r = await db.confirmDelivery(id, code, paid);
+  const r = await db.confirmDelivery(id, code, paid, cash);
   busy(btn, false);
   if (r.error) { toast(r.error); return; }
   if (r.data !== true) { toast('That code is not right. Ask the customer to read it again. After 5 wrong tries the order locks.'); await renderDash(); return; }
   toast('Delivered. Well done! 🎉');
   await renderDash();
+}
+
+// ---------- RIDERS AND THE CASH RECORD (D-033 stage B, migration 010) ----------
+let RIDERS = null; // the shop's own riders plus TaréParts pool riders; null until 010 is run
+const VEHICLES = { keke: 'Keke', bicycle: 'Bicycle', motorbike: 'Motorbike', car: 'Car', other: 'Other' };
+const riderLabel = r => r.name + ' · ' + (VEHICLES[r.vehicle] || r.vehicle) + (r.pool ? ' · TaréParts pool' : '');
+// Customer: who is bringing the order
+function riderLineHtml(o) {
+  if (!o.rider_name) return '';
+  return `<div class="rider-line">Your rider: <b>${esc(o.rider_name)}</b>${o.rider_vehicle ? ' (' + esc(VEHICLES[o.rider_vehicle] || o.rider_vehicle) + ')' : ''}${o.rider_phone ? ` · <a href="tel:${esc(o.rider_phone)}">${esc(o.rider_phone)}</a>` : ''}</div>`;
+}
+// Seller: choose the rider on an accepted order
+function riderPickHtml(o) {
+  if (RIDERS === null) return '';
+  const opts = RIDERS.filter(r => r.active || r.id === o.rider_id);
+  if (!opts.length && !o.rider_name) return `<div class="rider-line">No riders yet. Add one under <b>Riders</b> below so the customer sees who is coming.</div>`;
+  return `<div class="rider-pick"><label for="orid-${o.id}">Rider</label>
+    <select id="orid-${o.id}" onchange="orderAssignRider('${o.id}',this)">
+      <option value="">${o.rider_name && !o.rider_id ? esc(o.rider_name) : 'No rider (I deliver it myself)'}</option>
+      ${opts.map(r => `<option value="${esc(r.id)}"${r.id === o.rider_id ? ' selected' : ''}${r.blocked && r.id !== o.rider_id ? ' disabled' : ''}>${esc(riderLabel(r))}${r.blocked ? ' (owes cash)' : ''}</option>`).join('')}
+    </select></div>`;
+}
+async function orderAssignRider(id, sel) {
+  sel.disabled = true;
+  const r = await db.assignRider(id, sel.value);
+  sel.disabled = false;
+  if (r.error) { toast(r.error, 6000); await renderDash(); return; }
+  toast(sel.value ? 'Rider set. The customer can now see who is coming.' : 'Rider removed from this order.');
+  await renderDash();
+}
+// Both sides: the two-sided cash record on a delivered cash order
+function cashRecordHtml(o, buyer) {
+  if (o.paid_method !== 'cash' || !o.cash_amount) return '';
+  const amt = esc(money(o.cash_amount));
+  if (buyer) {
+    if (o.cash_buyer_confirmed) return `<div class="cashrec ok">You confirmed you paid ${amt} in cash.</div>`;
+    return `<div class="cashrec"><div>The seller recorded that you paid <b>${amt}</b> in cash${o.rider_name ? ' to ' + esc(o.rider_name) : ''}. Is that right?</div>
+      <button class="btn btn-p" onclick="orderConfirmCash('${o.id}',this)">Yes, I paid ${amt}</button>
+      <div style="font-size:12px;color:var(--muted);margin-top:6px">If it is wrong, contact ${esc(SUPPORT_CONTACT)} with the order number.</div></div>`;
+  }
+  const cust = o.cash_buyer_confirmed ? '<span style="color:var(--ok)">Customer confirmed.</span>' : '<span style="color:var(--muted)">Customer has not confirmed yet.</span>';
+  if (!o.rider_name) return `<div class="cashrec">${cust}</div>`;
+  if (o.cash_settled) return `<div class="cashrec ok">${esc(o.rider_name)} handed over ${amt}. ${cust}</div>`;
+  return `<div class="cashrec warn-b"><div><b>${esc(o.rider_name)}</b> owes you <b>${amt}</b>. ${cust}</div>
+    <button class="btn btn-p" onclick="orderSettleCash('${o.id}',this)">Rider paid me ${amt}</button></div>`;
+}
+async function orderConfirmCash(id, btn) {
+  busy(btn, true, 'Saving...');
+  const r = await db.buyerConfirmCash(id);
+  busy(btn, false);
+  if (r.error) { toast(r.error); return; }
+  toast('Thank you. Payment confirmed.');
+  await renderDash();
+}
+async function orderSettleCash(id, btn) {
+  if (!await confirmBox('Did the rider give you the cash?', 'Only confirm when the money is in your hands or your account.', 'Yes, I have it')) return;
+  busy(btn, true, 'Saving...');
+  const r = await db.settleCash(id);
+  busy(btn, false);
+  if (r.error) { toast(r.error); return; }
+  toast('Recorded. The rider no longer owes this amount.');
+  await renderDash();
+}
+// Provider: riders list, cash owed, and the add-rider form
+function riderFormHtml(prefix) {
+  return `<div class="alf" style="max-width:620px">
+    <div class="fg"><label for="${prefix}-name">Rider's name</label><input type="text" id="${prefix}-name" maxlength="60" placeholder="e.g. Tunde Adebayo"></div>
+    <div class="fg"><label for="${prefix}-phone">Phone</label><input type="tel" id="${prefix}-phone" maxlength="20" placeholder="+234 ..."></div>
+    <div class="fg"><label for="${prefix}-veh">Vehicle</label><select id="${prefix}-veh">${Object.entries(VEHICLES).map(([k, v]) => `<option value="${k}">${v}</option>`).join('')}</select></div>
+    <div class="fg"><label for="${prefix}-plate">Plate number (optional)</label><input type="text" id="${prefix}-plate" maxlength="20" placeholder="e.g. ABC 123 XY"></div>
+  </div>`;
+}
+function ridersHtml(sell) {
+  if (RIDERS === null) return '';
+  const owed = sell.filter(o => o.status === 'delivered' && o.paid_method === 'cash' && o.rider_name && !o.cash_settled && o.cash_amount);
+  const total = owed.reduce((a, o) => a + Number(o.cash_amount), 0);
+  const row = r => `<div class="rider-row${r.active ? '' : ' off'}">
+      <div><b>${esc(r.name)}</b> <span class="meta">${esc(VEHICLES[r.vehicle] || r.vehicle)}${r.plate ? ' · ' + esc(r.plate) : ''} · <a href="tel:${esc(r.phone)}">${esc(r.phone)}</a>${r.pool ? ' · TaréParts pool' : ''}${r.active ? '' : ' · not active'}</span></div>
+      <div class="meta">${Number(r.owed_to_me) > 0 ? `<span style="color:${r.blocked ? 'var(--danger)' : 'var(--yellow)'}">Owes you ${esc(money(r.owed_to_me))}${r.blocked ? ' from an earlier day: cannot take new jobs' : ''}</span>` : 'Owes you nothing'}</div>
+      ${r.pool ? '' : `<div class="acts"><button class="btn btn-o" onclick="toggleRider('${r.id}',this)">${r.active ? 'Pause' : 'Make active'}</button><button class="btn btn-d" onclick="removeRider('${r.id}',this)">Remove</button></div>`}
+    </div>`;
+  return `<div class="ds" id="riders"${total ? ' style="border-color:var(--yellow)"' : ''}><h2>Riders${total ? ' · owed to you ' + esc(money(total)) : ''}</h2>
+    <p style="font-size:14px;color:var(--muted);line-height:1.5;margin-bottom:12px">Pick a rider on each accepted order. When a customer pays the rider in cash, the rider owes you that amount until you tap "Rider paid me". A rider who still owes cash from an earlier day cannot take new jobs.</p>
+    ${RIDERS.length ? RIDERS.map(row).join('') : '<div class="empty" style="padding:20px">No riders yet. Add your first rider below.</div>'}
+    <h3 style="font-size:15px;margin:16px 0 8px">Add a rider</h3>
+    ${riderFormHtml('rd')}
+    <button class="btn btn-p" id="rd-btn" style="margin-top:6px" onclick="addRider(false)">Add rider</button></div>`;
+}
+async function addRider(pool) {
+  const pre = pool ? 'prd' : 'rd';
+  const name = $(pre + '-name').value.trim(), phone = $(pre + '-phone').value.trim();
+  if (name.length < 2) { toast("Enter the rider's name."); $(pre + '-name').focus(); return; }
+  if (phone.replace(/\D/g, '').length < 10) { toast('Enter a phone number the customer can call.'); $(pre + '-phone').focus(); return; }
+  const btn = $(pre + '-btn'); busy(btn, true, 'Saving...');
+  const r = await db.saveRider({ p_id: null, p_name: name, p_phone: phone, p_vehicle: $(pre + '-veh').value, p_plate: $(pre + '-plate').value.trim(), p_active: true, p_pool: pool });
+  busy(btn, false);
+  if (r.error) { toast(r.error); return; }
+  toast('Rider added.');
+  await renderDash();
+}
+async function toggleRider(id, btn) {
+  const rd = (RIDERS || []).find(x => x.id === id);
+  if (!rd) return;
+  busy(btn, true, 'Saving...');
+  const r = await db.saveRider({ p_id: id, p_name: rd.name, p_phone: rd.phone, p_vehicle: rd.vehicle, p_plate: rd.plate || '', p_active: !rd.active, p_pool: false });
+  busy(btn, false);
+  if (r.error) { toast(r.error); return; }
+  await renderDash();
+}
+async function removeRider(id, btn) {
+  if (!await confirmBox('Remove this rider?', 'Past orders keep their name. You can add them again later.', 'Remove')) return;
+  busy(btn, true, 'Removing...');
+  const r = await db.deleteRider(id);
+  busy(btn, false);
+  if (r.error) { toast(r.error); return; }
+  toast('Rider removed.');
+  await renderDash();
+}
+// Admin: the TaréParts rider pool and every rider's cash balance
+async function adminRidersHtml() {
+  const r = await db.adminRiders();
+  if (r.error) return '';
+  const rows = r.data || [];
+  const owing = rows.filter(x => Number(x.owed) > 0).length;
+  return `<div class="ds"><h2>Riders (${rows.length})${owing ? ' · ' + owing + ' owe cash' : ''}</h2>
+    ${rows.length ? rows.map(x => `<div class="rep"><h3>${esc(x.name)} <span class="meta">${esc(VEHICLES[x.vehicle] || x.vehicle)}${x.plate ? ' · ' + esc(x.plate) : ''}</span></h3>
+      <div class="meta">${esc(x.shop)} · <a href="tel:${esc(x.phone)}">${esc(x.phone)}</a> · ${Number(x.jobs)} deliveries${x.active ? '' : ' · not active'}</div>
+      ${Number(x.owed) > 0 ? `<div class="meta" style="color:${x.blocked ? 'var(--danger)' : 'var(--yellow)'}">Owes ${esc(money(x.owed))} since ${esc(orderDate(x.oldest_unpaid))}${x.blocked ? ': blocked from new jobs' : ''}</div>` : ''}</div>`).join('') : '<div class="empty" style="padding:20px">No riders yet.</div>'}
+    <h3 style="font-size:15px;margin:16px 0 8px">Add a TaréParts pool rider (every shop can use them)</h3>
+    ${riderFormHtml('prd')}
+    <button class="btn btn-p" id="prd-btn" style="margin-top:6px" onclick="addRider(true)">Add pool rider</button></div>`;
 }
 
 // Provider: the bank account customers pay into (shown only on their accepted orders)
@@ -2439,11 +2727,11 @@ const LEGAL = {
   privacy: `<h1>Privacy Notice</h1><p style="color:var(--muted)">Last updated 22 December 2026</p>
 <div class="draft">Draft for the pilot, written to follow the Nigeria Data Protection Act 2023. To be reviewed by a Nigerian lawyer before public launch. Operator details and contact are placeholders.</div>
 <h2>Who we are</h2><p>TaréParts, operated by Elijah Chiemelie Dominic, is the data controller for the information below. Contact: ${esc(SUPPORT_CONTACT)}.</p>
-<h2>What we collect</h2><ul><li><b>Account:</b> name, email address, password (stored scrambled by our login provider), whether you are a customer or provider, and your phone, state and area if you add them.</li><li><b>Listings:</b> titles, descriptions, prices, photos, location, and the provider's phone, WhatsApp and address.</li><li><b>Orders:</b> what you ordered, quantity, drop-off point, the phone number you give, notes, order status and how you paid (transfer or cash). TaréParts does not see your bank or card details.</li><li><b>Provider bank account:</b> the bank, account number and account name a provider adds, so customers know where to pay.</li><li><b>Shop verification:</b> a live shop photo and the phone's location when it was taken.</li><li><b>Activity:</b> which contacts you opened (to stop scraping), listing views, saves, reviews and reports.</li></ul>
+<h2>What we collect</h2><ul><li><b>Account:</b> name, email address, password (stored scrambled by our login provider), whether you are a customer or provider, and your phone, state and area if you add them.</li><li><b>Listings:</b> titles, descriptions, prices, photos, location, and the provider's phone, WhatsApp and address.</li><li><b>Orders:</b> what you ordered, quantity, drop-off point, the phone number you give, notes, order status and how you paid (transfer or cash). TaréParts does not see your bank or card details.</li><li><b>Riders:</b> the name, phone, vehicle and plate number of riders a shop or TaréParts adds, which rider took each order, and any cash they collected and handed over. Customers see their rider's name and phone on an accepted order.</li><li><b>Provider bank account:</b> the bank, account number and account name a provider adds, so customers know where to pay.</li><li><b>Shop verification:</b> a live shop photo and the phone's location when it was taken.</li><li><b>Activity:</b> which contacts you opened (to stop scraping), listing views, saves, reviews and reports.</li></ul>
 <h2>Why we use it, and our legal basis</h2><ul><li>To run your account, listings and orders (needed for our contract with you).</li><li>To keep TaréParts safe: limits on viewing contacts, shop checks, reviews and reports (our legitimate interest in preventing fraud).</li><li>To share a provider's contacts and an order's details with the other side of that order (needed for the contract).</li><li>Anything else, such as marketing messages, only with your consent, which you can withdraw at any time.</li></ul>
 <h2>Who can see it</h2><ul><li>Anyone can see active listings. Only logged-in users can see a provider's contact details, one listing at a time.</li><li>Only the customer and the provider on an order see its details. Only the customer sees the handover code. Only customers with an accepted order see the provider's bank account.</li><li>TaréParts admins can see reports, shop photos and orders to settle problems.</li><li>We use Supabase to store data and run logins. Its servers for TaréParts are in London, United Kingdom, so your data is transferred outside Nigeria, with safeguards required by the Act. We do not sell your data.</li></ul>
-<h2>How long we keep it</h2><p>While your account is open. Deleted listings in customers' saved lists are cleared after 3 days. Order records are kept for up to 2 years for disputes and fraud checks, then deleted. [Final retention periods to be confirmed with the lawyer.]</p>
-<h2>Your rights</h2><p>You can ask to see, correct, download or delete your data, object to some uses, or withdraw consent. Contact us at ${esc(SUPPORT_CONTACT)}. If you are not happy with our answer, you can complain to the Nigeria Data Protection Commission (NDPC).</p>
+<h2>How long we keep it</h2><p>While your account is open. Deleted listings in customers' saved lists are cleared after 3 days. Order records are kept for up to 2 years for disputes and fraud checks, then deleted. If you delete your account, your profile, listings, photos, saves, reviews you wrote and reports are deleted straight away. Orders you were part of stay for the other side's records, with your name, phone, drop-off point and notes removed. [Final retention periods to be confirmed with the lawyer.]</p>
+<h2>Your rights</h2><p>You can see, correct, download or delete your data, object to some uses, or withdraw consent. You can download your data and delete your account yourself, in your Dashboard under "Your data and account". For anything else, contact us at ${esc(SUPPORT_CONTACT)}. If you are not happy with our answer, you can complain to the Nigeria Data Protection Commission (NDPC).</p>
 <h2>Children</h2><p>TaréParts is for people aged 18 and over.</p>
 <h2>Security</h2><p>Data is sent over encrypted connections, and the database only lets each person read what they are allowed to. No system is perfect: if a breach affects you, we will tell you and the NDPC as the law requires.</p>`
 };
@@ -2478,6 +2766,7 @@ async function renderDash() {
     if (getRole() === 'provider') extra.push(kindHtml(), await payoutHtml());
     head.insertAdjacentHTML('afterend', extra.join(''));
   }
+  if (user) $('dash-body').insertAdjacentHTML('beforeend', accountHtml());
   if (profile && profile.is_admin && user) $('dash-body').insertAdjacentHTML('beforeend', await adminHtml());
   countUp($('dash-body'));
 }
@@ -2496,7 +2785,7 @@ async function adminHtml() {
       </div></div>`;
   });
   const [shops, removed, reviews, payouts, orders] = await Promise.all([shopChecksHtml(), removedHtml(), adminReviewsHtml(), adminPayoutsHtml(), adminOrdersHtml()]);
-  return shops + payouts + `<div class="ds"><h2>Reports to review (${items.length})</h2>${items.length ? items.join('') : '<div class="empty" style="padding:24px">No open reports.</div>'}</div>` + removed + reviews + orders;
+  return shops + payouts + (await adminRidersHtml()) + `<div class="ds"><h2>Reports to review (${items.length})</h2>${items.length ? items.join('') : '<div class="empty" style="padding:24px">No open reports.</div>'}</div>` + removed + reviews + orders;
 }
 // Admin: live shop photos waiting for a Verified badge decision
 const REJECT = { not_a_shop: 'Photo does not show a shop or workshop', unclear: 'Photo too dark or blurry', location: 'Location does not match the address', other: 'Could not confirm for another reason' };
