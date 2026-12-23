@@ -642,6 +642,10 @@ try { var t = localStorage.getItem('tare-theme'); if (t === 'day' || t === 'dark
       <div class="fg"><label for="le">Email address</label><input type="email" id="le" autocomplete="email" placeholder="you@example.com"></div>
       <div class="fg"><label for="lp">Password</label><input type="password" id="lp" autocomplete="current-password" placeholder="Your password" onkeydown="if(event.key==='Enter')doLogin()"></div>
       <button class="btn btn-p" id="login-btn" style="width:100%;padding:13px;font-size:15px" onclick="doLogin()">Log In</button>
+      <div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-top:6px">
+        <button type="button" class="linkbtn" onclick="forgotPassword()">Forgot password?</button>
+        <button type="button" class="linkbtn" onclick="resendConfirm()">Resend confirmation email</button>
+      </div>
     </div>
     <div id="sf" style="display:none">
       <div style="margin-bottom:14px">
@@ -693,6 +697,17 @@ try { var t = localStorage.getItem('tare-theme'); if (t === 'day' || t === 'dark
       </select></div>
     <div class="fg"><label for="rp-note">More details (optional)</label><input type="text" id="rp-note" maxlength="500" placeholder="What happened?"></div>
     <button class="btn btn-p" id="rp-btn" style="width:100%;padding:13px" onclick="submitReport()">Send report</button>
+  </div>
+</div>
+
+<!-- NEW PASSWORD MODAL (after tapping the reset link in the email) -->
+<div class="ov" id="pw-ov" role="dialog" aria-modal="true" aria-labelledby="pw-title">
+  <div class="modal" style="max-width:380px">
+    <h2 id="pw-title">Choose a new password</h2>
+    <p class="sub">At least 6 characters. You will stay logged in.</p>
+    <div class="fg"><label for="pw-new">New password</label><input type="password" id="pw-new" autocomplete="new-password"></div>
+    <div class="fg"><label for="pw-new2">Type it again</label><input type="password" id="pw-new2" autocomplete="new-password" onkeydown="if(event.key==='Enter')saveNewPassword()"></div>
+    <button class="btn btn-p" id="pw-btn" style="width:100%;padding:13px" onclick="saveNewPassword()">Save new password</button>
   </div>
 </div>
 
@@ -786,6 +801,8 @@ try { var t = localStorage.getItem('tare-theme'); if (t === 'day' || t === 'dark
 const SUPABASE_URL = 'https://mypfvwjsqrsiqcgqvrvc.supabase.co';
 const SUPABASE_KEY = 'sb_publishable_1eqrpiqD0bRUAPtOQxxM5w_bgbdy_7z';
 let sb = null;
+// A password-reset link from the email lands here with type=recovery (read before Supabase clears it)
+const RECOVERY_LINK = /type=recovery/.test(location.hash);
 try {
   sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 } catch (e) {
@@ -994,6 +1011,10 @@ const FRIENDLY = [
   [/admin_only/i, 'Only TaréParts admins can do that.'],
   [/not_your_listing/i, 'You can only edit your own listings.'],
   [/Password should be/i, 'Password needs at least 6 characters.'],
+  [/Email not confirmed/i, 'Please confirm your email first. Open the TaréParts email we sent (check Spam too), or tap "Resend confirmation email".'],
+  [/Invalid login credentials/i, 'Wrong email or password. Tap "Forgot password?" if you need a new one.'],
+  [/rate limit|too many requests|429|For security purposes/i, 'Too many tries. Please wait a minute and try again.'],
+  [/New password should be different/i, 'Choose a password you have not used before.'],
   [/listing_unavailable/i, 'This listing is not available for orders right now.'],
   [/own_listing/i, 'You cannot order your own listing.'],
   [/bad_quantity/i, 'Choose a quantity from 1 to 20.'],
@@ -1051,7 +1072,7 @@ const PHOTO_BUCKET = 'listing-photos';
 const SHOP_BUCKET = 'shop-checks'; // private: only the provider and admins can open these photos
 const db = {
   getSession: () => run(sb.auth.getSession()),
-  signUp: (email, password, full_name, role) => run(sb.auth.signUp({ email, password, options: { data: { full_name, role, terms_version: TERMS_VERSION } } })),
+  signUp: (email, password, full_name, role, redirect) => run(sb.auth.signUp({ email, password, options: { emailRedirectTo: redirect, data: { full_name, role, terms_version: TERMS_VERSION } } })),
   signIn: (email, password) => run(sb.auth.signInWithPassword({ email, password })),
   signOut: () => run(sb.auth.signOut()),
   getProfile: id => run(sb.from('profiles').select('*').eq('id', id).maybeSingle()),
@@ -1734,10 +1755,10 @@ async function doSignup() {
   if (!name || !email || pw.length < 6) { toast('Fill in all fields. Password needs at least 6 characters.'); return; }
   if (!$('s-terms').checked) { toast('Please tick the box to agree to the Terms of Use.'); $('s-terms').focus(); return; }
   const btn = $('signup-btn'); busy(btn, true, 'Creating account...');
-  const { data, error } = await db.signUp(email, pw, name, role);
+  const { data, error } = await db.signUp(email, pw, name, role, authReturnUrl());
   busy(btn, false);
   if (error) { toast(error); return; }
-  if (!data.session) { toast('Account created. Check your email to confirm it, then log in.'); switchTab('login'); return; }
+  if (!data.session) { toast('Account created. We sent a confirmation link to ' + email + '. Tap it, then come back and log in. Check Spam too.', 9000); $('le').value = email; switchTab('login'); return; }
   await afterAuth(); closeAuth(); go('dashboard');
 }
 async function doLogin() {
@@ -1748,6 +1769,34 @@ async function doLogin() {
   busy(btn, false);
   if (error) { toast(error); return; }
   await afterAuth(); closeAuth(); go('dashboard');
+}
+// Password reset and confirmation emails (sent through Resend from no-reply@tareparts.com)
+const authReturnUrl = () => location.origin + location.pathname;
+async function forgotPassword() {
+  const email = $('le').value.trim();
+  if (!email) { toast('Type your email address above first.'); $('le').focus(); return; }
+  const r = await run(sb.auth.resetPasswordForEmail(email, { redirectTo: authReturnUrl() }));
+  if (r.error) { toast(r.error); return; }
+  toast('If that email has an account, a reset link is on its way. Check Spam too.', 7000);
+}
+async function resendConfirm() {
+  const email = $('le').value.trim() || $('se').value.trim();
+  if (!email) { toast('Type your email address above first.'); $('le').focus(); return; }
+  const r = await run(sb.auth.resend({ type: 'signup', email, options: { emailRedirectTo: authReturnUrl() } }));
+  if (r.error) { toast(r.error); return; }
+  toast('Confirmation email sent again. Check Spam too.', 7000);
+}
+async function saveNewPassword() {
+  const a = $('pw-new').value, b = $('pw-new2').value;
+  if (a.length < 6) { toast('Password needs at least 6 characters.'); return; }
+  if (a !== b) { toast('The two passwords do not match.'); return; }
+  const btn = $('pw-btn'); busy(btn, true, 'Saving...');
+  const r = await run(sb.auth.updateUser({ password: a }));
+  busy(btn, false);
+  if (r.error) { toast(r.error); return; }
+  $('pw-ov').classList.remove('open');
+  toast('Password changed. You are logged in.');
+  go('dashboard');
 }
 async function doLogout() {
   await db.signOut(); user = null; profile = null; EXTRA = []; updNav(); go('home');
@@ -2609,6 +2658,7 @@ function sendVA() {
   if (!sb) return;
   $('featured-grid').innerHTML = skeletonHtml(3);
   await afterAuth();
+  if (RECOVERY_LINK && user) { $('pw-ov').classList.add('open'); history.replaceState(null, '', location.pathname + location.search); }
   await loadListings();
   renderHome();
   await openFromLink();
