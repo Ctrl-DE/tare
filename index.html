@@ -225,21 +225,21 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;
 
 /* Photo slots (D-041): owner's live photos. Until a photo is added, a designed placeholder shows. */
 .showcase{display:grid;grid-template-columns:2fr 1fr;grid-template-rows:1fr 1fr;gap:10px;max-width:980px;height:clamp(220px,34vw,360px);margin:34px auto 0;position:relative;z-index:1}
-.showcase .ph:first-child{grid-row:1 / span 2}
+.showcase .pslot:first-child{grid-row:1 / span 2}
 .mgal{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
-.mgal .ph{aspect-ratio:4/3}
-.ph{position:relative;overflow:hidden;border-radius:18px;border:1px solid var(--line);background:var(--surface);margin:0}
-.ph img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
-.ph figcaption{position:absolute;left:10px;bottom:10px;right:10px;font-size:12.5px;font-weight:700;color:#fff;text-shadow:0 1px 6px rgba(0,0,0,.7);display:flex;align-items:center;gap:6px}
-.ph.has-img::after{content:"";position:absolute;inset:auto 0 0 0;height:55%;background:linear-gradient(transparent,rgba(5,10,20,.72));pointer-events:none}
-.ph.has-img figcaption{z-index:1}
+.mgal .pslot{aspect-ratio:4/3}
+.pslot{position:relative;overflow:hidden;border-radius:18px;border:1px solid var(--line);background:var(--surface);margin:0}
+.pslot img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+.pslot figcaption{position:absolute;left:10px;bottom:10px;right:10px;font-size:12.5px;font-weight:700;color:#fff;text-shadow:0 1px 6px rgba(0,0,0,.7);display:flex;align-items:center;gap:6px}
+.pslot.has-img::after{content:"";position:absolute;inset:auto 0 0 0;height:55%;background:linear-gradient(transparent,rgba(5,10,20,.72));pointer-events:none}
+.pslot.has-img figcaption{z-index:1}
 .ph-art{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;color:var(--muted);text-align:center;padding:14px;
   background:radial-gradient(80% 70% at 30% 20%,rgba(61,139,255,.18),transparent 60%),radial-gradient(70% 60% at 80% 90%,rgba(61,255,106,.14),transparent 60%),repeating-linear-gradient(135deg,transparent 0 14px,rgba(163,178,208,.05) 14px 15px),var(--surface)}
 .ph-art svg{width:34px;height:34px;color:var(--link);opacity:.9}
 .ph-art b{font-family:var(--font-display);font-size:15px;font-weight:700;color:var(--text)}
 .ph-art span{font-size:12px}
-.ph.has-img .ph-art{display:none}
-.ph:not(.has-img) figcaption{display:none}
+.pslot.has-img .ph-art{display:none}
+.pslot:not(.has-img) figcaption{display:none}
 
 /* Ad slots (D-041): a real advert when one is set, otherwise our own "Advertise here" card */
 .sec-ad{padding-top:0;padding-bottom:0}
@@ -308,6 +308,9 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;
 .t-type{color:var(--text)}
 .t-ev{background:var(--green);border-color:var(--green);color:var(--ink-on-neon)}
 .t-cat{}
+.t-kind{color:var(--yellow);border-color:rgba(255,230,0,.35)}
+.t-kind.k-engineer{color:var(--sky);border-color:rgba(0,209,255,.35)}
+[data-theme="day"] .t-kind{border-color:currentColor}
 .lc-name{font-size:17px;font-weight:700;letter-spacing:-.2px;margin-bottom:3px}
 .lc-prov{font-size:13px;color:var(--muted);margin-bottom:10px}
 .lc-foot{display:flex;justify-content:space-between;align-items:center}
@@ -585,8 +588,8 @@ footer{border-top:1px solid var(--line);padding:28px 16px 100px;text-align:cente
   .vc-acts{grid-template-columns:1fr;gap:6px;padding:0 10px 10px}
   .vc-b{min-height:38px;font-size:12.5px}
   .showcase{height:auto;grid-template-columns:1fr 1fr;grid-template-rows:auto auto;margin-top:26px}
-  .showcase .ph:first-child{grid-column:1 / span 2;grid-row:auto;aspect-ratio:16/10}
-  .showcase .ph{aspect-ratio:4/3}
+  .showcase .pslot:first-child{grid-column:1 / span 2;grid-row:auto;aspect-ratio:16/10}
+  .showcase .pslot{aspect-ratio:4/3}
   .mgal{grid-template-columns:repeat(2,1fr);gap:10px}
   .ad{aspect-ratio:8/3}
   .ad-house{flex-wrap:wrap;gap:12px;padding:16px}
@@ -759,6 +762,10 @@ try { var t = localStorage.getItem('tare-theme'); if (t === 'day' || t === 'dark
       <div class="ft" style="margin-top:12px">Listing type</div>
       <label class="fo"><input type="checkbox" data-g="type" value="part" onchange="af()"> Spare parts</label>
       <label class="fo"><input type="checkbox" data-g="type" value="repair" onchange="af()"> Repair services</label>
+      <hr class="fdiv">
+      <div class="ft" style="margin-top:12px">Service provider</div>
+      <label class="fo"><input type="checkbox" data-g="kind" value="merchant" onchange="af()"> Merchants (sell parts)</label>
+      <label class="fo"><input type="checkbox" data-g="kind" value="engineer" onchange="af()"> Engineers (fix vehicles)</label>
       <hr class="fdiv">
       <button class="btn btn-o" style="width:100%;margin-top:14px" onclick="clearF()">Clear filters</button>
     </div>
@@ -1064,7 +1071,7 @@ const CAM = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-w
 const MEGA = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11v2a1 1 0 0 0 1 1h3l6 4V6L7 10H4a1 1 0 0 0-1 1z"/><path d="M16.5 8.5a5 5 0 0 1 0 7"/><path d="M19.5 5.5a9 9 0 0 1 0 13"/></svg>';
 function photoHtml(m, eager) {
   const img = m.src ? `<img src="${esc(m.src)}" alt="${esc(m.alt)}"${eager ? '' : ' loading="lazy"'} onerror="this.parentNode.classList.remove('has-img');this.remove()">` : '';
-  return `<figure class="ph${m.src ? ' has-img' : ''}">${img}<div class="ph-art">${CAM}<b>${esc(m.ph)}</b><span>Photo coming soon</span></div><figcaption>${esc(m.caption)}</figcaption></figure>`;
+  return `<figure class="pslot${m.src ? ' has-img' : ''}">${img}<div class="ph-art">${CAM}<b>${esc(m.ph)}</b><span>Photo coming soon</span></div><figcaption>${esc(m.caption)}</figcaption></figure>`;
 }
 function renderPhotos() {
   $('hero-photos').innerHTML = MEDIA.hero.map((m, i) => photoHtml(m, i === 0)).join('');
@@ -1294,7 +1301,7 @@ const FRIENDLY = [
   [/listings_image_url_own_bucket/i, 'That photo link is not allowed. Please upload the photo again.'],
   [/Bucket not found/i, 'Photo storage is not set up yet. Please contact support.'],
   [/duplicate key|already exists/i, 'You have already done that.'],
-  [/Could not find the function|PGRST202|schema cache|column .* does not exist/i, 'TaréParts needs a database update. Run the newest SQL file (007) in Supabase: Dashboard > SQL Editor.'],
+  [/Could not find the function|PGRST202|schema cache|column .* does not exist/i, 'TaréParts needs a database update. Run the newest SQL file (008) in Supabase: Dashboard > SQL Editor.'],
   [/location_required/i, 'Choose the state and the area (LGA).'],
   [/ng_areas|state_lga_fkey|state_fkey/i, 'Choose the state and the area (LGA) from the lists.'],
   [/too_many_photos|listings_photos_ok/i, 'A listing can have at most 4 photos.'],
@@ -1499,6 +1506,8 @@ const VBADGE = '<span class="vbadge" title="TaréParts checked a live photo of t
 // Star text such as ★★★★☆ for a rating from 1 to 5 (rounded to the nearest whole star)
 const starText = r => { const n = Math.max(0, Math.min(5, Math.round(Number(r) || 0))); return '★'.repeat(n) + '☆'.repeat(5 - n); };
 const ratingHtml = (r, n) => Number(n) > 0 ? `<span class="rate" aria-label="Rated ${Number(r).toFixed(1)} out of 5 from ${plural(Number(n), 'review')}"><span class="stars" aria-hidden="true">★</span> <b>${Number(r).toFixed(1)}</b> (${Number(n)})</span>` : '';
+// Merchant or Engineer tag on listings (D-044, needs migration 008; no tag if unknown)
+const kindTag = k => k === 'merchant' ? '<span class="tag t-kind">Merchant</span>' : k === 'engineer' ? '<span class="tag t-kind k-engineer">Engineer</span>' : '';
 function card(l) {
   const ev = l.vehicle_category.startsWith('ev_');
   const np = photosOf(l).length;
@@ -1510,6 +1519,7 @@ function card(l) {
         <span class="tag t-type">${l.type === 'part' ? 'Spare Part' : 'Repair'}</span>
         ${ev ? '<span class="tag t-ev">⚡ EV</span>' : ''}
         <span class="tag t-cat">${CATMAP[l.vehicle_category] || ''}</span>
+        ${kindTag(l.provider_kind)}
         ${l.removed_by_admin ? '<span class="tag" style="color:var(--danger);border-color:var(--danger)">Removed</span>' : (l.is_active === false ? '<span class="tag t-cat">Hidden</span>' : '')}
       </div>
       <div class="lc-name">${esc(l.title)}</div>
@@ -1581,7 +1591,9 @@ function catQuery() {
   const cats = [...document.querySelectorAll('.filters input[data-g="cat"]:checked')].map(x => x.value);
   const types = [...document.querySelectorAll('.filters input[data-g="type"]:checked')].map(x => x.value);
   const q = $('cat-q').value.trim().slice(0, 100);
-  return { p_q: q || null, p_categories: cats.length ? cats : null, p_types: types.length ? types : null, p_sort: $('cat-sort').value || 'best',
+  const kinds = [...document.querySelectorAll('.filters input[data-g="kind"]:checked')].map(x => x.value);
+  const extra = kinds.length === 1 ? { p_kind: kinds[0] } : {}; // both or none = everyone (sent only when used, so older databases still work)
+  return { ...extra, p_q: q || null, p_categories: cats.length ? cats : null, p_types: types.length ? types : null, p_sort: $('cat-sort').value || 'best',
     p_state: $('f-state').value || null, p_lga: $('f-lga').value || null, p_verified: !!document.querySelector('.filters input[data-g="ver"]:checked') };
 }
 async function runSearch(reset) {
@@ -1659,6 +1671,7 @@ async function renderProvider() {
       <div class="ph-av" aria-hidden="true">${esc((p.name || '?').trim().charAt(0).toUpperCase())}</div>
       <div style="min-width:0">
         <h1>${name}${isNew ? '<span class="pill">New on TaréParts</span>' : ''}</h1>
+        ${kindTag(p.provider_kind) ? `<div class="tags" style="margin-top:6px">${kindTag(p.provider_kind)}</div>` : ''}
         <div class="meta">${p.city ? '📍 ' + esc(p.city) + ' · ' : ''}On TaréParts since ${esc(monthYear(p.member_since))}</div>
         ${p.shop_verified_at || Number(p.review_count) ? `<div class="lc-meta" style="margin:8px 0 0">${p.shop_verified_at ? VBADGE : ''}${ratingHtml(p.avg_rating, p.review_count)}</div>` : ''}
         ${p.shop_verified_at ? `<div class="meta" style="font-size:12px">Shop checked by TaréParts in ${esc(monthYear(p.shop_verified_at))}</div>` : ''}
@@ -1796,6 +1809,7 @@ async function openList(id) {
       <span class="tag t-type">${l.type === 'part' ? 'Spare Part' : 'Repair Service'}</span>
       ${ev ? '<span class="tag t-ev">⚡ EV</span>' : ''}
       <span class="tag t-cat">${CATMAP[l.vehicle_category] || ''}</span>
+      ${kindTag(l.provider_kind)}
     </div>
     <h2 style="font-size:19px;font-weight:700;margin-bottom:5px">${esc(l.title)}</h2>
     ${l.provider_id && !onThisProvider
