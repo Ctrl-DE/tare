@@ -1,0 +1,80 @@
+# TaréParts uptime and error check (D-051)
+#
+# Every 15 minutes GitHub checks three things:
+#   1. tareparts.com opens and shows the app;
+#   2. share links (/l/<id>) answer, so the preview worker is running;
+#   3. the database answers, and visitors' phones have not reported a burst of errors
+#      (more than ERROR_LIMIT in the last hour; needs sql/011).
+# Each check retries for about 3 minutes before failing, so short blips stay quiet.
+# When a check fails, GitHub emails you (the account that last changed this file's schedule).
+# To pause it: Actions > "Uptime and errors" > ... > Disable workflow.
+# No secrets: it uses only the public site and the publishable key that is already in the app.
+name: Uptime and errors
+
+on:
+  schedule:
+    - cron: "*/15 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: uptime
+  cancel-in-progress: true
+
+env:
+  SITE: https://tareparts.com
+  SUPABASE_URL: https://mypfvwjsqrsiqcgqvrvc.supabase.co
+  SUPABASE_KEY: sb_publishable_1eqrpiqD0bRUAPtOQxxM5w_bgbdy_7z
+  ERROR_LIMIT: "25"
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Website opens
+        run: |
+          for attempt in 1 2 3 4; do
+            code=$(curl -sS -L -o page.html -w "%{http_code}" --max-time 20 "$SITE/" || echo 000)
+            if [ "$code" = "200" ] && grep -q "TaréParts" page.html; then echo "Website OK"; exit 0; fi
+            echo "Attempt $attempt: status $code"; sleep 60
+          done
+          echo "::error::tareparts.com is not loading (last status $code). Check Cloudflare > Workers & Pages > tareparts."
+          exit 1
+
+      - name: Share links answer
+        run: |
+          for attempt in 1 2 3 4; do
+            code=$(curl -sS -o share.html -w "%{http_code}" --max-time 20 "$SITE/l/00000000-0000-0000-0000-000000000000" || echo 000)
+            if [ "$code" = "200" ] && grep -q "og:title" share.html; then echo "Share links OK"; exit 0; fi
+            echo "Attempt $attempt: status $code"; sleep 60
+          done
+          echo "::error::Share links (/l/...) are not answering (last status $code). The preview worker may have failed to deploy."
+          exit 1
+
+      - name: Database answers and errors are normal
+        run: |
+          for attempt in 1 2 3 4; do
+            code=$(curl -sS -o health.json -w "%{http_code}" --max-time 30 -X POST \
+              "$SUPABASE_URL/rest/v1/rpc/app_health" \
+              -H "apikey: $SUPABASE_KEY" -H "Authorization: Bearer $SUPABASE_KEY" -H "Content-Type: application/json" -d '{}' || echo 000)
+            if [ "$code" = "200" ]; then break; fi
+            if [ "$code" = "404" ]; then
+              echo "::warning::app_health() not found. Run sql/011 in Supabase to turn on error alerts."
+              exit 0
+            fi
+            echo "Attempt $attempt: status $code"; sleep 60
+          done
+          if [ "$code" != "200" ]; then
+            echo "::error::The database is not answering (status $code). Check status.supabase.com and Supabase > Project (is it paused?)."
+            exit 1
+          fi
+          cat health.json; echo
+          errors=$(jq -r '.errors_last_hour // 0' health.json)
+          if [ "$errors" -gt "$ERROR_LIMIT" ]; then
+            echo "::error::$errors app errors in the last hour (limit $ERROR_LIMIT). Open the app > Dashboard > Admin > App errors, and send a screenshot to Claude."
+            exit 1
+          fi
+          echo "Database OK, $errors errors in the last hour"

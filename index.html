@@ -1446,6 +1446,28 @@ async function run(promise) {
   if (error) { logWarn('[Tare db]', error); return { error: friendly(error) }; }
   return { data };
 }
+// ---------- ERROR REPORTS (D-051, needs sql/011) ----------
+// When something breaks on a visitor's phone, send a short note (what failed and where) so the
+// admin sees it. No name, email, phone or user id is sent, and addresses lose anything after ? or #.
+// At most 5 reports per visit; nothing is sent from CodePen or a local test copy.
+const APP_VERSION = '2026-12-24';
+let errReports = 0;
+function reportError(message, source, line, col, stack) {
+  try {
+    if (errReports >= 5 || typeof sb === 'undefined' || !sb) return;
+    if (!/^https:$/.test(location.protocol) || /codepen|cdpn|localhost|127\.0\.0\.1/.test(location.hostname)) return;
+    const msg = String(message || '').slice(0, 500);
+    if (!msg || /^Script error\.?$/.test(msg) || /ResizeObserver loop/.test(msg)) return; // browser noise, nothing to fix
+    errReports++;
+    const clean = u => String(u || '').split('#')[0].split('?')[0].slice(0, 300);
+    sb.rpc('log_app_error', {
+      p_message: msg, p_source: clean(source), p_line: Number(line) || null, p_col: Number(col) || null,
+      p_stack: String(stack || '').slice(0, 2000), p_page: clean(location.href), p_user_agent: navigator.userAgent.slice(0, 300), p_app_version: APP_VERSION
+    }).then(() => {}, () => {});
+  } catch (e) { /* reporting must never break the app */ }
+}
+window.addEventListener('error', e => reportError(e.message, e.filename, e.lineno, e.colno, e.error && e.error.stack));
+window.addEventListener('unhandledrejection', e => { const r = e.reason || {}; reportError('Unhandled: ' + (r.message || String(r)), '', 0, 0, r.stack); });
 const PHOTO_BUCKET = 'listing-photos';
 const SHOP_BUCKET = 'shop-checks'; // private: only the provider and admins can open these photos
 const db = {
@@ -1515,6 +1537,7 @@ const db = {
   buyerConfirmCash: id => run(sb.rpc('buyer_confirm_cash', { p_id: id })),
   settleCash: id => run(sb.rpc('settle_rider_cash', { p_id: id })),
   adminRiders: () => run(sb.rpc('admin_riders')),
+  adminAppErrors: days => run(sb.rpc('admin_app_errors', { p_days: days || 7 })),
   adminOrders: () => run(sb.rpc('admin_orders')),
   // Your data and account (migration 009)
   exportMyData: () => run(sb.rpc('export_my_data')),
@@ -2663,6 +2686,20 @@ async function adminRidersHtml() {
     <button class="btn btn-p" id="prd-btn" style="margin-top:6px" onclick="addRider(true)">Add pool rider</button></div>`;
 }
 
+// Admin: errors visitors' phones reported in the last 7 days (needs sql/011)
+async function adminErrorsHtml() {
+  const r = await db.adminAppErrors(7);
+  if (r.error) return '';
+  const rows = r.data || [];
+  const total = rows.reduce((n, x) => n + Number(x.hits || 0), 0);
+  return `<div class="ds"><h2>App errors, last 7 days (${rows.length}${total > rows.length ? ', ' + total + ' times' : ''})</h2>
+    <p style="font-size:14px;color:var(--muted);margin-bottom:10px">Things that broke on visitors' phones. Send a screenshot of any new one to Claude.</p>
+    ${rows.length ? rows.slice(0, 50).map(x => `<details class="rep"><summary><b>${esc(x.message)}</b> <span class="meta">${Number(x.hits)}× · last ${esc(orderDate(x.last_seen))}</span></summary>
+      <div class="meta" style="margin-top:6px;word-break:break-word">${esc(x.page || '')}${x.source ? ' · ' + esc(x.source) + (x.line ? ':' + Number(x.line) : '') : ''} · ${esc(x.app_version || '')}</div>
+      <div class="meta" style="word-break:break-word">${esc(x.user_agent || '')}</div>
+      ${x.stack ? `<pre style="white-space:pre-wrap;font-size:12px;color:var(--muted);margin-top:6px">${esc(x.stack)}</pre>` : ''}</details>`).join('') : '<div class="empty" style="padding:20px">No errors reported. 🎉</div>'}</div>`;
+}
+
 // Provider: the bank account customers pay into (shown only on their accepted orders)
 async function payoutHtml() {
   const r = await db.myPayout();
@@ -2751,10 +2788,10 @@ const LEGAL = {
 <h2>7. Our responsibility</h2><p>We work to keep TaréParts safe, with verified shops, reviews and reports, but we cannot check every part or promise that every provider will perform. To the extent the law allows, TaréParts is not liable for losses from a sale between a customer and a provider. Nothing in these Terms removes rights you have under Nigerian consumer protection law.</p>
 <h2>8. Changes</h2><p>We may update these Terms. If the changes are important, we will tell you in the app and ask you to accept them again.</p>
 <h2>9. Law and contact</h2><p>These Terms are governed by the laws of the Federal Republic of Nigeria. Questions or complaints: ${esc(SUPPORT_CONTACT)}.</p>`,
-  privacy: `<h1>Privacy Notice</h1><p style="color:var(--muted)">Last updated 22 December 2026</p>
+  privacy: `<h1>Privacy Notice</h1><p style="color:var(--muted)">Last updated 23 December 2026</p>
 <div class="draft">Draft for the pilot, written to follow the Nigeria Data Protection Act 2023. To be reviewed by a Nigerian lawyer before public launch. Operator details and contact are placeholders.</div>
 <h2>Who we are</h2><p>TaréParts, operated by Elijah Chiemelie Dominic, is the data controller for the information below. Contact: ${esc(SUPPORT_CONTACT)}.</p>
-<h2>What we collect</h2><ul><li><b>Account:</b> name, email address, password (stored scrambled by our login provider), whether you are a customer or provider, and your phone, state and area if you add them.</li><li><b>Listings:</b> titles, descriptions, prices, photos, location, and the provider's phone, WhatsApp and address.</li><li><b>Orders:</b> what you ordered, quantity, drop-off point, the phone number you give, notes, order status and how you paid (transfer or cash). TaréParts does not see your bank or card details.</li><li><b>Riders:</b> the name, phone, vehicle and plate number of riders a shop or TaréParts adds, which rider took each order, and any cash they collected and handed over. Customers see their rider's name and phone on an accepted order.</li><li><b>Provider bank account:</b> the bank, account number and account name a provider adds, so customers know where to pay.</li><li><b>Shop verification:</b> a live shop photo and the phone's location when it was taken.</li><li><b>Activity:</b> which contacts you opened (to stop scraping), listing views, saves, reviews and reports.</li></ul>
+<h2>What we collect</h2><ul><li><b>Account:</b> name, email address, password (stored scrambled by our login provider), whether you are a customer or provider, and your phone, state and area if you add them.</li><li><b>Listings:</b> titles, descriptions, prices, photos, location, and the provider's phone, WhatsApp and address.</li><li><b>Orders:</b> what you ordered, quantity, drop-off point, the phone number you give, notes, order status and how you paid (transfer or cash). TaréParts does not see your bank or card details.</li><li><b>Riders:</b> the name, phone, vehicle and plate number of riders a shop or TaréParts adds, which rider took each order, and any cash they collected and handed over. Customers see their rider's name and phone on an accepted order.</li><li><b>Provider bank account:</b> the bank, account number and account name a provider adds, so customers know where to pay.</li><li><b>Shop verification:</b> a live shop photo and the phone's location when it was taken.</li><li><b>Activity:</b> which contacts you opened (to stop scraping), listing views, saves, reviews and reports.</li><li><b>Error reports:</b> if the app breaks on your device, it sends what failed, the page and your browser type, so we can fix it. No name, email, phone or account id is included, and reports are deleted after 30 days.</li></ul>
 <h2>Why we use it, and our legal basis</h2><ul><li>To run your account, listings and orders (needed for our contract with you).</li><li>To keep TaréParts safe: limits on viewing contacts, shop checks, reviews and reports (our legitimate interest in preventing fraud).</li><li>To share a provider's contacts and an order's details with the other side of that order (needed for the contract).</li><li>Anything else, such as marketing messages, only with your consent, which you can withdraw at any time.</li></ul>
 <h2>Who can see it</h2><ul><li>Anyone can see active listings. Only logged-in users can see a provider's contact details, one listing at a time.</li><li>Only the customer and the provider on an order see its details. Only the customer sees the handover code. Only customers with an accepted order see the provider's bank account.</li><li>TaréParts admins can see reports, shop photos and orders to settle problems.</li><li>We use Supabase to store data and run logins. Its servers for TaréParts are in London, United Kingdom, so your data is transferred outside Nigeria, with safeguards required by the Act. We do not sell your data.</li></ul>
 <h2>How long we keep it</h2><p>While your account is open. Deleted listings in customers' saved lists are cleared after 3 days. Order records are kept for up to 2 years for disputes and fraud checks, then deleted. If you delete your account, your profile, listings, photos, saves, reviews you wrote and reports are deleted straight away. Orders you were part of stay for the other side's records, with your name, phone, drop-off point and notes removed. [Final retention periods to be confirmed with the lawyer.]</p>
@@ -2812,7 +2849,7 @@ async function adminHtml() {
       </div></div>`;
   });
   const [shops, removed, reviews, payouts, orders] = await Promise.all([shopChecksHtml(), removedHtml(), adminReviewsHtml(), adminPayoutsHtml(), adminOrdersHtml()]);
-  return shops + payouts + (await adminRidersHtml()) + `<div class="ds"><h2>Reports to review (${items.length})</h2>${items.length ? items.join('') : '<div class="empty" style="padding:24px">No open reports.</div>'}</div>` + removed + reviews + orders;
+  return shops + payouts + (await adminRidersHtml()) + (await adminErrorsHtml()) + `<div class="ds"><h2>Reports to review (${items.length})</h2>${items.length ? items.join('') : '<div class="empty" style="padding:24px">No open reports.</div>'}</div>` + removed + reviews + orders;
 }
 // Admin: live shop photos waiting for a Verified badge decision
 const REJECT = { not_a_shop: 'Photo does not show a shop or workshop', unclear: 'Photo too dark or blurry', location: 'Location does not match the address', other: 'Could not confirm for another reason' };
