@@ -116,6 +116,12 @@ nav::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:2px;ba
 .btn-p:hover{box-shadow:0 0 calc(26px * var(--glow-strength)) rgba(61,255,106,.5)}
 .btn-d{background:transparent;color:var(--danger);border:1px solid var(--danger);margin-top:8px;width:100%}
 .btn-d:hover{background:rgba(255,107,107,.12)}
+.btn-d:disabled{opacity:.45;cursor:not-allowed}
+.delist{margin:0 0 14px 18px;font-size:14px;line-height:1.5;color:var(--muted)}
+.delist li{margin-bottom:6px}
+.delist b{color:var(--text)}
+.acct-acts{display:flex;flex-wrap:wrap;gap:10px}
+.acct-acts .btn{width:auto;margin-top:0}
 .btn:disabled{opacity:.6;cursor:not-allowed;transform:none}
 .page{display:none}.page.active{display:block;animation:pageIn .35s ease}
 @keyframes pageIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
@@ -978,6 +984,22 @@ try { var t = localStorage.getItem('tare-theme'); if (t === 'day' || t === 'dark
   </div>
 </div>
 
+<!-- DELETE ACCOUNT MODAL (migration 009) -->
+<div class="ov" id="del-ov" role="dialog" aria-modal="true" aria-labelledby="del-title">
+  <div class="modal" style="max-width:420px">
+    <button class="mc" onclick="closeDelete()" aria-label="Close">✕</button>
+    <h2 id="del-title">Delete your account?</h2>
+    <p class="sub">This cannot be undone. Download your data first if you want a copy.</p>
+    <ul class="delist">
+      <li><b>Deleted:</b> your login, profile, listings and their photos, shop photos, bank account details, saved listings, reviews you wrote and received, and reports you sent.</li>
+      <li><b>Kept:</b> past orders stay in the other person's history so they have a record, with your name, phone, drop-off point and notes removed.</li>
+    </ul>
+    <div class="fg"><label for="del-word">Type DELETE to confirm</label><input type="text" id="del-word" autocomplete="off" autocapitalize="characters" spellcheck="false" oninput="$('del-btn').disabled=this.value.trim()!=='DELETE'" onkeydown="if(event.key==='Enter'&&!$('del-btn').disabled)deleteAccount()"></div>
+    <div id="del-msg" role="status" aria-live="polite"></div>
+    <button class="btn btn-d" id="del-btn" style="padding:13px" disabled onclick="deleteAccount()">Delete my account for good</button>
+  </div>
+</div>
+
 <!-- VIRTUAL ASSISTANT -->
 <button class="va-btn" onclick="toggleVA()" aria-label="Open TaréParts Assistant">
   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.8 7L4 20l1.1-4.6A8 8 0 1 1 21 12z"/><path d="M12.5 7.5L10 12h4l-2.5 4.5"/></svg>
@@ -1301,7 +1323,10 @@ const FRIENDLY = [
   [/listings_image_url_own_bucket/i, 'That photo link is not allowed. Please upload the photo again.'],
   [/Bucket not found/i, 'Photo storage is not set up yet. Please contact support.'],
   [/duplicate key|already exists/i, 'You have already done that.'],
-  [/Could not find the function|PGRST202|schema cache|column .* does not exist/i, 'TaréParts needs a database update. Run the newest SQL file (008) in Supabase: Dashboard > SQL Editor.'],
+  [/open_orders/i, 'You have orders that are still open. Finish or cancel them first, then delete your account.'],
+  [/admin_cannot_delete/i, 'Admin accounts cannot be deleted from the app. Remove admin access in Supabase first.'],
+  [/confirm_word/i, 'Type DELETE in capital letters to confirm.'],
+  [/Could not find the function|PGRST202|schema cache|column .* does not exist/i, 'TaréParts needs a database update. Run the newest SQL file (009) in Supabase: Dashboard > SQL Editor.'],
   [/location_required/i, 'Choose the state and the area (LGA).'],
   [/ng_areas|state_lga_fkey|state_fkey/i, 'Choose the state and the area (LGA) from the lists.'],
   [/too_many_photos|listings_photos_ok/i, 'A listing can have at most 4 photos.'],
@@ -1436,6 +1461,11 @@ const db = {
   cancelOrder: (id, reason) => run(sb.rpc('cancel_order', { p_id: id, p_reason: reason || null })),
   confirmDelivery: (id, code, paid) => run(sb.rpc('confirm_delivery', { p_id: id, p_code: code, p_paid_method: paid })),
   adminOrders: () => run(sb.rpc('admin_orders')),
+  // Your data and account (migration 009)
+  exportMyData: () => run(sb.rpc('export_my_data')),
+  accountFiles: () => run(sb.rpc('my_account_files')),
+  removeFiles: (bucket, paths) => run(sb.storage.from(bucket).remove(paths)),
+  deleteAccount: word => run(sb.rpc('delete_my_account', { p_confirm: word })),
   // Uploads a photo. Tries a second time by itself if the first try drops.
   // Storage errors keep their technical details, so a real problem is never shown as "no internet".
   async uploadPhoto(userId, blob, bucket) {
@@ -2173,6 +2203,63 @@ async function saveNewPassword() {
   toast('Password changed. You are logged in.');
   go('dashboard');
 }
+// ---------- YOUR DATA AND ACCOUNT (Nigeria Data Protection Act: download and erase) ----------
+function accountHtml() {
+  return `<div class="ds" id="acct">
+    <h2>Your data and account</h2>
+    <p class="tip" style="margin:0 0 12px">Download a copy of everything TaréParts holds about you, or delete your account.</p>
+    <div class="acct-acts">
+      <button class="btn btn-o" id="exp-btn" onclick="downloadMyData()">Download my data</button>
+      <button class="btn btn-d" onclick="openDelete()">Delete my account</button>
+    </div></div>`;
+}
+async function downloadMyData() {
+  const btn = $('exp-btn'); busy(btn, true, 'Preparing...');
+  const { data, error } = await db.exportMyData();
+  busy(btn, false);
+  if (error) { toast(error, 6000); return; }
+  const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'tareparts-my-data-' + new Date().toISOString().slice(0, 10) + '.json';
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 10000);
+  toast('Your data file is downloading. Open it with any text or notes app.', 5000);
+}
+function openDelete() {
+  $('del-word').value = ''; $('del-btn').disabled = true; $('del-msg').innerHTML = '';
+  $('del-ov').classList.add('open');
+  setTimeout(() => $('del-word').focus(), 50);
+}
+function closeDelete() { $('del-ov').classList.remove('open'); }
+async function deleteAccount() {
+  const btn = $('del-btn'), msg = $('del-msg');
+  if ($('del-word').value.trim() !== 'DELETE') return;
+  msg.innerHTML = '';
+  busy(btn, true, 'Checking...');
+  // 1. The database checks nothing blocks it and lists your photo files
+  const files = await db.accountFiles();
+  if (files.error) { busy(btn, false); msg.innerHTML = errorHtml(files.error); return; }
+  // 2. Photos are removed through Storage (SQL is not allowed to delete them)
+  busy(btn, true, 'Removing photos...');
+  const byBucket = {};
+  (files.data || []).forEach(f => { (byBucket[f.bucket] = byBucket[f.bucket] || []).push(f.path); });
+  for (const [bucket, paths] of Object.entries(byBucket)) {
+    for (let i = 0; i < paths.length; i += 100) {
+      const r = await db.removeFiles(bucket, paths.slice(i, i + 100));
+      if (r.error) { busy(btn, false); msg.innerHTML = errorHtml('Your photos could not be removed, so nothing was deleted. ' + r.error); return; }
+    }
+  }
+  // 3. Everything else, then the login itself
+  busy(btn, true, 'Deleting account...');
+  const { error } = await db.deleteAccount('DELETE');
+  if (error) { busy(btn, false); msg.innerHTML = errorHtml(error); return; }
+  busy(btn, false);
+  closeDelete();
+  await db.signOut(); // the login is already gone; this clears it from this phone
+  user = null; profile = null; EXTRA = []; clearAuthForms(); updNav(); go('home');
+  toast('Your account has been deleted. Thank you for using TaréParts.', 6000);
+}
 async function doLogout() {
   await db.signOut(); user = null; profile = null; EXTRA = []; clearAuthForms(); updNav(); go('home');
 }
@@ -2442,8 +2529,8 @@ const LEGAL = {
 <h2>What we collect</h2><ul><li><b>Account:</b> name, email address, password (stored scrambled by our login provider), whether you are a customer or provider, and your phone, state and area if you add them.</li><li><b>Listings:</b> titles, descriptions, prices, photos, location, and the provider's phone, WhatsApp and address.</li><li><b>Orders:</b> what you ordered, quantity, drop-off point, the phone number you give, notes, order status and how you paid (transfer or cash). TaréParts does not see your bank or card details.</li><li><b>Provider bank account:</b> the bank, account number and account name a provider adds, so customers know where to pay.</li><li><b>Shop verification:</b> a live shop photo and the phone's location when it was taken.</li><li><b>Activity:</b> which contacts you opened (to stop scraping), listing views, saves, reviews and reports.</li></ul>
 <h2>Why we use it, and our legal basis</h2><ul><li>To run your account, listings and orders (needed for our contract with you).</li><li>To keep TaréParts safe: limits on viewing contacts, shop checks, reviews and reports (our legitimate interest in preventing fraud).</li><li>To share a provider's contacts and an order's details with the other side of that order (needed for the contract).</li><li>Anything else, such as marketing messages, only with your consent, which you can withdraw at any time.</li></ul>
 <h2>Who can see it</h2><ul><li>Anyone can see active listings. Only logged-in users can see a provider's contact details, one listing at a time.</li><li>Only the customer and the provider on an order see its details. Only the customer sees the handover code. Only customers with an accepted order see the provider's bank account.</li><li>TaréParts admins can see reports, shop photos and orders to settle problems.</li><li>We use Supabase to store data and run logins. Its servers for TaréParts are in London, United Kingdom, so your data is transferred outside Nigeria, with safeguards required by the Act. We do not sell your data.</li></ul>
-<h2>How long we keep it</h2><p>While your account is open. Deleted listings in customers' saved lists are cleared after 3 days. Order records are kept for up to 2 years for disputes and fraud checks, then deleted. [Final retention periods to be confirmed with the lawyer.]</p>
-<h2>Your rights</h2><p>You can ask to see, correct, download or delete your data, object to some uses, or withdraw consent. Contact us at ${esc(SUPPORT_CONTACT)}. If you are not happy with our answer, you can complain to the Nigeria Data Protection Commission (NDPC).</p>
+<h2>How long we keep it</h2><p>While your account is open. Deleted listings in customers' saved lists are cleared after 3 days. Order records are kept for up to 2 years for disputes and fraud checks, then deleted. If you delete your account, your profile, listings, photos, saves, reviews you wrote and reports are deleted straight away. Orders you were part of stay for the other side's records, with your name, phone, drop-off point and notes removed. [Final retention periods to be confirmed with the lawyer.]</p>
+<h2>Your rights</h2><p>You can see, correct, download or delete your data, object to some uses, or withdraw consent. You can download your data and delete your account yourself, in your Dashboard under "Your data and account". For anything else, contact us at ${esc(SUPPORT_CONTACT)}. If you are not happy with our answer, you can complain to the Nigeria Data Protection Commission (NDPC).</p>
 <h2>Children</h2><p>TaréParts is for people aged 18 and over.</p>
 <h2>Security</h2><p>Data is sent over encrypted connections, and the database only lets each person read what they are allowed to. No system is perfect: if a breach affects you, we will tell you and the NDPC as the law requires.</p>`
 };
@@ -2478,6 +2565,7 @@ async function renderDash() {
     if (getRole() === 'provider') extra.push(kindHtml(), await payoutHtml());
     head.insertAdjacentHTML('afterend', extra.join(''));
   }
+  if (user) $('dash-body').insertAdjacentHTML('beforeend', accountHtml());
   if (profile && profile.is_admin && user) $('dash-body').insertAdjacentHTML('beforeend', await adminHtml());
   countUp($('dash-body'));
 }
