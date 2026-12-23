@@ -1,9 +1,15 @@
 // TaréParts hosting on Cloudflare (Workers static assets, free plan).
 // Cloudflare builds this automatically on every push to main. No build step: the site is index.html.
+// worker.js runs ONLY for share links /l/<id> and /p/<id> (preview cards for WhatsApp and others).
+// Every other path is a plain static file and does not run any code.
 {
   "name": "tareparts",
+  "main": "worker.js",
   "compatibility_date": "2026-12-01",
   "assets": {
-    "directory": "."
-  }
+    "directory": ".",
+    "binding": "ASSETS",
+    "run_worker_first": ["/l/*", "/p/*"]
+  },
+  "observability": { "enabled": true }
 }

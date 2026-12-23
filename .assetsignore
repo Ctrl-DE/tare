@@ -4,3 +4,5 @@
 wrangler.jsonc
 .assetsignore
 *.md
+worker.js
+node_modules

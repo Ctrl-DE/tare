@@ -1,7 +1,7 @@
 // TaréParts service worker: makes the site installable and lets it open on a weak or no connection.
 // The page itself is always fetched fresh when online (so updates show at once); the saved copy is
 // used only when the network fails. Database calls (Supabase) are never stored.
-const VERSION = 'tareparts-2026-12-23';
+const VERSION = 'tareparts-2026-12-24';
 const SHELL = [
   './', './manifest.webmanifest', './icons/icon-192.png',
   './fonts/roboto-latin.woff2', './fonts/barlow-condensed-900-latin.woff2', './fonts/barlow-condensed-700-latin.woff2'
@@ -25,10 +25,14 @@ self.addEventListener('fetch', e => {
   const url = new URL(req.url);
   if (url.hostname.endsWith('supabase.co')) return; // live data only, never stored
 
-  // The page: network first, saved copy if offline
+  // Share links (/l/<id>, /p/<id>) are small preview pages from the server: never store them
+  if (url.origin === self.location.origin && /^\/(l|p)\//.test(url.pathname)) return;
+
+  // The page: network first, saved copy if offline. Only the app page itself is saved.
   if (req.mode === 'navigate') {
+    const isApp = url.origin === self.location.origin && /\/(index\.html)?$/.test(url.pathname);
     e.respondWith(fetch(req).then(res => {
-      if (res.ok) { const copy = res.clone(); caches.open(VERSION).then(c => c.put('./', copy)); }
+      if (res.ok && isApp) { const copy = res.clone(); caches.open(VERSION).then(c => c.put('./', copy)); }
       return res;
     }).catch(() => caches.match('./', { ignoreSearch: true })));
     return;

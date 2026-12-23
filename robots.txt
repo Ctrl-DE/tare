@@ -1,0 +1,6 @@
+User-agent: *
+Allow: /
+Disallow: /l/
+Disallow: /p/
+
+Sitemap: https://tareparts.com/sitemap.xml

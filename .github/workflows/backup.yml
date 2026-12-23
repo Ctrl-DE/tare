@@ -1,0 +1,89 @@
+# TaréParts weekly database backup (D-050)
+#
+# Supabase's free plan keeps NO backups. This job saves a full copy of the database
+# (roles, structure and all rows, including logins) every Sunday, and whenever you press
+# "Run workflow" under Actions.
+#
+# This repository is PUBLIC, so the copy is locked inside a password-protected 7-Zip file
+# (AES-256, file names hidden too) before it is stored. Without the password nobody can open it.
+# Copies are kept for 90 days under Actions > "Back up database" > a run > Artifacts.
+#
+# Two secrets are needed (GitHub > Settings > Secrets and variables > Actions > New repository secret):
+#   SUPABASE_DB_URL   the "Session pooler" connection string from Supabase > Connect,
+#                     with your database password put in place of [YOUR-PASSWORD]
+#   BACKUP_PASSWORD   a long password you choose and keep in your password manager;
+#                     you need it to open a backup (7-Zip on Windows, ZArchiver on Android)
+# Never paste either of these into a chat, a file or an issue.
+#
+# What is NOT included: the photo files themselves (Storage). Their records are in the copy,
+# and the photos can be downloaded from Supabase > Storage if ever needed.
+name: Back up database
+
+on:
+  schedule:
+    - cron: "23 1 * * 0"   # Sundays 01:23 UTC (02:23 in Lagos), a quiet hour
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: backup
+  cancel-in-progress: false
+
+jobs:
+  backup:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+      BACKUP_PASSWORD: ${{ secrets.BACKUP_PASSWORD }}
+    steps:
+      - name: Check the two secrets are set
+        run: |
+          missing=0
+          if [ -z "$SUPABASE_DB_URL" ]; then echo "::error::Secret SUPABASE_DB_URL is not set. See the notes at the top of backup.yml."; missing=1; fi
+          if [ -z "$BACKUP_PASSWORD" ]; then echo "::error::Secret BACKUP_PASSWORD is not set. See the notes at the top of backup.yml."; missing=1; fi
+          if [ ${#BACKUP_PASSWORD} -lt 12 ] && [ -n "$BACKUP_PASSWORD" ]; then echo "::error::BACKUP_PASSWORD must be at least 12 characters."; missing=1; fi
+          case "$SUPABASE_DB_URL" in *pooler.supabase.com*|"") ;; *) echo "::warning::SUPABASE_DB_URL does not look like the Session pooler string. GitHub cannot reach the direct (IPv6) address.";; esac
+          exit $missing
+
+      - uses: supabase/setup-cli@v1
+        with:
+          version: latest
+
+      - name: Dump roles, structure and data
+        run: |
+          mkdir -p dump
+          supabase db dump --remote="$SUPABASE_DB_URL" -f dump/roles.sql --role-only
+          supabase db dump --remote="$SUPABASE_DB_URL" -f dump/schema.sql
+          supabase db dump --remote="$SUPABASE_DB_URL" -f dump/data.sql --data-only --use-copy \
+            -x "storage.buckets_vectors" -x "storage.vector_indexes"
+
+      - name: Check the copy looks complete
+        run: |
+          for f in roles schema data; do
+            test -s "dump/$f.sql" || { echo "::error::dump/$f.sql is empty"; exit 1; }
+          done
+          grep -Eq 'CREATE TABLE.*listings' dump/schema.sql \
+            || { echo "::error::schema.sql has no listings table"; exit 1; }
+          grep -Eq 'COPY .*listings' dump/data.sql \
+            || { echo "::error::data.sql has no listings rows section"; exit 1; }
+          ls -la dump
+
+      - name: Lock the copy with the password
+        run: |
+          name="tareparts-db-$(date -u +%Y-%m-%d)"
+          echo "NAME=$name" >> "$GITHUB_ENV"
+          printf 'TaréParts database backup %s\nRestore order: roles.sql, schema.sql, data.sql (see BACKUPS.md).\n' "$(date -u +%FT%TZ)" > dump/README.txt
+          7z a -t7z -mhe=on -mx=9 -p"$BACKUP_PASSWORD" "$name.7z" ./dump/* > /dev/null
+          7z t -p"$BACKUP_PASSWORD" "$name.7z" > /dev/null
+          rm -rf dump
+          ls -la "$name.7z"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ env.NAME }}
+          path: ${{ env.NAME }}.7z
+          retention-days: 90
+          if-no-files-found: error
