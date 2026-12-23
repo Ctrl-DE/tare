@@ -2171,7 +2171,7 @@ function updNav() {
 // Pilot rules (D-029, D-032, D-033): the customer pays the seller directly after checking the part.
 // TaréParts never holds money. The 4-digit handover code proves the customer received the order.
 const TERMS_VERSION = '2026-12-22';
-const SUPPORT_CONTACT = '[support email or WhatsApp to be added]'; // PLACEHOLDER: owner to supply
+const SUPPORT_CONTACT = 'support@tareparts.com'; // forwards to the owner's inbox (Namecheap email forwarding, D-043)
 const ORDER = { listing: null, wa: '' };
 const OSTATUS = { requested: 'Waiting for seller', accepted: 'Accepted', delivered: 'Delivered', declined: 'Declined', cancelled: 'Cancelled' };
 const PAID = { transfer: 'bank transfer or USSD', cash: 'cash' };
@@ -2412,7 +2412,7 @@ async function acceptTermsNow() {
 const LEGAL = {
   terms: `<h1>Terms of Use</h1><p style="color:var(--muted)">Last updated 22 December 2026 · Version ${TERMS_VERSION}</p>
 <div class="draft">Draft for the pilot. To be reviewed by a Nigerian lawyer before public launch. Operator details and support contact are placeholders.</div>
-<h2>1. What TaréParts is</h2><p>TaréParts is an online marketplace that helps people in Nigeria find vehicle spare parts and repair services, and contact the sellers and mechanics who offer them. TaréParts is run by [operator name to be added] ("we").</p>
+<h2>1. What TaréParts is</h2><p>TaréParts is an online marketplace that helps people in Nigeria find vehicle spare parts and repair services, and contact the sellers and mechanics who offer them. TaréParts ("we") runs this service.</p>
 <p>TaréParts is not the seller. Each part or service is sold by the provider who listed it. The sale is between the customer and the provider.</p>
 <h2>2. Your account</h2><ul><li>You must be 18 or older to create an account.</li><li>Give true details and keep your password private. You are responsible for what happens in your account.</li><li>You may not create an account for someone else without their permission, or create many accounts to get around limits.</li></ul>
 <h2>3. Rules for providers</h2><ul><li>List only real parts and services that you can supply, with honest descriptions, photos and prices.</li><li>Never list stolen, fake or unsafe parts, or anything illegal.</li><li>Accept only orders you can fulfil, and answer customers quickly.</li><li>The bank account you add for payments must be in your name or your shop's name.</li><li>Keep customer details private and use them only for their order.</li></ul>
@@ -2424,7 +2424,7 @@ const LEGAL = {
 <h2>9. Law and contact</h2><p>These Terms are governed by the laws of the Federal Republic of Nigeria. Questions or complaints: ${esc(SUPPORT_CONTACT)}.</p>`,
   privacy: `<h1>Privacy Notice</h1><p style="color:var(--muted)">Last updated 22 December 2026</p>
 <div class="draft">Draft for the pilot, written to follow the Nigeria Data Protection Act 2023. To be reviewed by a Nigerian lawyer before public launch. Operator details and contact are placeholders.</div>
-<h2>Who we are</h2><p>TaréParts is run by [operator name to be added], the data controller for the information below. Contact: ${esc(SUPPORT_CONTACT)}.</p>
+<h2>Who we are</h2><p>TaréParts is the data controller for the information below. Contact: ${esc(SUPPORT_CONTACT)}.</p>
 <h2>What we collect</h2><ul><li><b>Account:</b> name, email address, password (stored scrambled by our login provider), whether you are a customer or provider, and your phone, state and area if you add them.</li><li><b>Listings:</b> titles, descriptions, prices, photos, location, and the provider's phone, WhatsApp and address.</li><li><b>Orders:</b> what you ordered, quantity, drop-off point, the phone number you give, notes, order status and how you paid (transfer or cash). TaréParts does not see your bank or card details.</li><li><b>Provider bank account:</b> the bank, account number and account name a provider adds, so customers know where to pay.</li><li><b>Shop verification:</b> a live shop photo and the phone's location when it was taken.</li><li><b>Activity:</b> which contacts you opened (to stop scraping), listing views, saves, reviews and reports.</li></ul>
 <h2>Why we use it, and our legal basis</h2><ul><li>To run your account, listings and orders (needed for our contract with you).</li><li>To keep TaréParts safe: limits on viewing contacts, shop checks, reviews and reports (our legitimate interest in preventing fraud).</li><li>To share a provider's contacts and an order's details with the other side of that order (needed for the contract).</li><li>Anything else, such as marketing messages, only with your consent, which you can withdraw at any time.</li></ul>
 <h2>Who can see it</h2><ul><li>Anyone can see active listings. Only logged-in users can see a provider's contact details, one listing at a time.</li><li>Only the customer and the provider on an order see its details. Only the customer sees the handover code. Only customers with an accepted order see the provider's bank account.</li><li>TaréParts admins can see reports, shop photos and orders to settle problems.</li><li>We use Supabase to store data and run logins. Its servers for TaréParts are in London, United Kingdom, so your data is transferred outside Nigeria, with safeguards required by the Act. We do not sell your data.</li></ul>
