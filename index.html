@@ -11,6 +11,12 @@
 <meta property="og:title" content="TaréParts | Vehicle Parts and Repairs in Nigeria">
 <meta property="og:description" content="Find spare parts and trusted mechanics for bikes, keke, cars and trucks, including electric vehicles, across Nigeria.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%233D8BFF'/%3E%3Cstop offset='1' stop-color='%233DFF6A'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='14' fill='%23050A14'/%3E%3Cpath d='M32 8l20.8 12v24L32 56 11.2 44V20z' fill='none' stroke='url(%23g)' stroke-width='5' stroke-linejoin='round'/%3E%3Cpath d='M35 18L23 35h9l-3 11 12-17h-9z' fill='%23FFE600'/%3E%3C/svg%3E">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="TaréParts">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="preload" href="fonts/roboto-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/barlow-condensed-900-latin.woff2" as="font" type="font/woff2" crossorigin>
 <style>
@@ -366,6 +372,7 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;
 .legal .draft{border:1px solid var(--yellow);color:var(--text);border-radius:12px;padding:10px 12px;font-size:13px;margin:10px 0 18px}
 .flinks{margin-top:10px;display:flex;gap:16px;justify-content:center;flex-wrap:wrap}
 .flinks button{background:none;border:0;color:var(--muted);text-decoration:underline;font:inherit;cursor:pointer;padding:6px}
+[hidden]{display:none!important}
 .chk{display:flex;gap:10px;align-items:flex-start;font-size:13px;line-height:1.5;margin:4px 0 14px}
 .chk input{width:20px;height:20px;flex:none;margin-top:1px}
 .chk button{background:none;border:0;color:var(--blue);text-decoration:underline;font:inherit;padding:0;cursor:pointer}
@@ -822,7 +829,7 @@ try { var t = localStorage.getItem('tare-theme'); if (t === 'day' || t === 'dark
 
 <footer>
   <span class="grad-text" style="font-weight:800">TaréParts</span> · Vehicle parts and repairs across Nigeria
-  <div class="flinks"><button onclick="openAdvertise()">Advertise with us</button><button onclick="go('terms')">Terms of Use</button><button onclick="go('privacy')">Privacy Notice</button></div>
+  <div class="flinks"><button id="install-link" onclick="installApp()" hidden>Install the app</button><button onclick="openAdvertise()">Advertise with us</button><button onclick="go('terms')">Terms of Use</button><button onclick="go('privacy')">Privacy Notice</button></div>
 </footer>
 
 <!-- AUTH MODAL -->
@@ -1039,7 +1046,7 @@ try { var t = localStorage.getItem('tare-theme'); if (t === 'day' || t === 'dark
   </div>
 </div>
 
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0/dist/umd/supabase.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0/dist/umd/supabase.js" crossorigin="anonymous"></script>
 <script>
 // ---------- CONNECTION ----------
 const SUPABASE_URL = 'https://mypfvwjsqrsiqcgqvrvc.supabase.co';
@@ -2230,6 +2237,32 @@ async function saveNewPassword() {
   toast('Password changed. You are logged in.');
   go('dashboard');
 }
+// ---------- INSTALLABLE APP (PWA) ----------
+// Android and desktop Chrome/Edge/Brave offer an install prompt; iPhones need Share > Add to Home Screen.
+let installPrompt = null;
+const isStandalone = () => window.matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+const isIos = () => /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+function showInstall() {
+  const el = $('install-link'); if (!el) return;
+  el.hidden = isStandalone() || !(installPrompt || isIos());
+}
+window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); installPrompt = e; showInstall(); });
+window.addEventListener('appinstalled', () => { installPrompt = null; showInstall(); toast('TaréParts is now on your home screen.'); });
+async function installApp() {
+  if (installPrompt) {
+    installPrompt.prompt();
+    const choice = await installPrompt.userChoice.catch(() => null);
+    installPrompt = null; showInstall();
+    if (choice && choice.outcome === 'dismissed') toast('No problem. You can install it later from this link.');
+    return;
+  }
+  if (isIos()) toast('On iPhone: tap the Share button in Safari, then "Add to Home Screen".', 8000);
+}
+if ('serviceWorker' in navigator && location.protocol === 'https:' && !/codepen|cdpn/.test(location.hostname)) {
+  window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(e => logWarn('[Tare sw]', e)));
+}
+document.addEventListener('DOMContentLoaded', showInstall);
+
 // ---------- YOUR DATA AND ACCOUNT (Nigeria Data Protection Act: download and erase) ----------
 function accountHtml() {
   return `<div class="ds" id="acct">
