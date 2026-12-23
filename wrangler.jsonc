@@ -1,0 +1,9 @@
+// TaréParts hosting on Cloudflare (Workers static assets, free plan).
+// Cloudflare builds this automatically on every push to main. No build step: the site is index.html.
+{
+  "name": "tareparts",
+  "compatibility_date": "2026-12-01",
+  "assets": {
+    "directory": "."
+  }
+}
