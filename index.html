@@ -370,24 +370,99 @@ nav.top{background:var(--base);border-bottom:1px solid var(--line);position:stic
 .ph-art svg{width:32px;height:32px}
 .ph-art b{color:var(--text)} .ph-art span{font-size:13px}
 .pslot.has-img .ph-art,.pslot:not(.has-img) figcaption{display:none}
-.sec-ad:empty{display:none}
-.ad{position:relative;display:block;overflow:hidden;border-radius:var(--r-m);background:var(--surface);aspect-ratio:6/1;color:var(--text);text-decoration:none}
-.ad img{width:100%;height:100%;object-fit:cover;display:block}
-.ad-tag{position:absolute;top:8px;right:8px;z-index:2;font-size:12px;font-weight:700;padding:3px 8px;border-radius:6px;background:rgba(5,10,20,.84);color:#E6EEFC}
-.ad-house{display:flex;align-items:center;gap:18px;padding:18px 22px;aspect-ratio:auto;cursor:pointer;text-align:left;width:100%;border:1px solid var(--line)}
-.ad-house:hover{border-color:var(--edge)}
-.ad-house .ad-ic{color:var(--link)}.ad-house .ad-ic svg{width:30px;height:30px;display:block}
-.ad-house .ad-tx{flex:1;min-width:0}
-.ad-house h3{font-size:17px;font-weight:700;line-height:1.3}
-.ad-house p{font-size:15px;color:var(--muted)}
-.ad-house .ad-go{flex-shrink:0;font-weight:700;text-decoration:underline;text-underline-offset:4px}
-.ad-sm{padding:12px 14px;margin-top:18px;gap:12px}
-.ad-sm h3{font-size:15px}.ad-sm p{font-size:14px}.ad-sm .ad-go{display:none}
-.lc.ad-card .lc-img{background:var(--surface);border:1px dashed var(--edge);color:var(--link)}
-.lc.ad-card .lc-img svg{width:44px;height:44px}
-.adv-list{list-style:none;margin:14px 0 18px}
-.adv-list li{display:flex;flex-direction:column;padding:11px 0;border-top:1px solid var(--line)}
-.adv-list span{font-size:14.5px;color:var(--muted)}
+/* Advert places (D-066). The names say "spot", never "ad": phones with an ad blocker (Brave has one built in) hide anything called "ad". */
+.spot-tag{font-size:12px;font-weight:700;line-height:1.5;padding:3px 8px;border-radius:6px;background:rgba(5,10,20,.84);color:#E6EEFC;white-space:nowrap}
+.spot-go{font-weight:700;text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:1.5px}
+.spot-hit::after{content:"";position:absolute;inset:0;z-index:3;border-radius:inherit}      /* the whole place can be tapped */
+.spot-go.spot-hit{background:none;border:0;padding:0;color:inherit;cursor:pointer;text-align:left}
+.spot-hit:focus-visible{outline:none}.spot-hit:focus-visible::after{outline:3px solid var(--blue);outline-offset:-3px}
+a.sb,a.ss,a.st,a.lc.spot-card{text-decoration:none}a.ss,a.lc.spot-card{color:var(--text)}
+/* 1. Home billboard */
+.sb{position:relative;display:block;height:clamp(250px,28vw,400px);border-radius:var(--r-l);overflow:hidden;background:#050A14;color:#F2F7FF;isolation:isolate}
+.sb-im img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:right center;transition:transform .9s cubic-bezier(.16,1,.3,1);transform-origin:78% 60%}
+.sb-tx{position:absolute;z-index:2;left:clamp(18px,3.2vw,48px);top:0;bottom:0;width:min(44%,540px);display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:12px}
+.sb-h{font-family:var(--font-display);font-weight:900;font-size:clamp(34px,4.7vw,68px);line-height:.9;text-transform:uppercase;text-wrap:balance}
+.sb-p{font-size:clamp(15px,1.3vw,18px);line-height:1.5;color:#C6D2EA;max-width:38ch}
+.sb-tx .btn{border-color:currentColor;margin-top:6px;color:inherit}
+.sb>.spot-tag{position:absolute;right:14px;bottom:14px;z-index:2}
+.sb::before{content:"";position:absolute;inset:0;z-index:1;background:#050A14;opacity:0;pointer-events:none}
+.sb.dim::before{opacity:.8}
+.sb.lit::before{animation:lamps .95s steps(1,end)}
+@keyframes lamps{0%{opacity:.8}18%{opacity:.25}26%{opacity:.8}44%{opacity:.1}52%{opacity:.55}66%{opacity:0}100%{opacity:0}}
+[data-theme="day"] .sb{background:#DBE6FF;color:#07101F}
+[data-theme="day"] .sb-p{color:#33425F}
+[data-theme="day"] .sb::before{display:none}
+/* An advert somebody booked, laid out by the site from a photo and a few words */
+.sb.sold{background:var(--sp-bg,#0B1325);color:var(--sp-ink,#F2F7FF)}
+.sb.sold .sb-p{color:inherit}
+.sb.sold .sb-im img{left:auto;right:0;width:56%;-webkit-mask-image:linear-gradient(90deg,transparent,#000 34%);mask-image:linear-gradient(90deg,transparent,#000 34%)}
+.sb.sold .btn{background:var(--sp-ink,#F2F7FF);color:var(--sp-bg,#0B1325);border-color:transparent}
+.sb-logo{height:40px;width:auto;max-width:180px;object-fit:contain;object-position:left}
+.sp-blue{--sp-bg:#1449C6;--sp-ink:#FFFFFF}.sp-yellow{--sp-bg:#FFE600;--sp-ink:#050A14}.sp-green{--sp-bg:#0B7A2A;--sp-ink:#FFFFFF}.sp-dark{--sp-bg:#0B1325;--sp-ink:#F2F7FF}.sp-white{--sp-bg:#FFFFFF;--sp-ink:#07101F}
+/* A finished picture from the advertiser fills its place edge to edge */
+.sp-full{position:relative;display:block;overflow:hidden;border-radius:var(--r-m);background:var(--raised)}
+.sp-full img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+.sp-full>.spot-tag{position:absolute;right:8px;bottom:8px;z-index:2}
+.sb.sp-full{border-radius:var(--r-l)}
+.ss.sp-full{height:auto}
+.st.sp-full{padding:0;min-height:0;aspect-ratio:6/1}
+/* 2. Featured shops: three shops in a row, like a street */
+.ssg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(12px,1.4vw,20px)}
+.ss{position:relative;min-width:0;border-radius:var(--r-l)}
+.ss-im{position:relative;display:block;aspect-ratio:4/3;border-radius:var(--r-l);overflow:hidden;background:#050A14}
+.ss-im img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .7s cubic-bezier(.16,1,.3,1);transform-origin:50% 70%}
+[data-theme="day"] .ss-im{background:var(--tint,#DBE6FF)}
+.ss-im .spot-tag{position:absolute;right:10px;bottom:10px}
+.ss-bd{padding:14px 2px 0;display:flex;flex-direction:column;align-items:flex-start;gap:3px}
+.ss-nm{font-family:var(--font-display);font-weight:900;font-size:clamp(23px,2vw,29px);line-height:1.02;text-transform:uppercase}
+.ss-ds{font-size:15px;color:var(--muted);line-height:1.45}
+.ss .spot-go{font-size:15px;margin-top:5px;min-height:28px}
+/* 3. The slim strip: above results, in a listing, on breakdown help */
+.st{position:relative;display:grid;grid-template-columns:116px minmax(0,1fr) auto;align-items:center;gap:4px 18px;min-height:96px;border-radius:var(--r-m);overflow:hidden;background:var(--raised);color:var(--text);isolation:isolate;padding-right:20px}
+.st::before{content:"";position:absolute;inset:0;z-index:-1;background:var(--text);opacity:.05;-webkit-mask-image:var(--pattern);mask-image:var(--pattern);-webkit-mask-size:420px auto;mask-size:420px auto;pointer-events:none}
+.st-im{align-self:stretch;position:relative}
+.st-im img{position:absolute;left:-12px;top:50%;width:118px;height:124px;object-fit:contain;max-width:none;transform:translateY(-46%) rotate(-9deg);transition:transform .5s var(--ease)}
+.st-im img.cover{left:0;top:0;width:100%;height:100%;object-fit:cover;transform:none}
+.lm-spot .st-im img:not(.cover){width:96px;height:112px}
+.st-tx{padding:14px 0;min-width:0}
+.st-h{font-family:var(--font-display);font-weight:900;font-size:clamp(21px,1.8vw,26px);line-height:1.02;text-transform:uppercase}
+.st-p{font-size:15px;line-height:1.4;color:var(--muted);margin-top:3px}
+.st-en{display:flex;flex-direction:column;align-items:flex-end;gap:8px}
+.st.sold{background:var(--sp-bg,var(--raised));color:var(--sp-ink,var(--text))}.st.sold .st-p{color:inherit}
+#spot-results-top{margin-bottom:22px}
+.lm-spot{margin:16px}.lm-spot.end{display:none;margin:20px 0 0}
+.lm-spot .st{grid-template-columns:92px minmax(0,1fr);min-height:92px;padding-right:14px;background:var(--raised)}
+.lm-spot .st-h{font-size:21px}.lm-spot .st-p{font-size:14px}
+.lm-spot .st-en{grid-column:2;flex-direction:row;justify-content:space-between;align-items:center;padding-bottom:12px;margin-top:-8px}
+@media (hover:hover) and (min-width:900px){
+  .sb:hover .sb-im img{transform:scale(1.025)}
+  .ss:hover .ss-im img{transform:scale(1.03)}
+  .st:hover .st-im img:not(.cover){transform:translateY(-50%) rotate(-3deg)}
+}
+.data-saver [data-spot],.data-saver .st-im{display:none}
+.data-saver .sb:not(.sold):not(.sp-full){background:var(--raised);color:var(--text);height:auto;min-height:0}.data-saver .sb:not(.sold) .sb-tx{position:static;width:auto;padding:26px clamp(18px,3.2vw,48px)}.data-saver .sb:not(.sold) .sb-p{color:var(--muted)}.data-saver .sb>.spot-tag{top:auto;bottom:12px}
+.data-saver .ss-im:has([data-spot]){aspect-ratio:auto;height:48px;border-radius:var(--r-m);background:var(--raised)}
+.data-saver .st{grid-template-columns:minmax(0,1fr) auto;padding-left:18px}
+/* 4. The card among the results */
+.lc.spot-card .lc-img{background:#050A14}
+[data-theme="day"] .lc.spot-card .lc-img{background:#DBE6FF}
+.lc.spot-card .spot-tag{position:absolute;right:8px;bottom:8px;z-index:1}
+.lc.spot-card .lc-prov{-webkit-line-clamp:3}
+.lc.spot-card .spot-go{font-size:14.5px;margin-top:4px;min-height:28px}
+/* Advertise window: pick a place, see where it sits on a phone */
+.adv{border:0;margin:14px 0 14px;min-width:0}
+.adv-o{position:relative;display:grid;grid-template-columns:38px minmax(0,1fr) 22px;gap:0 14px;align-items:center;padding:8px 2px;border-top:1px solid var(--line);cursor:pointer}
+.adv-o input{appearance:none;-webkit-appearance:none;width:22px;height:22px;border:2px solid var(--edge);border-radius:50%;margin:0;cursor:pointer;grid-column:3;grid-row:1}
+.adv-o input:checked{border:7px solid var(--act);box-shadow:0 0 0 1.5px var(--act-line)}
+.adv-o input:focus-visible{outline:3px solid var(--blue);outline-offset:3px;border-radius:50%}
+.adv-wf{width:38px;height:64px;grid-column:1;grid-row:1;color:var(--edge)}
+.adv-wf .on{fill:var(--edge);transition:fill .2s}
+.adv-o:has(input:checked) .adv-wf .on{fill:var(--act);stroke:var(--act-line)}
+.adv-o:has(input:checked) .adv-wf{color:var(--text)}
+.adv-cta{position:sticky;bottom:-30px;z-index:2;margin:0 -28px -30px;padding:14px 28px 18px;background:var(--surface);border-top:1px solid var(--line)}
+.adv-o:last-child{border-bottom:0}
+.adv-tx{grid-column:2;grid-row:1;min-width:0}
+.adv-tx b{display:block;font-size:16.5px;line-height:1.3}.adv-tx span{display:block;font-size:14.5px;line-height:1.4;color:var(--muted)}
 .show-slots [data-slot]{outline:2px dashed var(--yellow);outline-offset:4px;position:relative}
 .show-slots [data-slot]::before{content:attr(data-slot);position:absolute;top:-30px;left:0;z-index:5;font-size:12px;font-weight:700;background:#FFE600;color:#050A14;padding:3px 8px;border-radius:6px;white-space:nowrap}
 .show-slots [data-slot]{margin-top:34px}
@@ -839,8 +914,30 @@ nav.top{view-transition-name:top}
   .lm-body .tags{margin-right:0;min-height:0}
   .m-list .mc{background:rgba(5,10,20,.84);color:#F2F7FF}
   .hsteps{grid-template-columns:minmax(0,1fr)}
-  .ad{aspect-ratio:8/3}.ad-house{aspect-ratio:auto;flex-wrap:wrap;gap:10px 14px}.ad-house .ad-tx{flex-basis:calc(100% - 60px)}
-  .ad-sm{flex-wrap:nowrap}.ad-sm .ad-tx{flex-basis:auto}
+  .sb{height:auto;display:flex;flex-direction:column}
+  .sb-im{position:relative;aspect-ratio:16/11}
+  .sb-im img{object-position:center}
+  .sb-tx{position:static;width:auto;padding:4px 18px 20px;gap:8px}
+  .sb-h{font-size:36px}.sb-p{max-width:none}
+  .sb>.spot-tag{right:18px;bottom:32px}
+  .sb:not(.sold):not(.sp-full) .sb-im{-webkit-mask-image:linear-gradient(#000 82%,transparent);mask-image:linear-gradient(#000 82%,transparent)}
+  .sb.sold .sb-im{order:0}.sb.sold .sb-im img{width:100%;-webkit-mask-image:linear-gradient(#000 78%,transparent);mask-image:linear-gradient(#000 78%,transparent)}
+  .sb.sp-full{aspect-ratio:8/5}
+  .data-saver .sb-im{display:none}.data-saver .sb-tx{padding-top:20px}
+  /* the street of shops slides sideways, with the next shop peeking in */
+  .ssg{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;margin:0 calc(var(--gut)*-1);padding:0 var(--gut) 4px;scroll-padding:0 var(--gut);scrollbar-width:none;gap:12px}
+  .ssg::-webkit-scrollbar{display:none}
+  .ss{flex:0 0 78%;scroll-snap-align:start}
+  .st{grid-template-columns:84px minmax(0,1fr);padding-right:14px;gap:0 14px}
+  .st-im{grid-row:1/span 2}
+  .st-im img:not(.cover),.lm-spot .st-im img:not(.cover){width:92px;height:108px;left:-14px}
+  .st-h,.lm-spot .st-h{font-size:20px}.st-p{font-size:14px}
+  #spot-results-top .st:not(.sold) .st-p{display:none}
+  .st-en{grid-column:2;flex-direction:row;justify-content:space-between;align-items:center;padding-bottom:12px;margin-top:-6px}
+  .st.sp-full{aspect-ratio:8/3}
+  .adv-cta{bottom:calc(-26px - env(safe-area-inset-bottom,0px));margin:0 calc(var(--gut)*-1) calc(-26px - env(safe-area-inset-bottom,0px));padding:12px var(--gut) calc(14px + env(safe-area-inset-bottom,0px))}
+  .lm-spot.side{display:none}.lm-spot.end{display:block}
+  .data-saver .st{grid-template-columns:minmax(0,1fr)}.data-saver .st-en{grid-column:1}
   .alf{grid-template-columns:minmax(0,1fr)}.span2{grid-column:span 1}
   .dg{grid-template-columns:1fr 1fr;gap:0 18px}
   /* numbers at the top of a shop: one tidy row */
@@ -1004,12 +1101,18 @@ try { var t = localStorage.getItem('tare-theme'); if (t === 'day' || t === 'dark
     <div class="vgrid" id="cat-cards"></div>
   </section>
 
-  <div class="sec sec-ad" id="ad-home-top"></div>
+  <div class="sec" id="spot-home-billboard" role="region" aria-label="Advert: billboard" hidden></div>
 
   <section class="sec" aria-labelledby="h-new">
     <div class="sec-head"><h2 class="sec-t" id="h-new">Just listed</h2>
       <button class="btn btn-o" onclick="browse('all')">See every listing <svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6"/></svg></button></div>
     <div class="lg" id="featured-grid"></div>
+  </section>
+
+  <section class="sec" id="spot-home-shops" aria-labelledby="h-shops" hidden>
+    <div class="sec-head"><h2 class="sec-t" id="h-shops">Featured shops</h2>
+      <button class="btn btn-o" onclick="openAdvertise('home-shops')">Feature my shop</button></div>
+    <div class="ssg" id="spot-shops-grid"></div>
   </section>
 
   <section class="band" aria-labelledby="h-code">
@@ -1040,7 +1143,7 @@ try { var t = localStorage.getItem('tare-theme'); if (t === 'day' || t === 'dark
     <div class="mgal" id="market-photos" data-slot="Photos (7): 1200x900 each"></div>
   </section>
 
-  <div class="sec sec-ad" id="ad-home-bottom"></div>
+  <div class="sec" id="spot-home-strip" role="region" aria-label="Advert: strip" hidden></div>
 
   <section class="sell" aria-labelledby="h-sell">
     <div class="sell-in">
@@ -1102,7 +1205,7 @@ try { var t = localStorage.getItem('tare-theme'); if (t === 'day' || t === 'dark
         </div>
       </div>
       <div class="fpills" id="fpills"></div>
-      <div id="ad-catalogue-top" style="margin-bottom:16px"></div>
+      <div id="spot-results-top" role="region" aria-label="Advert above the results" hidden></div>
       <div class="lg" id="cat-grid"></div>
       <div class="more" id="cat-more"></div>
     </div>
@@ -1133,6 +1236,7 @@ try { var t = localStorage.getItem('tare-theme'); if (t === 'day' || t === 'dark
     <p class="pl-note">Towing companies you can call directly. TaréParts checks each number, but prices are agreed between you and them.</p>
     <div class="bd-list" id="tow-list" aria-labelledby="tow-h"></div>
 
+    <div id="spot-breakdown" role="region" aria-label="Advert" style="margin-top:30px" hidden></div>
     <h2 class="bd-h2" id="pl-h">Fuel and charging</h2>
     <p class="pl-note">Petrol stations, CNG stations and EV charging points. We do not know if they have fuel, gas or power right now, or their prices today. Check before you go: call first when you can.</p>
     <div class="vtabs" id="pl-tabs" role="group" aria-label="Type of station"></div>
@@ -1269,7 +1373,7 @@ try { var t = localStorage.getItem('tare-theme'); if (t === 'day' || t === 'dark
   </div>
 </div>
 
-<!-- ADVERTISE MODAL -->
+<!-- REPORT A PLACE MODAL -->
 <div class="ov" id="place-ov" role="dialog" aria-modal="true" aria-labelledby="place-title">
   <div class="modal" style="max-width:400px">
     <button class="mc" onclick="closePlaceReport()" aria-label="Close"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
@@ -1289,18 +1393,14 @@ try { var t = localStorage.getItem('tare-theme'); if (t === 'day' || t === 'dark
   </div>
 </div>
 
-<div class="ov" id="adv-ov" role="dialog" aria-modal="true" aria-labelledby="adv-title">
+<!-- ADVERTISE MODAL -->
+<div class="ov" id="adv-ov" role="dialog" aria-modal="true" aria-labelledby="adv-name">
   <div class="modal" style="max-width:440px">
     <button class="mc" onclick="$('adv-ov').classList.remove('open')" aria-label="Close"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
-    <h2 id="adv-title">Advertise on TaréParts</h2>
-    <p class="sub">Put your shop, brand or service in front of drivers, keke riders, okada riders and mechanics who are looking for parts right now.</p>
-    <ul class="adv-list">
-      <li><b>Home page banner</b><span>Seen by every visitor, under the vehicle picker</span></li>
-      <li><b>Catalogue banner</b><span>Above search results, where buyers compare prices</span></li>
-      <li><b>Sponsored card</b><span>Sits among listings and looks like one</span></li>
-      <li><b>Listing page banner</b><span>Shown to buyers looking at a specific part</span></li>
-    </ul>
-    <div id="adv-cta"></div>
+    <h2 id="adv-name">Advertise on TaréParts</h2>
+    <p class="sub">Tell us which place you want. Send a photo and a few words, and we lay out the advert for you.</p>
+    <fieldset class="adv" id="adv-places"><legend class="sr-only">Choose a place</legend></fieldset>
+    <div class="adv-cta" id="adv-cta"></div>
   </div>
 </div>
 
@@ -1463,19 +1563,54 @@ const MEDIA = [ // "Inside the market" on the home page. Best size 1200x900 each
   { src: '', alt: 'A workshop', caption: 'Workshops', ph: 'Workshop' },
   { src: '', alt: 'A happy customer', caption: 'Happy customers', ph: 'Customer with part' }
 ];
-// HOW TO ADD AN ADVERT: set img (wide banner, 1200x200), imgMobile (640x240), href (where a tap goes) and alt.
-// With no img, home-bottom and feed show an "Advertise here" card and the other places stay empty.
+// ---------- ADVERT PLACES (D-066) ----------
+// Each place below holds a list of adverts. An empty list shows a finished placeholder that offers the space.
+// HOW TO ADD AN ADVERT: put one block like this between the [ ] of its place. Only the first four lines are needed.
+//   { by: 'Mowe Tyre House',                    // who is paying (screen readers and our records)
+//     title: 'New tyres, fitted today',         // big words
+//     text: 'Car, keke and okada sizes in stock at the main gate.',
+//     href: 'https://wa.me/2348000000000',      // where a tap goes: any https address, or 'shop:' and the shop's id for its TaréParts page
+//     cta: 'Chat on WhatsApp',                  // words on the button
+//     img: 'img/spots/mowe-tyres.webp',         // photo (sizes in img/README.md)
+//     logo: '', tone: 'blue',                   // tone: blue, yellow, green, dark or white
+//     from: '2027-01-05', to: '2027-02-04' }    // first and last day (Lagos time). After the last day the placeholder comes back by itself
+// For a finished banner made by the advertiser, leave title out and give img (and imgMobile for phones).
+// Several adverts in one place take turns, one per visit. Featured shops shows up to three at once.
 const ADS = {
-  'home-top':       { img: '', imgMobile: '', href: '', alt: '' },
-  'home-bottom':    { img: '', imgMobile: '', href: '', alt: '' },
-  'catalogue-top':  { img: '', imgMobile: '', href: '', alt: '' },
-  'feed':           { img: '', href: '', alt: '', title: '', text: '' },  // sponsored card among listings, image 800x500
-  'listing':        { img: '', imgMobile: '', href: '', alt: '' }
+  'home-billboard': [],
+  'home-shops': [],
+  'home-strip': [],      // no placeholder: this one appears only when it is booked
+  'results-top': [],
+  'results-card': [],
+  'listing': [],
+  'breakdown': []
 };
 const ADVERTISE_WHATSAPP = ''; // PLACEHOLDER: owner's advertising WhatsApp number, e.g. '08031234567'
-const AD_SIZES = { 'home-top': '1200x200 (phone 640x240)', 'home-bottom': '1200x200 (phone 640x240)', 'catalogue-top': '1200x200 (phone 640x240)', feed: '800x500 card', listing: '1200x200 (phone 640x240)' };
+// Where each place sits. [id, name, where, picture size, block on the little phone drawing: x, y, width, height]
+const PLACES_AD = [
+  ['home-billboard', 'Home billboard', 'The big board on the home page, under the vehicles', '1600x460 (phone 800x500)', [[5, 26, 36, 22]]],
+  ['home-shops', 'Featured shop', 'One of three shops on the home page. A tap opens your shop', '800x600', [[5, 44, 16, 16], [24, 44, 17, 16]]],
+  ['results-top', 'Top of results', 'A slim strip above the listings buyers compare', '1200x200 (phone 640x240)', [[5, 18, 36, 9]]],
+  ['results-card', 'Card in the results', 'Sits among the listings, the same size as one', '800x600', [[24, 40, 17, 17]]],
+  ['listing', 'Inside a listing', 'Seen by people looking at one part', '1200x200 (phone 640x240)', [[5, 60, 36, 9]]],
+  ['breakdown', 'Breakdown help', 'Under the towing numbers. Good for batteries, tyres and road cover', '1200x200 (phone 640x240)', [[5, 48, 36, 9]]]
+];
+const AD_SIZES = Object.assign({ 'home-strip': '1200x200 (phone 640x240)' }, Object.fromEntries(PLACES_AD.map(p => [p[0], p[3]])));
+// Words on the empty places. Each one talks to the kind of business it suits.
+const SPOT_COPY = {
+  'home-billboard': ['Our biggest board', 'Everyone who opens the home page drives past it. Made for tyres, oil, batteries and insurance.', 'Book this space'],
+  'home-strip': ['Your brand here', 'One slim line, seen on the way down the home page.', 'Advertise here', 'tyres'],
+  'results-top': ['Meet buyers while they compare', 'Your shop or brand, right above the prices.', 'Advertise here', 'tyres-l', 534, 576],
+  'results-card': ['Your product, in the results', 'The same size as a listing, right where buyers are looking.', 'Advertise here'],
+  'listing': ['Sell something that goes with it?', 'Fitting, oil, tyres or delivery can show here.', 'Advertise here', 'filters-l', 390, 608],
+  'breakdown': ['Batteries, tyres or road cover?', 'Be the name drivers see when the car stops.', 'Advertise here', 'battery', 300, 280]
+};
+const SHOP_COPY = [
+  ['parts', '#DBE6FF', 'For parts sellers', 'Show drivers what is on your shelf.'],
+  ['tyres', '#FFF0A8', 'For tyre and battery dealers', 'Be the first name drivers see after a puncture.'],
+  ['work', '#E0E2FF', 'For mechanics', 'Fill your workshop with keke, okada and cars.']
+];
 const CAM = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13.5" r="3.5"/></svg>';
-const MEGA = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11v2a1 1 0 0 0 1 1h3l6 4V6L7 10H4a1 1 0 0 0-1 1z"/><path d="M16.5 8.5a5 5 0 0 1 0 7"/><path d="M19.5 5.5a9 9 0 0 1 0 13"/></svg>';
 function photoHtml(m, eager) {
   const img = m.src ? `<img src="${esc(m.src)}" alt="${esc(m.alt)}"${eager ? '' : ' loading="lazy"'} onerror="this.parentNode.classList.remove('has-img');this.remove()">` : '';
   return `<figure class="pslot${m.src ? ' has-img' : ''}">${img}<div class="ph-art">${CAM}<b>${esc(m.ph)}</b><span>Photo coming soon</span></div><figcaption>${esc(m.caption)}</figcaption></figure>`;
@@ -1486,42 +1621,104 @@ function renderPhotos() {
   $('market-photos').innerHTML = show.map(m => photoHtml(m)).join('');
   $('sec-market').hidden = !show.length;
 }
-function houseAd(small) {
-  return `<div class="ad ad-house${small ? ' ad-sm' : ''}" role="button" tabindex="0" onclick="openAdvertise()" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openAdvertise()}">
-    <span class="ad-ic">${MEGA}</span>
-    <span class="ad-tx"><h3>Your shop could be here</h3><p>Advertise to drivers, keke riders and mechanics around Mowe.</p></span>
-    <span class="ad-go">Advertise with us</span>
-  </div>`;
+// The placeholder pictures were made for TaréParts: a billboard and a small street of shops, lit at night and in daylight for Day mode
+const spotSrc = n => `img/spots/${n}${isDay() ? '-day' : ''}.webp`;
+function swapSpotPics() {
+  document.querySelectorAll('[data-spot]').forEach(i => { i[i.tagName === 'SOURCE' ? 'srcset' : 'src'] = spotSrc(i.dataset.spot); });
 }
-function adHtml(slot) {
-  const a = ADS[slot] || {};
-  if (!a.img) return slot === 'home-bottom' || slotsOn() ? houseAd(slot === 'listing') : ''; // empty places stay empty for visitors
-  const pic = `<picture>${a.imgMobile ? `<source media="(max-width:768px)" srcset="${esc(a.imgMobile)}">` : ''}<img src="${esc(a.img)}" alt="${esc(a.alt || 'Advert')}" loading="lazy"></picture>`;
-  const inner = pic + '<span class="ad-tag">Sponsored</span>';
-  return /^https?:\/\//.test(a.href || '') ? `<a class="ad" href="${esc(a.href)}" target="_blank" rel="sponsored noopener">${inner}</a>` : `<div class="ad">${inner}</div>`;
+const lagosDay = () => { try { return new Date().toLocaleDateString('en-CA', { timeZone: 'Africa/Lagos' }); } catch (e) { return new Date().toISOString().slice(0, 10); } };
+const AD_TURN = Math.random(); // adverts sharing a place take turns, one per visit
+function adsFor(place) {
+  const d = lagosDay(), on = (ADS[place] || []).filter(a => a && (a.img || a.title) && (!a.from || a.from <= d) && (!a.to || d <= a.to));
+  const k = Math.floor(AD_TURN * on.length);
+  return on.slice(k).concat(on.slice(0, k));
 }
-function feedAdHtml() {
-  const a = ADS.feed || {};
-  if (a.img) {
-    const body = `<div class="lc-img"><img src="${esc(a.img)}" alt="${esc(a.alt || 'Advert')}" loading="lazy"></div><div class="lc-body"><div class="lc-name">${esc(a.title || '')}</div><div class="lc-prov">${esc(a.text || '')}</div></div><span class="ad-tag">Sponsored</span>`;
-    return /^https?:\/\//.test(a.href || '') ? `<a class="lc ad-card" href="${esc(a.href)}" target="_blank" rel="sponsored noopener" style="color:inherit;text-decoration:none">${body}</a>` : `<div class="lc ad-card">${body}</div>`;
+// Opening and closing tag for a booked advert. A tap goes to a safe https address, or to a shop page here on TaréParts.
+function adTag(a, cls) {
+  const shop = /^shop:(.+)$/.exec(a.href || ''), label = ` aria-label="${esc('Advert: ' + [a.by, a.title || a.alt].filter(Boolean).join(', '))}"`;
+  if (shop && UUID_RE.test(shop[1])) return [`<a class="${cls}" href="#provider/${shop[1]}" onclick="event.preventDefault();openProvider('${shop[1]}')"${label}>`, '</a>'];
+  if (/^https:\/\//.test(a.href || '')) return [`<a class="${cls}" href="${esc(a.href)}" target="_blank" rel="sponsored noopener"${label}>`, '</a>'];
+  return [`<div class="${cls}">`, '</div>'];
+}
+const SPONSORED = '<span class="spot-tag">Sponsored</span>', AD_SPACE = '<span class="spot-tag">Ad space</span>';
+const toneOf = a => /^(blue|yellow|green|dark|white)$/.test(a.tone || '') ? ' sp-' + a.tone : ' sp-dark';
+const adPic = (a, cls) => `<picture>${a.imgMobile ? `<source media="(max-width:720px)" srcset="${esc(a.imgMobile)}">` : ''}<img${cls ? ` class="${cls}"` : ''} src="${esc(a.img)}" alt="${a.title ? '' : esc(a.alt || a.by || 'Advert')}" loading="lazy" decoding="async"></picture>`;
+function fullPic(a, cls) { const [o, c] = adTag(a, cls + ' sp-full'); return o + adPic(a) + SPONSORED + c; }
+function billboardHtml() {
+  const a = adsFor('home-billboard')[0];
+  if (a && !a.title) return fullPic(a, 'sb');
+  if (a) {
+    const [o, c] = adTag(a, 'sb sold' + toneOf(a));
+    return `${o}<span class="sb-im">${a.img ? adPic(a) : ''}</span><span class="sb-tx">${a.logo ? `<img class="sb-logo" src="${esc(a.logo)}" alt="" loading="lazy">` : ''}<span class="sb-h">${esc(a.title)}</span>${a.text ? `<span class="sb-p">${esc(a.text)}</span>` : ''}${a.cta ? `<span class="btn">${esc(a.cta)}</span>` : ''}</span>${SPONSORED}${c}`;
   }
-  return `<div class="lc ad-card" role="button" tabindex="0" onclick="openAdvertise()" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openAdvertise()}"><div class="lc-img">${MEGA}</div><div class="lc-body"><div class="lc-name">Your shop could be here</div><div class="lc-prov">A sponsored card among the listings buyers are browsing.</div><span class="linkbtn" style="font-weight:800">Advertise with us</span></div><span class="ad-tag">Ad space</span></div>`;
+  const [h, p, go] = SPOT_COPY['home-billboard'];
+  return `<div class="sb" id="billboard"><div class="sb-im"><picture><source media="(max-width:720px)" data-spot="board-s" srcset="${spotSrc('board-s')}"><img data-spot="board" src="${spotSrc('board')}" width="1600" height="460" alt="An empty roadside billboard that says: your brand here" loading="lazy" decoding="async"></picture></div>
+    <div class="sb-tx"><p class="sb-h">${h}</p><p class="sb-p">${p}</p><button class="btn btn-o spot-hit" onclick="openAdvertise('home-billboard')">${go}</button></div>${AD_SPACE}</div>`;
 }
-// Put a sponsored card after the 6th listing on the first page of results
-function withFeedAd(cards) { if (cards.length >= 6) cards.splice(6, 0, feedAdHtml()); return cards; }
-function renderAds() {
-  [['ad-home-top', 'home-top'], ['ad-home-bottom', 'home-bottom'], ['ad-catalogue-top', 'catalogue-top']].forEach(([id, slot]) => {
-    const h = adHtml(slot), el = $(id);
-    el.innerHTML = h; el.hidden = !h; el.setAttribute('data-slot', 'Advert: ' + slot + ', ' + AD_SIZES[slot]);
+function shopsHtml() {
+  const sold = adsFor('home-shops').slice(0, 3).map(a => {
+    const [o, c] = adTag(a, 'ss');
+    return `${o}<span class="ss-im">${a.img ? adPic(a) : ''}${SPONSORED}</span><span class="ss-bd"><span class="ss-nm">${esc(a.title || a.by || '')}</span>${a.text ? `<span class="ss-ds">${esc(a.text)}</span>` : ''}<span class="spot-go">${esc(a.cta || 'Visit shop')}</span></span>${c}`;
   });
+  return sold.concat(SHOP_COPY.slice(sold.length).map(([pic, tint, name, line]) => `<div class="ss" style="--tint:${tint}"><div class="ss-im"><picture><source media="(max-width:720px)" data-spot="${pic}-s" srcset="${spotSrc(pic + '-s')}"><img data-spot="${pic}" src="${spotSrc(pic)}" width="900" height="675" alt="" loading="lazy" decoding="async"></picture>${AD_SPACE}</div>
+    <div class="ss-bd"><p class="ss-nm">${name}</p><p class="ss-ds">${line}</p><button class="spot-hit spot-go" onclick="openAdvertise('home-shops')" aria-label="Take this place, ${name.toLowerCase()}">Take this place</button></div></div>`)).join('');
 }
-function openAdvertise() {
-  const wa = ADVERTISE_WHATSAPP ? waLink(ADVERTISE_WHATSAPP, 'Hello TaréParts, I would like to advertise on the site.') : '';
-  $('adv-cta').innerHTML = wa
-    ? `<a class="btn btn-p" style="display:flex;justify-content:center;align-items:center;text-decoration:none" href="${wa}" target="_blank" rel="noopener">Chat with us on WhatsApp</a>`
-    : `<p class="sub" style="margin:0">Advert bookings open soon. Contact: ${esc(SUPPORT_CONTACT)}</p>`;
+function stripHtml(place) {
+  const a = adsFor(place)[0];
+  if (a && !a.title) return fullPic(a, 'st');
+  if (a) {
+    const [o, c] = adTag(a, 'st sold' + toneOf(a));
+    return `${o}<span class="st-im">${a.img ? adPic(a, 'cover') : ''}</span><span class="st-tx"><span class="st-h" style="display:block">${esc(a.title)}</span>${a.text ? `<span class="st-p" style="display:block">${esc(a.text)}</span>` : ''}</span><span class="st-en">${a.cta ? `<span class="spot-go">${esc(a.cta)}</span>` : ''}${SPONSORED}</span>${c}`;
+  }
+  if (place === 'home-strip' && !slotsOn()) return '';
+  const [h, p, go, pic, w, ht] = SPOT_COPY[place];
+  return `<div class="st"><span class="st-im" aria-hidden="true"><img src="img/parts/${pic}.webp" width="${w || 278}" height="${ht || 300}" alt="" loading="lazy" decoding="async"></span><div class="st-tx"><p class="st-h">${h}</p><p class="st-p">${p}</p></div><div class="st-en"><button class="spot-hit spot-go" onclick="openAdvertise('${place}')">${go}</button>${AD_SPACE}</div></div>`;
+}
+function resultsCardHtml(turn) {
+  const all = adsFor('results-card'), a = all.length ? all[turn % all.length] : null;
+  if (a) {
+    const [o, c] = adTag(a, 'lc spot-card');
+    return `${o}<span class="lc-img">${a.img ? adPic(a) : ''}${SPONSORED}</span><span class="lc-body"><span class="lc-name" style="font-weight:700">${esc(a.title || a.by || '')}</span>${a.text ? `<span class="lc-prov">${esc(a.text)}</span>` : ''}${a.cta ? `<span class="spot-go">${esc(a.cta)}</span>` : ''}</span>${c}`;
+  }
+  if (turn) return ''; // one placeholder is enough, further pages stay clean
+  const [h, p, go] = SPOT_COPY['results-card'];
+  return `<div class="lc spot-card"><div class="lc-img"><img data-spot="board-s" src="${spotSrc('board-s')}" width="800" height="600" alt="" loading="lazy" decoding="async">${AD_SPACE}</div><div class="lc-body"><p class="lc-name" style="font-weight:700">${h}</p><p class="lc-prov">${p}</p><button class="spot-hit spot-go" onclick="openAdvertise('results-card')">${go}</button></div></div>`;
+}
+// One sponsored card after the 6th listing of each page of results (never first, never two together)
+function withSpotCard(cards, turn) { if (cards.length >= 6) cards.splice(6, 0, resultsCardHtml(turn || 0)); return cards; }
+function listingSpot(where) { return `<div class="lm-spot ${where}" role="region" aria-label="Advert" data-slot="Advert: listing, ${AD_SIZES.listing}">${stripHtml('listing')}</div>`; }
+function renderAds() {
+  const put = (id, place, html, box) => {
+    const el = $(id); if (!el) return;
+    (box ? $(box) : el).innerHTML = html; el.hidden = !html; el.setAttribute('data-slot', 'Advert: ' + place + ', ' + AD_SIZES[place]);
+  };
+  put('spot-home-billboard', 'home-billboard', billboardHtml());
+  put('spot-home-shops', 'home-shops', shopsHtml(), 'spot-shops-grid');
+  ['home-strip', 'results-top', 'breakdown'].forEach(p => put('spot-' + p, p, stripHtml(p)));
+  switchOnLamps();
+}
+// At night the billboard lamps come on the first time it scrolls into view
+function switchOnLamps() {
+  const b = $('billboard');
+  if (!b || isDay() || STILL() || DATA_SAVER || !('IntersectionObserver' in window)) return;
+  b.classList.add('dim');
+  new IntersectionObserver((es, ob) => es.forEach(e => { if (e.isIntersecting) { b.classList.remove('dim'); b.classList.add('lit'); ob.disconnect(); } }), { threshold: .45 }).observe(b);
+}
+// Little phone drawing that shows where a place sits
+const placeDrawing = blocks => `<svg class="adv-wf" viewBox="0 0 46 78" fill="none" aria-hidden="true"><rect x="1" y="1" width="44" height="76" rx="7" stroke="currentColor" stroke-width="1.6"/><path d="M5 9h14M5 14h36M5 33h15M26 33h15M5 40h15M26 40h11M5 66h36M5 71h22" stroke="currentColor" stroke-width="2" stroke-linecap="round" opacity=".32"/>${blocks.map(([x, y, w, h]) => `<rect x="${x - 1}" y="${y - 1}" width="${w + 2}" height="${h + 2}" fill="var(--surface)"/><rect class="on" x="${x}" y="${y}" width="${w}" height="${h}" rx="2.5"/>`).join('')}</svg>`;
+function openAdvertise(place) {
+  const pick = PLACES_AD.some(p => p[0] === place) ? place : 'home-billboard';
+  $('adv-places').innerHTML = '<legend class="sr-only">Choose a place</legend>' + PLACES_AD.map(([id, name, where, size, blocks]) => `<label class="adv-o">${placeDrawing(blocks)}<span class="adv-tx"><b>${name}</b><span>${where}</span></span><input type="radio" name="adv-place" value="${id}"${id === pick ? ' checked' : ''} onchange="advCta()"></label>`).join('');
+  advCta();
   $('adv-ov').classList.add('open');
+}
+function advCta() {
+  const id = (document.querySelector('#adv-places input:checked') || {}).value, name = (PLACES_AD.find(p => p[0] === id) || PLACES_AD[0])[1];
+  const ask = 'Hello TaréParts, I would like to advertise here: ' + name + '.', style = 'style="display:flex;width:100%"';
+  $('adv-cta').innerHTML = (ADVERTISE_WHATSAPP
+    ? `<a class="btn btn-p btn-lg" ${style} href="${waLink(ADVERTISE_WHATSAPP, ask)}" target="_blank" rel="noopener">Ask on WhatsApp</a>`
+    : `<a class="btn btn-p btn-lg" ${style} href="mailto:${SUPPORT_CONTACT}?subject=${encodeURIComponent('Advert: ' + name)}&body=${encodeURIComponent(ask + '\n\nShop or brand name: \nWhat I sell: \nWhen I want to start: \nMy phone number: ')}">Ask about this place</a>`)
+    + `<p class="tip" style="margin-top:10px">Or write to ${esc(SUPPORT_CONTACT)}. We check every advert first, and each one is marked Sponsored.</p>`;
 }
 function slotGuide() { document.body.classList.toggle('show-slots', slotsOn()); renderPhotos(); renderAds(); }
 
@@ -1648,7 +1845,7 @@ const SUN = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-w
 const MOON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>';
 function applyTheme(t) {
   document.documentElement.setAttribute('data-theme', t);
-  swapVehPics();
+  swapVehPics(); swapSpotPics();
   const mt = $('meta-theme'); if (mt) mt.setAttribute('content', t === 'day' ? '#F3F7FF' : '#050A14'); // missing in CodePen boxes
   const b = $('theme-btn');
   b.innerHTML = t === 'day' ? MOON : SUN;
@@ -2266,8 +2463,8 @@ async function runSearch(reset) {
   else if (reset) CAT.total = 0;
   CAT.items = CAT.items.concat(rows);
   catLoadedAt = Date.now();
-  if (reset) $('cat-grid').innerHTML = CAT.items.length ? withFeedAd(rows.map(card)).join('') : catEmpty();
-  else $('cat-grid').insertAdjacentHTML('beforeend', rows.map(card).join('')); // keeps the cards already on screen
+  if (reset) $('cat-grid').innerHTML = CAT.items.length ? withSpotCard(rows.map(card)).join('') : catEmpty();
+  else $('cat-grid').insertAdjacentHTML('beforeend', withSpotCard(rows.map(card), Math.round((CAT.items.length - rows.length) / PAGE)).join('')); // keeps the cards already on screen
   const shown = CAT.items.length, left = Math.max(0, CAT.total - shown);
   const where = $('f-lga').value ? ' in ' + $('f-lga').value + ', ' + stateLabel($('f-state').value) : $('f-state').value ? ' in ' + stateLabel($('f-state').value) : '';
   $('rcount').textContent = !CAT.total ? '' : left ? 'Showing ' + shown + ' of ' + plural(CAT.total, 'listing') + where : plural(CAT.total, 'listing') + ' found' + where;
@@ -2463,7 +2660,7 @@ async function openList(id) {
     : `<div class="lm-img ${catClass(l.vehicle_category)}${ph.length ? '' : ' noimg'}">${ph.length ? `<img class="shot" src="${esc(ph[0])}" alt="${esc(l.title)}">` : DATA_SAVER ? vicon(l.vehicle_category) : `<img src="${vehPic(l.vehicle_category)}" data-veh="${esc(l.vehicle_category)}" alt="">`}${ph.length ? '' : '<span class="pcount">No photo yet</span>'}</div>`;
 
   const thumbs = ph.length > 1 && !held ? `<div class="gal-th">${ph.map((u, i) => `<button type="button" aria-label="Show photo ${i + 1}" aria-current="${i === 0}" onclick="galTo(${i})"><img src="${esc(thumbOf(u))}" data-full="${esc(u)}" onerror="thumbFail(this)" alt="" loading="lazy" decoding="async"></button>`).join('')}</div>` : '';
-  $('list-body').innerHTML = `<div class="lm"><div class="lm-media${ph.length ? '' : ' lm-none ' + catClass(l.vehicle_category)}"><div class="lm-media-in"><div class="lm-stage">${media}</div>${thumbs}</div></div><div class="lm-body">
+  $('list-body').innerHTML = `<div class="lm"><div class="lm-media${ph.length ? '' : ' lm-none ' + catClass(l.vehicle_category)}"><div class="lm-media-in"><div class="lm-stage">${media}</div>${thumbs}${listingSpot('side')}</div></div><div class="lm-body">
     <div class="tags">
       <span class="tag t-type">${l.type === 'part' ? 'Spare part' : 'Repair service'}</span>
       ${ev ? EVTAG : ''}
@@ -2486,7 +2683,7 @@ async function openList(id) {
       ${canShare() && l.is_active && !l.removed_by_admin ? `<button class="btn btn-o" onclick="shareLink('listing','${l.id}',this)">${I.share}Share</button>` : ''}</div>
     <div class="tip">Safety tip: do not pay before you have seen the part or the work.</div>
     <div id="report-box"></div>
-    ${adHtml('listing') ? `<div data-slot="Advert: listing, ${AD_SIZES.listing}">${adHtml('listing')}</div>` : ''}
+    ${listingSpot('end')}
     </div></div>`;
   $('list-ov').classList.add('open');
   listingDistance(id);

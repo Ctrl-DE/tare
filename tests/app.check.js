@@ -21,6 +21,10 @@ const PHOTO = 'https://mypfvwjsqrsiqcgqvrvc.supabase.co/storage/v1/object/public
 const L3 = listing('11111111-2222-4333-8444-555555555553', 'merchant', { vehicle_category: 'ev_two_wheeler', title: 'EV bike battery', photos: [PHOTO, PHOTO], image_url: PHOTO });
 
 const USER = '33333333-2222-4333-8444-555555555555';
+// Made-up adverts, so the check also covers places that are booked (words and photo, every colour, and a finished banner)
+const BOOKED = `(() => { const a = (tone, x) => Object.assign({ by: 'Test Tyres', title: 'New tyres, fitted today', text: 'Car, keke and okada sizes.', cta: 'Chat', href: 'https://example.com', img: 'img/parts/tyres-l.webp', tone }, x);
+  ADS['home-billboard'] = [a('yellow')]; ADS['home-shops'] = [a('', { href: 'shop:${L1.provider_id}' })]; ADS['home-strip'] = [a('green')];
+  ADS['results-top'] = [a('blue')]; ADS['results-card'] = [a('')]; ADS.listing = [{ by: 'Test Oil', alt: 'Test Oil banner', href: 'https://example.com', img: 'img/spots/board.webp' }]; })()`;
 const SCENES = {
   home: '',
   'home (electric)': 'setFuel(true)',
@@ -47,6 +51,10 @@ const SCENES = {
   assistant: 'toggleVA()',
   'assistant (AI answer)': `toggleVA(); askAI = async () => ({ reply: 'Dad Shop has pads.\\nOpen one below.', listings: [${JSON.stringify(L1)}] }); $('va-inp').value = 'brake pads'; sendVA()`,
   advertise: 'openAdvertise()',
+  'advertise (one place chosen)': "openAdvertise('breakdown')",
+  'home (adverts booked)': `${BOOKED}; renderAds(); $('spot-home-billboard').scrollIntoView()`,
+  'results (adverts booked)': `${BOOKED}; renderAds(); go('catalogue')`,
+  'listing (advert booked)': `${BOOKED}; go('catalogue'); setTimeout(() => openList('${L1.id}'), 600)`,
   'breakdown help': "go('breakdown')",
   'breakdown map': "go('breakdown').then(() => togglePlaceMap())",
   'report a place': { role: 'customer', js: "go('breakdown').then(() => openPlaceReport(null))" },
