@@ -22,9 +22,9 @@ const L3 = listing('11111111-2222-4333-8444-555555555553', 'merchant', { vehicle
 
 const USER = '33333333-2222-4333-8444-555555555555';
 // Made-up adverts, so the check also covers places that are booked (words and photo, every colour, and a finished banner)
-const BOOKED = `(() => { const a = (tone, x) => Object.assign({ by: 'Test Tyres', title: 'New tyres, fitted today', text: 'Car, keke and okada sizes.', cta: 'Chat', href: 'https://example.com', img: 'img/parts/tyres-l.webp', tone }, x);
-  ADS['home-billboard'] = [a('yellow')]; ADS['home-shops'] = [a('', { href: 'shop:${L1.provider_id}' })]; ADS['home-strip'] = [a('green')];
-  ADS['results-top'] = [a('blue')]; ADS['results-card'] = [a('')]; ADS.listing = [{ by: 'Test Oil', alt: 'Test Oil banner', href: 'https://example.com', img: 'img/spots/board.webp' }]; })()`;
+const BOOKED = `(() => { const a = (tone, x) => Object.assign({ by: 'Test Tyres', title: 'New tyres, fitted today', text: 'Car, keke and okada sizes.', cta: 'Chat', href: 'https://example.com', img: 'img/parts/tyres-l.webp', approval: 'TEST', tone }, x);
+  ADS['home-billboard'] = [a('yellow')]; ADS['home-shops'] = [a('', { href: 'shop:${L1.provider_id}' })];
+  ADS['results-top'] = [a('blue')]; ADS.breakdown = [a('green', { title: 'Olorunwa and Sons Motor Spare Parts Ventures' })]; ADS['results-card'] = [a('')]; ADS.listing = [{ by: 'Test Cover', alt: 'Test Cover banner', href: 'https://example.com', img: 'img/spots/board.webp', imgMobile: 'img/spots/board-s.webp', approval: 'TEST' }]; })()`;
 const SCENES = {
   home: '',
   'home (electric)': 'setFuel(true)',
@@ -55,6 +55,9 @@ const SCENES = {
   'home (adverts booked)': `${BOOKED}; renderAds(); $('spot-home-billboard').scrollIntoView()`,
   'results (adverts booked)': `${BOOKED}; renderAds(); go('catalogue')`,
   'listing (advert booked)': `${BOOKED}; go('catalogue'); setTimeout(() => openList('${L1.id}'), 600)`,
+  'breakdown help (advert booked)': `${BOOKED}; renderAds(); go('breakdown')`,
+  'results (seller sees empty places)': { role: 'provider', js: "go('catalogue')" },
+  'listing (seller sees empty place)': { role: 'provider', js: `go('catalogue'); setTimeout(() => openList('${L1.id}'), 600)` },
   'breakdown help': "go('breakdown')",
   'breakdown map': "go('breakdown').then(() => togglePlaceMap())",
   'report a place': { role: 'customer', js: "go('breakdown').then(() => openPlaceReport(null))" },

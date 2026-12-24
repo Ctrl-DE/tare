@@ -23,20 +23,28 @@ A photo place with no photo stays hidden from visitors.
 
 ## Advert places
 
-Search for `const ADS` in `index.html`. Each place holds a list. An empty list shows a finished placeholder that offers the space.
+Search for `const ADS` in `index.html`. Each place holds a list.
 The easiest advert is a photo plus a few words: the site lays it out by itself. An advertiser with a finished banner can send that instead.
 
-| Place | Where it shows | Photo with words | Finished banner |
-|---|---|---|---|
-| `home-billboard` | Home page, under the vehicles | 1200 x 675 | 1600 x 460 (phone 800 x 500) |
-| `home-shops` | Home page, "Featured shops", three at once | 800 x 600 | not used |
-| `home-strip` | Home page, above the yellow band. Hidden until it is booked | 600 x 450 | 1200 x 200 (phone 640 x 240) |
-| `results-top` | Above the search results | 600 x 450 | 1200 x 200 (phone 640 x 240) |
-| `results-card` | After the 6th listing | 800 x 600 | not used |
-| `listing` | Inside a listing: under the photos on a laptop, at the end on a phone | 600 x 450 | 1200 x 200 (phone 640 x 240) |
-| `breakdown` | Breakdown help, under the towing numbers | 600 x 450 | 1200 x 200 (phone 640 x 240) |
+| Place | Where it shows | Photo with words | Finished banner | Who sees it while it is empty |
+|---|---|---|---|---|
+| `home-billboard` | Home page, under "Just listed" | 1200 x 675 | 1600 x 460 (phone 800 x 500) | Everyone |
+| `home-shops` | Home page, "Featured shops", three at once | 800 x 600 | not used | Everyone |
+| `results-top` | Above the search results | 600 x 450 | 1200 x 200 (phone 640 x 240) | Sellers and the admin |
+| `results-card` | After the 6th listing | 800 x 600 | not used | Sellers and the admin |
+| `listing` | Inside a listing: under the photos on a laptop, at the end on a phone | 600 x 450 | 1200 x 200 (phone 640 x 240) | Sellers and the admin |
+| `breakdown` | Breakdown help, under the towing numbers | 600 x 450 | 1200 x 200 (phone 640 x 240) | Sellers and the admin |
 
-Every booked advert is marked "Sponsored". Give each one a first and last day, and the placeholder comes back by itself afterwards.
+Rules for every booked advert:
+
+- **ARCON approval first.** Adverts in Nigeria, online ones too, need a certificate from ARCON's Advertising Standards Panel. Put its number in `approval`. Without it the advert stays hidden.
+- **Fair to sellers.** `listing` is only for things that do not compete with the seller, such as insurance, delivery or road cover.
+- It is marked "Sponsored". Give it a first and last day, and it goes away by itself afterwards.
+- A finished banner needs a phone version (`imgMobile`) and its words in `alt`. Without a phone version, phones show the words instead.
+- A tall phone photo is fine. The billboard shows it whole, and the other places keep the top, where a shop sign usually is.
+- Keep names under 45 letters and the message under 90, so nothing is cut short on a phone.
+
+To change who sees an empty place, change one word in `EMPTY_FOR`. To show a price, fill in `AD_PRICES`.
 Put advert pictures in `img/spots/`. Do not use the word "ad" or "ads" in a file, folder or class name: phones with an ad blocker (Brave has one built in) would hide it.
 
 The placeholder pictures in `spots/` (a billboard and three shops, each with a `-day` copy) were drawn in Blender by Claude, like the parts.

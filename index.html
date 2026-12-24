@@ -375,12 +375,20 @@ nav.top{background:var(--base);border-bottom:1px solid var(--line);position:stic
 .spot-go{font-weight:700;text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:1.5px}
 .spot-hit::after{content:"";position:absolute;inset:0;z-index:3;border-radius:inherit}      /* the whole place can be tapped */
 .spot-go.spot-hit{background:none;border:0;padding:0;color:inherit;cursor:pointer;text-align:left}
-.spot-hit:focus-visible{outline:none}.spot-hit:focus-visible::after{outline:3px solid var(--blue);outline-offset:-3px}
+/* White and navy ring together, so keyboard users see it on any colour of advert (blue alone vanished on yellow, green and blue ones) */
+.spot-hit:focus-visible{outline:none}
+.spot-hit:focus-visible::after,a.sb:focus-visible::after,a.ss:focus-visible::after,a.st:focus-visible::after,a.lc.spot-card:focus-visible::after{content:"";position:absolute;inset:0;z-index:3;border-radius:inherit;outline:3px solid #fff;outline-offset:-3px;box-shadow:inset 0 0 0 6px #050A14}
+a.sb:focus-visible,a.ss:focus-visible,a.st:focus-visible,a.lc.spot-card:focus-visible{outline:none}
+.ss .spot-hit:focus-visible::after,a.ss:focus-visible::after,.lc.spot-card .spot-hit:focus-visible::after,a.lc.spot-card:focus-visible::after{inset:-7px;border-radius:var(--r-l)}   /* around the words, not over them */
+/* Long shop names and long messages stay inside the advert */
+.sb-h,.st-h,.ss-nm,.sb-p,.st-p,.ss-ds{display:-webkit-box!important;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden;overflow-wrap:anywhere}
+.sb-h,.st-h,.ss-nm{padding-top:.12em;margin-top:-.12em}   /* room for the accent on capital letters */
+.st-h,.st-p,.ss-nm{-webkit-line-clamp:2}
 a.sb,a.ss,a.st,a.lc.spot-card{text-decoration:none}a.ss,a.lc.spot-card{color:var(--text)}
 /* 1. Home billboard */
-.sb{position:relative;display:block;height:clamp(250px,28vw,400px);border-radius:var(--r-l);overflow:hidden;background:#050A14;color:#F2F7FF;isolation:isolate}
+.sb{position:relative;display:flex;align-items:center;min-height:clamp(250px,28vw,400px);border-radius:var(--r-l);overflow:hidden;background:#050A14;color:#F2F7FF;isolation:isolate}
 .sb-im img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:right center;transition:transform .9s cubic-bezier(.16,1,.3,1);transform-origin:78% 60%}
-.sb-tx{position:absolute;z-index:2;left:clamp(18px,3.2vw,48px);top:0;bottom:0;width:min(44%,540px);display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:12px}
+.sb-tx{position:relative;z-index:2;margin-left:clamp(18px,3.2vw,48px);padding:28px 0;width:min(44%,540px);display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:12px}
 .sb-h{font-family:var(--font-display);font-weight:900;font-size:clamp(34px,4.7vw,68px);line-height:.9;text-transform:uppercase;text-wrap:balance}
 .sb-p{font-size:clamp(15px,1.3vw,18px);line-height:1.5;color:#C6D2EA;max-width:38ch}
 .sb-tx .btn{border-color:currentColor;margin-top:6px;color:inherit}
@@ -395,15 +403,21 @@ a.sb,a.ss,a.st,a.lc.spot-card{text-decoration:none}a.ss,a.lc.spot-card{color:var
 /* An advert somebody booked, laid out by the site from a photo and a few words */
 .sb.sold{background:var(--sp-bg,#0B1325);color:var(--sp-ink,#F2F7FF)}
 .sb.sold .sb-p{color:inherit}
+.sb.sold .sb-tx{width:min(41%,540px)}
+.sb-h.long{font-size:clamp(28px,3.4vw,50px);line-height:.95}
 .sb.sold .sb-im img{left:auto;right:0;width:56%;-webkit-mask-image:linear-gradient(90deg,transparent,#000 34%);mask-image:linear-gradient(90deg,transparent,#000 34%)}
 .sb.sold .btn{background:var(--sp-ink,#F2F7FF);color:var(--sp-bg,#0B1325);border-color:transparent}
+/* The shape of the photo decides how it sits. A tall phone photo is shown whole on the billboard, and keeps its top (the shop sign) elsewhere */
+.sold.tall img,.spot-card.tall .lc-img img{object-position:50% 10%}
+.sb.sold.tall .sb-im img{width:auto;max-width:44%;height:calc(100% - 36px);top:18px;right:clamp(116px,12vw,200px);object-fit:cover;border-radius:var(--r-m);-webkit-mask-image:none;mask-image:none}
+.ss.flat .ss-im img,.st.flat .st-im img.cover,.spot-card.flat .lc-img img{object-fit:contain}
 .sb-logo{height:40px;width:auto;max-width:180px;object-fit:contain;object-position:left}
 .sp-blue{--sp-bg:#1449C6;--sp-ink:#FFFFFF}.sp-yellow{--sp-bg:#FFE600;--sp-ink:#050A14}.sp-green{--sp-bg:#0B7A2A;--sp-ink:#FFFFFF}.sp-dark{--sp-bg:#0B1325;--sp-ink:#F2F7FF}.sp-white{--sp-bg:#FFFFFF;--sp-ink:#07101F}
 /* A finished picture from the advertiser fills its place edge to edge */
 .sp-full{position:relative;display:block;overflow:hidden;border-radius:var(--r-m);background:var(--raised)}
-.sp-full img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+.sp-full img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}   /* the box takes the banner's own shape once it loads, so no words are cut off */
 .sp-full>.spot-tag{position:absolute;right:8px;bottom:8px;z-index:2}
-.sb.sp-full{border-radius:var(--r-l)}
+.sb.sp-full{border-radius:var(--r-l);min-height:0;aspect-ratio:80/23}
 .ss.sp-full{height:auto}
 .st.sp-full{padding:0;min-height:0;aspect-ratio:6/1}
 /* 2. Featured shops: three shops in a row, like a street */
@@ -425,6 +439,7 @@ a.sb,a.ss,a.st,a.lc.spot-card{text-decoration:none}a.ss,a.lc.spot-card{color:var
 .st-im img.cover{left:0;top:0;width:100%;height:100%;object-fit:cover;transform:none}
 .lm-spot .st-im img:not(.cover){width:96px;height:112px}
 .st-tx{padding:14px 0;min-width:0}
+.spot-note{font-size:13.5px;color:var(--muted);margin-top:8px}
 .st-h{font-family:var(--font-display);font-weight:900;font-size:clamp(21px,1.8vw,26px);line-height:1.02;text-transform:uppercase}
 .st-p{font-size:15px;line-height:1.4;color:var(--muted);margin-top:3px}
 .st-en{display:flex;flex-direction:column;align-items:flex-end;gap:8px}
@@ -439,10 +454,11 @@ a.sb,a.ss,a.st,a.lc.spot-card{text-decoration:none}a.ss,a.lc.spot-card{color:var
   .ss:hover .ss-im img{transform:scale(1.03)}
   .st:hover .st-im img:not(.cover){transform:translateY(-50%) rotate(-3deg)}
 }
-.data-saver [data-spot],.data-saver .st-im{display:none}
-.data-saver .sb:not(.sold):not(.sp-full){background:var(--raised);color:var(--text);height:auto;min-height:0}.data-saver .sb:not(.sold) .sb-tx{position:static;width:auto;padding:26px clamp(18px,3.2vw,48px)}.data-saver .sb:not(.sold) .sb-p{color:var(--muted)}.data-saver .sb>.spot-tag{top:auto;bottom:12px}
-.data-saver .ss-im:has([data-spot]){aspect-ratio:auto;height:48px;border-radius:var(--r-m);background:var(--raised)}
-.data-saver .st{grid-template-columns:minmax(0,1fr) auto;padding-left:18px}
+/* No picture (Data saver is on, or the file is missing): the words take the room */
+.sb.nopic{min-height:0}.sb.nopic .sb-tx{width:auto;max-width:760px}
+.sb.nopic:not(.sold){background:var(--raised);color:var(--text)}.sb.nopic:not(.sold) .sb-p{color:var(--muted)}
+.ss.nopic .ss-im,.lc.spot-card.nopic .lc-img{aspect-ratio:auto;height:48px;border-radius:var(--r-m);background:var(--raised)}
+.st.nopic{grid-template-columns:minmax(0,1fr) auto;padding-left:18px}.st.nopic .st-im{display:none}
 /* 4. The card among the results */
 .lc.spot-card .lc-img{background:#050A14}
 [data-theme="day"] .lc.spot-card .lc-img{background:#DBE6FF}
@@ -461,7 +477,11 @@ a.sb,a.ss,a.st,a.lc.spot-card{text-decoration:none}a.ss,a.lc.spot-card{color:var
 .adv-o:has(input:checked) .adv-wf{color:var(--text)}
 .adv-cta{position:sticky;bottom:-30px;z-index:2;margin:0 -28px -30px;padding:14px 28px 18px;background:var(--surface);border-top:1px solid var(--line)}
 .adv-o:last-child{border-bottom:0}
-.adv-tx{grid-column:2;grid-row:1;min-width:0}
+.adv-tx{grid-column:2;grid-row:1;min-width:0}.adv-tx .adv-pr{color:var(--text);font-weight:700}
+.adv-st{list-style:none;margin:0 0 18px;padding:16px 0 0;border-top:1px solid var(--line);counter-reset:a;display:grid;gap:9px}
+.adv-st li{counter-increment:a;position:relative;padding-left:32px;font-size:15px;line-height:1.45;color:var(--muted)}
+.adv-st li::before{content:counter(a);position:absolute;left:4px;top:-1px;font-family:var(--font-display);font-weight:900;font-size:20px;line-height:1.1;color:var(--text)}
+.adv-copy{background:none;border:0;padding:0 2px;min-height:44px;margin:-12px 0;font:inherit;font-weight:700;color:var(--link);text-decoration:underline;text-underline-offset:3px;cursor:pointer}
 .adv-tx b{display:block;font-size:16.5px;line-height:1.3}.adv-tx span{display:block;font-size:14.5px;line-height:1.4;color:var(--muted)}
 .show-slots [data-slot]{outline:2px dashed var(--yellow);outline-offset:4px;position:relative}
 .show-slots [data-slot]::before{content:attr(data-slot);position:absolute;top:-30px;left:0;z-index:5;font-size:12px;font-weight:700;background:#FFE600;color:#050A14;padding:3px 8px;border-radius:6px;white-space:nowrap}
@@ -914,30 +934,29 @@ nav.top{view-transition-name:top}
   .lm-body .tags{margin-right:0;min-height:0}
   .m-list .mc{background:rgba(5,10,20,.84);color:#F2F7FF}
   .hsteps{grid-template-columns:minmax(0,1fr)}
-  .sb{height:auto;display:flex;flex-direction:column}
+  .sb{min-height:0;flex-direction:column;align-items:stretch}
   .sb-im{position:relative;aspect-ratio:16/11}
   .sb-im img{object-position:center}
-  .sb-tx{position:static;width:auto;padding:4px 18px 20px;gap:8px}
-  .sb-h{font-size:36px}.sb-p{max-width:none}
+  .sb-tx,.sb.sold .sb-tx{position:static;width:auto;margin:0;padding:4px 18px 20px;gap:8px}
+  .sb-h{font-size:36px}.sb-h.long{font-size:30px}.sb-p{max-width:none}
   .sb>.spot-tag{right:18px;bottom:32px}
   .sb:not(.sold):not(.sp-full) .sb-im{-webkit-mask-image:linear-gradient(#000 82%,transparent);mask-image:linear-gradient(#000 82%,transparent)}
-  .sb.sold .sb-im{order:0}.sb.sold .sb-im img{width:100%;-webkit-mask-image:linear-gradient(#000 78%,transparent);mask-image:linear-gradient(#000 78%,transparent)}
+  .sb.sold .sb-im{order:0}.sb.sold.tall .sb-im{aspect-ratio:1/1}.sb.sold .sb-im img,.sb.sold.tall .sb-im img{width:100%;max-width:none;height:100%;top:0;right:0;border-radius:0;-webkit-mask-image:linear-gradient(#000 78%,transparent);mask-image:linear-gradient(#000 78%,transparent)}
   .sb.sp-full{aspect-ratio:8/5}
-  .data-saver .sb-im{display:none}.data-saver .sb-tx{padding-top:20px}
+  .nopic .sb-im{display:none}.sb.nopic .sb-tx{padding-top:20px}
   /* the street of shops slides sideways, with the next shop peeking in */
-  .ssg{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;margin:0 calc(var(--gut)*-1);padding:0 var(--gut) 4px;scroll-padding:0 var(--gut);scrollbar-width:none;gap:12px}
+  .ssg{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;margin:-8px calc(var(--gut)*-1);padding:8px var(--gut);scroll-padding:0 var(--gut);scrollbar-width:none;gap:12px}
   .ssg::-webkit-scrollbar{display:none}
   .ss{flex:0 0 78%;scroll-snap-align:start}
   .st{grid-template-columns:84px minmax(0,1fr);padding-right:14px;gap:0 14px}
   .st-im{grid-row:1/span 2}
   .st-im img:not(.cover),.lm-spot .st-im img:not(.cover){width:92px;height:108px;left:-14px}
   .st-h,.lm-spot .st-h{font-size:20px}.st-p{font-size:14px}
-  #spot-results-top .st:not(.sold) .st-p{display:none}
   .st-en{grid-column:2;flex-direction:row;justify-content:space-between;align-items:center;padding-bottom:12px;margin-top:-6px}
   .st.sp-full{aspect-ratio:8/3}
   .adv-cta{bottom:calc(-26px - env(safe-area-inset-bottom,0px));margin:0 calc(var(--gut)*-1) calc(-26px - env(safe-area-inset-bottom,0px));padding:12px var(--gut) calc(14px + env(safe-area-inset-bottom,0px))}
   .lm-spot.side{display:none}.lm-spot.end{display:block}
-  .data-saver .st{grid-template-columns:minmax(0,1fr)}.data-saver .st-en{grid-column:1}
+  .st.nopic{grid-template-columns:minmax(0,1fr)}.st.nopic .st-en{grid-column:1}
   .alf{grid-template-columns:minmax(0,1fr)}.span2{grid-column:span 1}
   .dg{grid-template-columns:1fr 1fr;gap:0 18px}
   /* numbers at the top of a shop: one tidy row */
@@ -1101,19 +1120,13 @@ try { var t = localStorage.getItem('tare-theme'); if (t === 'day' || t === 'dark
     <div class="vgrid" id="cat-cards"></div>
   </section>
 
-  <div class="sec" id="spot-home-billboard" role="region" aria-label="Advert: billboard" hidden></div>
-
   <section class="sec" aria-labelledby="h-new">
     <div class="sec-head"><h2 class="sec-t" id="h-new">Just listed</h2>
       <button class="btn btn-o" onclick="browse('all')">See every listing <svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6"/></svg></button></div>
     <div class="lg" id="featured-grid"></div>
   </section>
 
-  <section class="sec" id="spot-home-shops" aria-labelledby="h-shops" hidden>
-    <div class="sec-head"><h2 class="sec-t" id="h-shops">Featured shops</h2>
-      <button class="btn btn-o" onclick="openAdvertise('home-shops')">Feature my shop</button></div>
-    <div class="ssg" id="spot-shops-grid"></div>
-  </section>
+  <div class="sec" id="spot-home-billboard" role="region" aria-label="Advert: billboard" hidden></div>
 
   <section class="band" aria-labelledby="h-code">
     <div class="band-in">
@@ -1138,12 +1151,16 @@ try { var t = localStorage.getItem('tare-theme'); if (t === 'day' || t === 'dark
     <div><h3><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>Private phone numbers</h3><p>Contact details show only to people who are logged in.</p></div>
   </div>
 
+  <section class="sec" id="spot-home-shops" aria-labelledby="h-shops" hidden>
+    <div class="sec-head"><h2 class="sec-t" id="h-shops">Featured shops</h2>
+      <button class="btn btn-o" onclick="openAdvertise('home-shops')">Feature my shop</button></div>
+    <div class="ssg" id="spot-shops-grid"></div>
+  </section>
+
   <section class="sec" id="sec-market" hidden aria-labelledby="h-mkt">
     <div class="sec-head"><h2 class="sec-t" id="h-mkt">Inside the market</h2><p class="sec-s">Real shops and real mechanics around Redemption Camp and Mowe.</p></div>
     <div class="mgal" id="market-photos" data-slot="Photos (7): 1200x900 each"></div>
   </section>
-
-  <div class="sec" id="spot-home-strip" role="region" aria-label="Advert: strip" hidden></div>
 
   <section class="sell" aria-labelledby="h-sell">
     <div class="sell-in">
@@ -1398,8 +1415,13 @@ try { var t = localStorage.getItem('tare-theme'); if (t === 'day' || t === 'dark
   <div class="modal" style="max-width:440px">
     <button class="mc" onclick="$('adv-ov').classList.remove('open')" aria-label="Close"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
     <h2 id="adv-name">Advertise on TaréParts</h2>
-    <p class="sub">Tell us which place you want. Send a photo and a few words, and we lay out the advert for you.</p>
+    <p class="sub">Pick a place. A photo and a few words are enough, we lay out the advert for you.</p>
     <fieldset class="adv" id="adv-places"><legend class="sr-only">Choose a place</legend></fieldset>
+    <ol class="adv-st" aria-label="What happens next">
+      <li>We reply with the price and the open dates.</li>
+      <li>You see the finished advert before anyone else does.</li>
+      <li>ARCON, the advert regulator in Nigeria, approves it. Then it goes live.</li>
+    </ol>
     <div class="adv-cta" id="adv-cta"></div>
   </div>
 </div>
@@ -1563,46 +1585,54 @@ const MEDIA = [ // "Inside the market" on the home page. Best size 1200x900 each
   { src: '', alt: 'A workshop', caption: 'Workshops', ph: 'Workshop' },
   { src: '', alt: 'A happy customer', caption: 'Happy customers', ph: 'Customer with part' }
 ];
-// ---------- ADVERT PLACES (D-066) ----------
-// Each place below holds a list of adverts. An empty list shows a finished placeholder that offers the space.
-// HOW TO ADD AN ADVERT: put one block like this between the [ ] of its place. Only the first four lines are needed.
+// ---------- ADVERT PLACES (D-066, D-067) ----------
+// Each place below holds a list of adverts.
+// HOW TO ADD AN ADVERT: put one block like this between the [ ] of its place. Only the first five lines are needed.
 //   { by: 'Mowe Tyre House',                    // who is paying (screen readers and our records)
 //     title: 'New tyres, fitted today',         // big words
 //     text: 'Car, keke and okada sizes in stock at the main gate.',
 //     href: 'https://wa.me/2348000000000',      // where a tap goes: any https address, or 'shop:' and the shop's id for its TaréParts page
+//     approval: 'ARCON certificate number',     // adverts in Nigeria need this first. Without it the advert stays hidden (you can see it with #slots)
 //     cta: 'Chat on WhatsApp',                  // words on the button
 //     img: 'img/spots/mowe-tyres.webp',         // photo (sizes in img/README.md)
 //     logo: '', tone: 'blue',                   // tone: blue, yellow, green, dark or white
-//     from: '2027-01-05', to: '2027-02-04' }    // first and last day (Lagos time). After the last day the placeholder comes back by itself
-// For a finished banner made by the advertiser, leave title out and give img (and imgMobile for phones).
+//     from: '2027-01-05', to: '2027-02-04' }    // first and last day (Lagos time). After the last day it goes away by itself
+// For a finished banner made by the advertiser, leave title out and give img, imgMobile (for phones) and alt (the words on it).
 // Several adverts in one place take turns, one per visit. Featured shops shows up to three at once.
+// FAIR TO SELLERS: 'listing' is for things that do not compete with the seller, such as insurance, delivery or road cover.
+// An advert that opens a TaréParts shop is never shown there. Do not book a rival that uses a WhatsApp or web link either.
 const ADS = {
   'home-billboard': [],
   'home-shops': [],
-  'home-strip': [],      // no placeholder: this one appears only when it is booked
   'results-top': [],
   'results-card': [],
   'listing': [],
   'breakdown': []
 };
+// Who sees the finished placeholder while a place is empty: 'everyone', or 'sellers' (logged-in service providers and the admin,
+// the people who might book it). Buyers then get clean results, listings and breakdown help. Change a word here to change it.
+const EMPTY_FOR = { 'home-billboard': 'everyone', 'home-shops': 'everyone', 'results-top': 'sellers', 'results-card': 'sellers', 'listing': 'sellers', 'breakdown': 'sellers' };
+const isSeller = () => !!profile && (profile.role === 'provider' || !!profile.is_admin);
+const showEmpty = place => slotsOn() || EMPTY_FOR[place] === 'everyone' || isSeller();
+// Price of each place, in your own words, for example '₦10,000 for 30 days'. An empty one shows no price.
+const AD_PRICES = { 'home-billboard': '', 'home-shops': '', 'results-top': '', 'results-card': '', 'listing': '', 'breakdown': '' };
 const ADVERTISE_WHATSAPP = ''; // PLACEHOLDER: owner's advertising WhatsApp number, e.g. '08031234567'
 // Where each place sits. [id, name, where, picture size, block on the little phone drawing: x, y, width, height]
 const PLACES_AD = [
-  ['home-billboard', 'Home billboard', 'The big board on the home page, under the vehicles', '1600x460 (phone 800x500)', [[5, 26, 36, 22]]],
+  ['home-billboard', 'Home billboard', 'The big board on the home page, under the newest listings', '1600x460 (phone 800x500)', [[5, 26, 36, 22]]],
   ['home-shops', 'Featured shop', 'One of three shops on the home page. A tap opens your shop', '800x600', [[5, 44, 16, 16], [24, 44, 17, 16]]],
   ['results-top', 'Top of results', 'A slim strip above the listings buyers compare', '1200x200 (phone 640x240)', [[5, 18, 36, 9]]],
   ['results-card', 'Card in the results', 'Sits among the listings, the same size as one', '800x600', [[24, 40, 17, 17]]],
-  ['listing', 'Inside a listing', 'Seen by people looking at one part', '1200x200 (phone 640x240)', [[5, 60, 36, 9]]],
+  ['listing', 'Inside a listing', 'For insurance, delivery and road cover. Never a rival shop', '1200x200 (phone 640x240)', [[5, 60, 36, 9]]],
   ['breakdown', 'Breakdown help', 'Under the towing numbers. Good for batteries, tyres and road cover', '1200x200 (phone 640x240)', [[5, 48, 36, 9]]]
 ];
-const AD_SIZES = Object.assign({ 'home-strip': '1200x200 (phone 640x240)' }, Object.fromEntries(PLACES_AD.map(p => [p[0], p[3]])));
+const AD_SIZES = Object.fromEntries(PLACES_AD.map(p => [p[0], p[3]]));
 // Words on the empty places. Each one talks to the kind of business it suits.
 const SPOT_COPY = {
-  'home-billboard': ['Our biggest board', 'Everyone who opens the home page drives past it. Made for tyres, oil, batteries and insurance.', 'Book this space'],
-  'home-strip': ['Your brand here', 'One slim line, seen on the way down the home page.', 'Advertise here', 'tyres'],
+  'home-billboard': ['Our biggest board', 'The first advert people meet on the home page. Made for tyres, oil, batteries and insurance.', 'Book this space'],
   'results-top': ['Meet buyers while they compare', 'Your shop or brand, right above the prices.', 'Advertise here', 'tyres-l', 534, 576],
   'results-card': ['Your product, in the results', 'The same size as a listing, right where buyers are looking.', 'Advertise here'],
-  'listing': ['Sell something that goes with it?', 'Fitting, oil, tyres or delivery can show here.', 'Advertise here', 'filters-l', 390, 608],
+  'listing': ['Insurance, delivery or road cover?', 'Meet drivers while they choose a part.', 'Advertise here', 'veh:three_wheeler'],
   'breakdown': ['Batteries, tyres or road cover?', 'Be the name drivers see when the car stops.', 'Advertise here', 'battery', 300, 280]
 };
 const SHOP_COPY = [
@@ -1629,7 +1659,8 @@ function swapSpotPics() {
 const lagosDay = () => { try { return new Date().toLocaleDateString('en-CA', { timeZone: 'Africa/Lagos' }); } catch (e) { return new Date().toISOString().slice(0, 10); } };
 const AD_TURN = Math.random(); // adverts sharing a place take turns, one per visit
 function adsFor(place) {
-  const d = lagosDay(), on = (ADS[place] || []).filter(a => a && (a.img || a.title) && (!a.from || a.from <= d) && (!a.to || d <= a.to));
+  const d = lagosDay(), on = (ADS[place] || []).filter(a => a && (a.img || a.title) && (a.approval || slotsOn()) && (!a.from || a.from <= d) && (!a.to || d <= a.to)
+    && !(place === 'listing' && /^shop:/.test(a.href || '')));
   const k = Math.floor(AD_TURN * on.length);
   return on.slice(k).concat(on.slice(0, k));
 }
@@ -1640,61 +1671,81 @@ function adTag(a, cls) {
   if (/^https:\/\//.test(a.href || '')) return [`<a class="${cls}" href="${esc(a.href)}" target="_blank" rel="sponsored noopener"${label}>`, '</a>'];
   return [`<div class="${cls}">`, '</div>'];
 }
-const SPONSORED = '<span class="spot-tag">Sponsored</span>', AD_SPACE = '<span class="spot-tag">Ad space</span>';
+const AD_SPACE = '<span class="spot-tag">Ad space</span>', adMark = a => `<span class="spot-tag">${a.approval ? 'Sponsored' : 'Hidden: no approval yet'}</span>`;
 const toneOf = a => /^(blue|yellow|green|dark|white)$/.test(a.tone || '') ? ' sp-' + a.tone : ' sp-dark';
-const adPic = (a, cls) => `<picture>${a.imgMobile ? `<source media="(max-width:720px)" srcset="${esc(a.imgMobile)}">` : ''}<img${cls ? ` class="${cls}"` : ''} src="${esc(a.img)}" alt="${a.title ? '' : esc(a.alt || a.by || 'Advert')}" loading="lazy" decoding="async"></picture>`;
-function fullPic(a, cls) { const [o, c] = adTag(a, cls + ' sp-full'); return o + adPic(a) + SPONSORED + c; }
+// Data saver downloads no advert pictures at all: the words stay, the picture is never put on the page
+const adPic = (a, cls) => a.img && !DATA_SAVER ? `<picture>${a.imgMobile ? `<source media="(max-width:720px)" srcset="${esc(a.imgMobile)}">` : ''}<img${cls ? ` class="${cls}"` : ''} src="${esc(a.img)}" alt="${a.title ? '' : esc(a.alt || a.by || 'Advert')}" loading="lazy" decoding="async" onload="picShape(this)" onerror="picGone(this)"></picture>` : '';
+const noPic = a => a.img && !DATA_SAVER ? '' : ' nopic';
+// A finished banner needs its own phone version. Without one (or in Data saver) its words are shown instead of a sliver nobody can read
+const asWords = a => a && !a.title && (DATA_SAVER || (!a.imgMobile && innerWidth <= 720)) ? Object.assign({}, a, { title: a.alt || a.by, img: '' }) : a;
+const longName = t => String(t || '').length > 24 ? ' long' : '';
+function picShape(i) {
+  const box = i.closest('.sb,.ss,.st,.lc'), r = i.naturalWidth / i.naturalHeight;
+  if (!box || !r) return;
+  if (box.classList.contains('sp-full')) box.style.aspectRatio = String(r);
+  else { box.classList.toggle('tall', r < .9); box.classList.toggle('flat', r > 2.4); }
+}
+function picGone(i) {
+  const box = i.closest('.sb,.ss,.st,.lc');
+  if (box && !box.classList.contains('sp-full')) { box.classList.add('nopic'); i.closest('picture').remove(); } // a finished banner shows its alt words by itself
+}
+function fullPic(a, cls) { const [o, c] = adTag(a, cls + ' sp-full'); return o + adPic(a) + adMark(a) + c; }
 function billboardHtml() {
-  const a = adsFor('home-billboard')[0];
+  const a = asWords(adsFor('home-billboard')[0]);
   if (a && !a.title) return fullPic(a, 'sb');
   if (a) {
-    const [o, c] = adTag(a, 'sb sold' + toneOf(a));
-    return `${o}<span class="sb-im">${a.img ? adPic(a) : ''}</span><span class="sb-tx">${a.logo ? `<img class="sb-logo" src="${esc(a.logo)}" alt="" loading="lazy">` : ''}<span class="sb-h">${esc(a.title)}</span>${a.text ? `<span class="sb-p">${esc(a.text)}</span>` : ''}${a.cta ? `<span class="btn">${esc(a.cta)}</span>` : ''}</span>${SPONSORED}${c}`;
+    const [o, c] = adTag(a, 'sb sold' + toneOf(a) + noPic(a));
+    return `${o}<span class="sb-im">${adPic(a)}</span><span class="sb-tx">${a.logo && !DATA_SAVER ? `<img class="sb-logo" src="${esc(a.logo)}" alt="" loading="lazy">` : ''}<span class="sb-h${longName(a.title)}">${esc(a.title)}</span>${a.text ? `<span class="sb-p">${esc(a.text)}</span>` : ''}${a.cta ? `<span class="btn">${esc(a.cta)}</span>` : ''}</span>${adMark(a)}${c}`;
   }
+  if (!showEmpty('home-billboard')) return '';
   const [h, p, go] = SPOT_COPY['home-billboard'];
-  return `<div class="sb" id="billboard"><div class="sb-im"><picture><source media="(max-width:720px)" data-spot="board-s" srcset="${spotSrc('board-s')}"><img data-spot="board" src="${spotSrc('board')}" width="1600" height="460" alt="An empty roadside billboard that says: your brand here" loading="lazy" decoding="async"></picture></div>
+  return `<div class="sb${DATA_SAVER ? ' nopic' : ''}" id="billboard"><div class="sb-im">${DATA_SAVER ? '' : `<picture><source media="(max-width:720px)" data-spot="board-s" srcset="${spotSrc('board-s')}"><img data-spot="board" src="${spotSrc('board')}" width="1600" height="460" alt="An empty roadside billboard that says: your brand here" loading="lazy" decoding="async"></picture>`}</div>
     <div class="sb-tx"><p class="sb-h">${h}</p><p class="sb-p">${p}</p><button class="btn btn-o spot-hit" onclick="openAdvertise('home-billboard')">${go}</button></div>${AD_SPACE}</div>`;
 }
 function shopsHtml() {
   const sold = adsFor('home-shops').slice(0, 3).map(a => {
-    const [o, c] = adTag(a, 'ss');
-    return `${o}<span class="ss-im">${a.img ? adPic(a) : ''}${SPONSORED}</span><span class="ss-bd"><span class="ss-nm">${esc(a.title || a.by || '')}</span>${a.text ? `<span class="ss-ds">${esc(a.text)}</span>` : ''}<span class="spot-go">${esc(a.cta || 'Visit shop')}</span></span>${c}`;
+    const [o, c] = adTag(a, 'ss sold' + noPic(a));
+    return `${o}<span class="ss-im">${adPic(a)}${adMark(a)}</span><span class="ss-bd"><span class="ss-nm">${esc(a.title || a.by || '')}</span>${a.text ? `<span class="ss-ds">${esc(a.text)}</span>` : ''}<span class="spot-go">${esc(a.cta || 'Visit shop')}</span></span>${c}`;
   });
-  return sold.concat(SHOP_COPY.slice(sold.length).map(([pic, tint, name, line]) => `<div class="ss" style="--tint:${tint}"><div class="ss-im"><picture><source media="(max-width:720px)" data-spot="${pic}-s" srcset="${spotSrc(pic + '-s')}"><img data-spot="${pic}" src="${spotSrc(pic)}" width="900" height="675" alt="" loading="lazy" decoding="async"></picture>${AD_SPACE}</div>
+  if (!showEmpty('home-shops')) return sold.join('');
+  return sold.concat(SHOP_COPY.slice(sold.length).map(([pic, tint, name, line]) => `<div class="ss${DATA_SAVER ? ' nopic' : ''}" style="--tint:${tint}"><div class="ss-im">${DATA_SAVER ? '' : `<picture><source media="(max-width:720px)" data-spot="${pic}-s" srcset="${spotSrc(pic + '-s')}"><img data-spot="${pic}" src="${spotSrc(pic)}" width="900" height="675" alt="" loading="lazy" decoding="async"></picture>`}${AD_SPACE}</div>
     <div class="ss-bd"><p class="ss-nm">${name}</p><p class="ss-ds">${line}</p><button class="spot-hit spot-go" onclick="openAdvertise('home-shops')" aria-label="Take this place, ${name.toLowerCase()}">Take this place</button></div></div>`)).join('');
 }
 function stripHtml(place) {
-  const a = adsFor(place)[0];
-  if (a && !a.title) return fullPic(a, 'st');
+  const a = asWords(adsFor(place)[0]), note = place === 'breakdown' ? '<p class="spot-note">Paid advert, not a TaréParts recommendation.</p>' : '';
+  if (a && !a.title) return fullPic(a, 'st') + note;
   if (a) {
-    const [o, c] = adTag(a, 'st sold' + toneOf(a));
-    return `${o}<span class="st-im">${a.img ? adPic(a, 'cover') : ''}</span><span class="st-tx"><span class="st-h" style="display:block">${esc(a.title)}</span>${a.text ? `<span class="st-p" style="display:block">${esc(a.text)}</span>` : ''}</span><span class="st-en">${a.cta ? `<span class="spot-go">${esc(a.cta)}</span>` : ''}${SPONSORED}</span>${c}`;
+    const [o, c] = adTag(a, 'st sold' + toneOf(a) + noPic(a));
+    return `${o}<span class="st-im">${adPic(a, 'cover')}</span><span class="st-tx"><span class="st-h">${esc(a.title)}</span>${a.text ? `<span class="st-p">${esc(a.text)}</span>` : ''}</span><span class="st-en">${a.cta ? `<span class="spot-go">${esc(a.cta)}</span>` : ''}${adMark(a)}</span>${c}${note}`;
   }
-  if (place === 'home-strip' && !slotsOn()) return '';
-  const [h, p, go, pic, w, ht] = SPOT_COPY[place];
-  return `<div class="st"><span class="st-im" aria-hidden="true"><img src="img/parts/${pic}.webp" width="${w || 278}" height="${ht || 300}" alt="" loading="lazy" decoding="async"></span><div class="st-tx"><p class="st-h">${h}</p><p class="st-p">${p}</p></div><div class="st-en"><button class="spot-hit spot-go" onclick="openAdvertise('${place}')">${go}</button>${AD_SPACE}</div></div>`;
+  if (!showEmpty(place)) return '';
+  const [h, p, go, pic, w, ht] = SPOT_COPY[place], veh = /^veh:/.test(pic) && pic.slice(4);
+  const im = DATA_SAVER ? '' : veh ? `<img class="cover" src="${vehPic(veh, true)}" data-veh="${veh}" data-small="1" alt="" loading="lazy" decoding="async">` : `<img src="img/parts/${pic}.webp" width="${w}" height="${ht}" alt="" loading="lazy" decoding="async">`;
+  return `<div class="st${im ? '' : ' nopic'}"><span class="st-im" aria-hidden="true">${im}</span><div class="st-tx"><p class="st-h">${h}</p><p class="st-p">${p}</p></div><div class="st-en"><button class="spot-hit spot-go" onclick="openAdvertise('${place}')">${go}</button>${AD_SPACE}</div></div>`;
 }
 function resultsCardHtml(turn) {
   const all = adsFor('results-card'), a = all.length ? all[turn % all.length] : null;
   if (a) {
-    const [o, c] = adTag(a, 'lc spot-card');
-    return `${o}<span class="lc-img">${a.img ? adPic(a) : ''}${SPONSORED}</span><span class="lc-body"><span class="lc-name" style="font-weight:700">${esc(a.title || a.by || '')}</span>${a.text ? `<span class="lc-prov">${esc(a.text)}</span>` : ''}${a.cta ? `<span class="spot-go">${esc(a.cta)}</span>` : ''}</span>${c}`;
+    const [o, c] = adTag(a, 'lc spot-card' + noPic(a));
+    return `${o}<span class="lc-img">${adPic(a)}${adMark(a)}</span><span class="lc-body"><span class="lc-name" style="font-weight:700">${esc(a.title || a.by || '')}</span>${a.text ? `<span class="lc-prov">${esc(a.text)}</span>` : ''}${a.cta ? `<span class="spot-go">${esc(a.cta)}</span>` : ''}</span>${c}`;
   }
-  if (turn) return ''; // one placeholder is enough, further pages stay clean
+  if (turn || !showEmpty('results-card')) return ''; // one placeholder is enough, further pages stay clean
   const [h, p, go] = SPOT_COPY['results-card'];
-  return `<div class="lc spot-card"><div class="lc-img"><img data-spot="board-s" src="${spotSrc('board-s')}" width="800" height="600" alt="" loading="lazy" decoding="async">${AD_SPACE}</div><div class="lc-body"><p class="lc-name" style="font-weight:700">${h}</p><p class="lc-prov">${p}</p><button class="spot-hit spot-go" onclick="openAdvertise('results-card')">${go}</button></div></div>`;
+  return `<div class="lc spot-card${DATA_SAVER ? ' nopic' : ''}"><div class="lc-img">${DATA_SAVER ? '' : `<img data-spot="board-s" src="${spotSrc('board-s')}" width="800" height="600" alt="" loading="lazy" decoding="async">`}${AD_SPACE}</div><div class="lc-body"><p class="lc-name" style="font-weight:700">${h}</p><p class="lc-prov">${p}</p><button class="spot-hit spot-go" onclick="openAdvertise('results-card')">${go}</button></div></div>`;
 }
 // One sponsored card after the 6th listing of each page of results (never first, never two together)
 function withSpotCard(cards, turn) { if (cards.length >= 6) cards.splice(6, 0, resultsCardHtml(turn || 0)); return cards; }
-function listingSpot(where) { return `<div class="lm-spot ${where}" role="region" aria-label="Advert" data-slot="Advert: listing, ${AD_SIZES.listing}">${stripHtml('listing')}</div>`; }
+function listingSpot(where) { const html = stripHtml('listing'); return !html ? '' : `<div class="lm-spot ${where}" role="region" aria-label="Advert" data-slot="Advert: listing, ${AD_SIZES.listing}">${html}</div>`; }
+let SPOTS_FOR_SELLER = false;
 function renderAds() {
+  SPOTS_FOR_SELLER = isSeller();
   const put = (id, place, html, box) => {
     const el = $(id); if (!el) return;
     (box ? $(box) : el).innerHTML = html; el.hidden = !html; el.setAttribute('data-slot', 'Advert: ' + place + ', ' + AD_SIZES[place]);
   };
   put('spot-home-billboard', 'home-billboard', billboardHtml());
   put('spot-home-shops', 'home-shops', shopsHtml(), 'spot-shops-grid');
-  ['home-strip', 'results-top', 'breakdown'].forEach(p => put('spot-' + p, p, stripHtml(p)));
+  ['results-top', 'breakdown'].forEach(p => put('spot-' + p, p, stripHtml(p)));
   switchOnLamps();
 }
 // At night the billboard lamps come on the first time it scrolls into view
@@ -1708,7 +1759,7 @@ function switchOnLamps() {
 const placeDrawing = blocks => `<svg class="adv-wf" viewBox="0 0 46 78" fill="none" aria-hidden="true"><rect x="1" y="1" width="44" height="76" rx="7" stroke="currentColor" stroke-width="1.6"/><path d="M5 9h14M5 14h36M5 33h15M26 33h15M5 40h15M26 40h11M5 66h36M5 71h22" stroke="currentColor" stroke-width="2" stroke-linecap="round" opacity=".32"/>${blocks.map(([x, y, w, h]) => `<rect x="${x - 1}" y="${y - 1}" width="${w + 2}" height="${h + 2}" fill="var(--surface)"/><rect class="on" x="${x}" y="${y}" width="${w}" height="${h}" rx="2.5"/>`).join('')}</svg>`;
 function openAdvertise(place) {
   const pick = PLACES_AD.some(p => p[0] === place) ? place : 'home-billboard';
-  $('adv-places').innerHTML = '<legend class="sr-only">Choose a place</legend>' + PLACES_AD.map(([id, name, where, size, blocks]) => `<label class="adv-o">${placeDrawing(blocks)}<span class="adv-tx"><b>${name}</b><span>${where}</span></span><input type="radio" name="adv-place" value="${id}"${id === pick ? ' checked' : ''} onchange="advCta()"></label>`).join('');
+  $('adv-places').innerHTML = '<legend class="sr-only">Choose a place</legend>' + PLACES_AD.map(([id, name, where, size, blocks]) => `<label class="adv-o">${placeDrawing(blocks)}<span class="adv-tx"><b>${name}</b><span>${where}</span>${AD_PRICES[id] ? `<span class="adv-pr">${esc(AD_PRICES[id])}</span>` : ''}</span><input type="radio" name="adv-place" value="${id}"${id === pick ? ' checked' : ''} onchange="advCta()"></label>`).join('');
   advCta();
   $('adv-ov').classList.add('open');
 }
@@ -1717,8 +1768,13 @@ function advCta() {
   const ask = 'Hello TaréParts, I would like to advertise here: ' + name + '.', style = 'style="display:flex;width:100%"';
   $('adv-cta').innerHTML = (ADVERTISE_WHATSAPP
     ? `<a class="btn btn-p btn-lg" ${style} href="${waLink(ADVERTISE_WHATSAPP, ask)}" target="_blank" rel="noopener">Ask on WhatsApp</a>`
-    : `<a class="btn btn-p btn-lg" ${style} href="mailto:${SUPPORT_CONTACT}?subject=${encodeURIComponent('Advert: ' + name)}&body=${encodeURIComponent(ask + '\n\nShop or brand name: \nWhat I sell: \nWhen I want to start: \nMy phone number: ')}">Ask about this place</a>`)
-    + `<p class="tip" style="margin-top:10px">Or write to ${esc(SUPPORT_CONTACT)}. We check every advert first, and each one is marked Sponsored.</p>`;
+    : `<a class="btn btn-p btn-lg" ${style} href="mailto:${SUPPORT_CONTACT}?subject=${encodeURIComponent('Advert: ' + name)}&body=${encodeURIComponent(ask + '\n\nShop or brand name: \nWhat I sell: \nWhen I want to start: \nMy budget: \nMy phone number: ')}">Ask about this place</a>`)
+    + `<p class="tip" style="margin-top:10px">Or write to ${esc(SUPPORT_CONTACT)}. <button type="button" class="adv-copy" onclick="copyAddress()">Copy address</button></p>`;
+}
+// For phones with no email app set up, where the email button does nothing
+async function copyAddress() {
+  try { await navigator.clipboard.writeText(SUPPORT_CONTACT); toast('Address copied. Paste it in your email app.'); }
+  catch (e) { toast('Write to ' + SUPPORT_CONTACT); }
 }
 function slotGuide() { document.body.classList.toggle('show-slots', slotsOn()); renderPhotos(); renderAds(); }
 
@@ -2241,6 +2297,7 @@ function toggleDataSaver() {
   try { localStorage.setItem('tare-datasaver', DATA_SAVER ? 'on' : 'off'); } catch (e) {}
   document.documentElement.classList.toggle('data-saver', DATA_SAVER);
   dataSaverLabel();
+  renderAds();
   toast(DATA_SAVER ? 'Data saver is on. Photos load only when you tap.' : 'Data saver is off. Photos load as you scroll.');
   rerenderGrids();
 }
@@ -3131,6 +3188,7 @@ function updNav() {
   $('nav-auth').style.display = user ? 'none' : 'flex';
   $('nav-user').style.display = user ? 'flex' : 'none';
   $('tab-acct').textContent = user ? 'Account' : 'Log in';
+  if (isSeller() !== SPOTS_FOR_SELLER) renderAds(); // sellers also see the empty advert places they can book
 }
 
 // ---------- ORDERS, PAYOUT ACCOUNT, TERMS (launch batch, migration 006) ----------
