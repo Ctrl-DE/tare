@@ -15,6 +15,10 @@
 /fonts/*
   Cache-Control: public, max-age=31536000, immutable
 
+# Our own drawings of parts and vehicles: kept on the phone for a month to save data
+/img/*
+  Cache-Control: public, max-age=2592000, stale-while-revalidate=2592000
+
 /sw.js
   Cache-Control: no-cache
 

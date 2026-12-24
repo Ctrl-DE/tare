@@ -20,8 +20,20 @@ const L2 = listing('11111111-2222-4333-8444-555555555552', 'engineer');
 const PHOTO = 'https://mypfvwjsqrsiqcgqvrvc.supabase.co/storage/v1/object/public/listing-photos/test/1-1.jpg';
 const L3 = listing('11111111-2222-4333-8444-555555555553', 'merchant', { vehicle_category: 'ev_two_wheeler', title: 'EV bike battery', photos: [PHOTO, PHOTO], image_url: PHOTO });
 
+const USER = '33333333-2222-4333-8444-555555555555';
 const SCENES = {
   home: '',
+  'home (electric)': 'setFuel(true)',
+  'filters': "go('catalogue').then(() => showFilters(true))",
+  'nothing found': "$('cat-q').value = 'zzz'; go('catalogue'); setTimeout(() => { CAT.items = []; CAT.total = 0; $('cat-grid').innerHTML = catEmpty(); }, 500)",
+  'customer dashboard': { role: 'customer', js: "go('dashboard')" },
+  'provider dashboard': { role: 'provider', js: "go('dashboard')" },
+  'seller: my listings': { role: 'provider', js: "openDash('listings')" },
+  'seller: add a listing, step 2': { role: 'provider', js: "openDash('add').then(() => nlStep(2))" },
+  'seller: my shop': { role: 'provider', js: "openDash('shop')" },
+  'admin: to review': { role: 'customer', admin: true, js: "openDash('atodo')" },
+  'admin: numbers': { role: 'customer', admin: true, js: "openDash('anum')" },
+  'provider page': "openProvider('22222222-2222-4333-8444-555555555555')",
   login: "openAuth('login')",
   signup: "openAuth('login'); switchTab('signup')",
   catalogue: "go('catalogue')",
@@ -38,27 +50,39 @@ const SCENES = {
 (async () => {
   const browser = await chromium.launch();
   const problems = [];
-  for (const theme of ['dark', 'day']) {
-    for (const width of [360, 1280]) {
-      for (const [name, js] of Object.entries(SCENES)) {
+  // THEME=day or WIDTH=360 checks only that part, so parts can run side by side
+  for (const theme of ['dark', 'day'].filter(t => !process.env.THEME || t === process.env.THEME)) {
+    for (const width of [360, 1280].filter(w => !process.env.WIDTH || w === Number(process.env.WIDTH))) {
+      for (const [name, scene] of Object.entries(SCENES)) {
+        const js = scene.js || (typeof scene === 'string' ? scene : ''), role = scene.role;
         const ctx = await browser.newContext({ viewport: { width, height: 800 }, serviceWorkers: 'block' });
         const page = await ctx.newPage();
         await page.route('**/*.supabase.co/**', r => {
           const u = r.request().url();
-          const body = /search_listings|\/listings/.test(u) ? [L1, L2, L3] : [];
+          let body = /search_listings|\/listings/.test(u) ? [L1, L2, L3]
+            : role && /\/profiles/.test(u) ? [{ id: USER, full_name: 'Test Person', role, provider_kind: role === 'provider' ? 'merchant' : null, terms_accepted_at: now, is_admin: !!scene.admin }]
+            : /get_provider_page/.test(u) ? [{ provider_id: L1.provider_id, name: 'Test Shop', city: 'Mowe', member_since: now, provider_kind: 'merchant', review_count: 0, active_listings: 3, total_views: 9, people_contacted: 2 }] : [];
+          if ((r.request().headers().accept || '').includes('vnd.pgrst.object')) body = body[0] || null;
           r.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(body) });
         });
         if (process.env.SUPABASE_LIB_FILE) { // local runs without internet access to jsDelivr
           await page.route('**/cdn.jsdelivr.net/**', r => r.fulfill({ path: process.env.SUPABASE_LIB_FILE, contentType: 'application/javascript' }));
         }
+        if (role) { // a made-up login, only inside this test browser
+          await page.addInitScript(([id, role]) => localStorage.setItem('sb-mypfvwjsqrsiqcgqvrvc-auth-token', JSON.stringify({
+            access_token: 'e30.eyJleHAiOjk5OTk5OTk5OTl9.x', refresh_token: 'x', token_type: 'bearer', expires_in: 9999999, expires_at: 9999999999,
+            user: { id, email: 'test@example.com', user_metadata: { role } } })), [USER, role]);
+        }
         const errs = [];
         page.on('pageerror', e => errs.push(e.message));
+        page.on('response', r => { if (r.status() === 404 && r.url().startsWith(BASE)) errs.push('missing file ' + r.url()); });
         await page.goto(BASE);
         await page.waitForTimeout(1200);
         if (theme === 'day') await page.evaluate(() => document.documentElement.setAttribute('data-theme', 'day'));
         if (js) { try { await page.evaluate(js); } catch (e) { errs.push('could not open screen: ' + e.message); } }
         await page.waitForTimeout(1200);
         const res = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa']).analyze();
+        if (await page.evaluate(() => document.documentElement.scrollWidth > innerWidth)) errs.push('the screen is wider than the phone');
         const label = `${name} | ${theme} | ${width}px`;
         errs.forEach(e => problems.push(`${label}: script error: ${e}`));
         res.violations.forEach(v => v.nodes.forEach(n =>
