@@ -96,6 +96,26 @@ async function takeQuota(who: string): Promise<boolean> {
   return (await r.json()) === true;
 }
 
+// Tell the database when Claude refuses because of credit or the key (sql/014), or that a
+// question worked again. The uptime check emails the owner; Admin shows a red box.
+async function reportAi(problem: "credit" | "key" | null): Promise<void> {
+  if (!SERVICE_KEY) return;
+  try {
+    await fetch(`${SUPABASE_URL}/rest/v1/rpc/ai_report`, {
+      method: "POST",
+      headers: { apikey: SERVICE_KEY, Authorization: `Bearer ${SERVICE_KEY}`, "Content-Type": "application/json" },
+      body: JSON.stringify({ p_problem: problem }),
+    });
+  } catch { /* the alert is a helper; never break the answer for it */ }
+}
+
+function accountProblem(e: unknown): "credit" | "key" | null {
+  if (!(e instanceof Anthropic.APIError)) return null;
+  if (e.status === 401 || e.status === 403) return "key";
+  if (e.status === 402 || (e.status === 400 && /credit balance|billing/i.test(String(e.message)))) return "credit";
+  return null;
+}
+
 type Listing = Record<string, unknown>;
 
 async function searchListings(input: { query?: string; vehicle?: string; type?: string; state?: string }): Promise<Listing[]> {
@@ -177,11 +197,14 @@ Deno.serve(async (req) => {
         .filter((b): b is Anthropic.Beta.Messages.BetaTextBlock => b.type === "text")
         .map((b) => b.text).join("\n").trim();
       if (!text) break;
+      await reportAi(null);
       return json({ reply: text, listings: [...found.values()].slice(0, 6) }, 200, origin);
     }
     return json({ fallback: true, error: "no_answer" }, 502, origin);
   } catch (e) {
     console.error("assistant error", e instanceof Anthropic.APIError ? `${e.status} ${e.message}` : String(e));
+    const problem = accountProblem(e);
+    if (problem) await reportAi(problem);
     return json({ fallback: true, error: "ai_error" }, 502, origin);
   }
 });

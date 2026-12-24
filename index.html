@@ -1559,6 +1559,7 @@ const db = {
   adminAppErrors: days => run(sb.rpc('admin_app_errors', { p_days: days || 7 })),
   adminStats: days => run(sb.rpc('admin_stats', { p_days: days || 7 })),
   adminAiUsage: () => run(sb.rpc('admin_ai_usage', { p_days: 14 })),
+  appHealth: () => run(sb.rpc('app_health')),
   adminOrders: () => run(sb.rpc('admin_orders')),
   // Your data and account (migration 009)
   exportMyData: () => run(sb.rpc('export_my_data')),
@@ -2797,11 +2798,18 @@ function statsInner(st) {
 
 // Admin: AI assistant questions per day (needs sql/013). Each question costs a little money.
 async function adminAiHtml() {
-  const r = await db.adminAiUsage();
+  const [r, h] = await Promise.all([db.adminAiUsage(), db.appHealth()]);
   if (r.error) return '';
   const rows = r.data || [];
   const total = rows.reduce((n, x) => n + Number(x.questions || 0), 0);
-  return `<div class="ds"><h2>AI assistant, last 14 days (${total} questions)</h2>
+  const prob = h.error ? null : (h.data || {}).ai_problem;
+  const since = prob ? orderDate((h.data || {}).ai_problem_since) : '';
+  const warn = prob === 'credit'
+    ? `<div class="vstat bad" role="alert" style="margin-bottom:10px">⚠️ Claude credit ran out (since ${esc(since)}). The keyword helper is answering instead. Top up at platform.claude.com > Billing. This box goes away after the next AI answer works.</div>`
+    : prob === 'key'
+    ? `<div class="vstat bad" role="alert" style="margin-bottom:10px">⚠️ The Claude API key stopped working (since ${esc(since)}). Make a new key at platform.claude.com > API keys and save it in Supabase > Edge Functions > Secrets as ANTHROPIC_API_KEY.</div>`
+    : '';
+  return `<div class="ds"><h2>AI assistant, last 14 days (${total} questions)</h2>${warn}
     ${rows.length ? `<div class="rep">${rows.map(x => `<div class="meta">${esc(x.day)}: ${Number(x.questions)} questions from ${Number(x.visitors)} visitors</div>`).join('')}</div>` : '<div class="empty" style="padding:20px">No AI questions yet. When the assistant is not set up or over its daily limit, the keyword helper answers instead.</div>'}</div>`;
 }
 
