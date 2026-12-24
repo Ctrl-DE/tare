@@ -67,24 +67,36 @@ if (location.hostname === 'ctrl-de.github.io') location.replace('https://tarepar
 }
 :root,[data-theme="dark"]{
   --base:#050A14; --surface:#0B1325; --raised:#121D38;
-  --text:#F2F7FF; --muted:#A3B2D0; --line:rgba(163,178,208,.20); --edge:#64759B;
+  --text:#F2F7FF; --muted:#A3B2D0; --line:rgba(163,178,208,.24); --edge:#7486B0;
   --blue:#3D8BFF; --green:#3DFF6A; --yellow:#FFE600; --sky:#00D1FF; --indigo:#8794FF;
-  --danger:#FF6B6B; --ok:#3DFF6A;
+  --danger:#FF7B7B; --ok:#3DFF6A;
   --ink-on-neon:#050A14; --link:#7DB1FF; --wa:#3DFF6A; --bolt:#FFE600;
   --act:#FFE600; --act-hover:#FFF04D; --act-ink:#050A14; --act-line:transparent;
   --band:#1449C6; --band-ink:#FFFFFF;
   --grad:linear-gradient(100deg,#3D8BFF 0%,#3DFF6A 55%,#FFE600 100%); --grad-bar:var(--grad);
   --glow-strength:1; --shadow:0 18px 50px rgba(0,0,0,.5);
+  /* The backdrop (D-068): neon light at the edge of a night street. Blue from the top right, green from the bottom left, a little yellow */
+  --backdrop:
+    radial-gradient(95% 78% at 104% 6%,rgba(46,112,255,.37),rgba(46,112,255,0) 72%),
+    radial-gradient(85% 62% at -8% 104%,rgba(24,214,120,.16),rgba(24,214,120,0) 70%),
+    radial-gradient(60% 42% at 108% 108%,rgba(255,214,0,.10),rgba(255,214,0,0) 72%),
+    linear-gradient(180deg,#050A14 0%,#081230 46%,#0A1A46 100%);
   --bg:var(--base); --white:var(--surface); --border:var(--line); --accent:var(--blue); --primary:var(--text);
   color-scheme:dark;
 }
 [data-theme="day"]{
   --base:#F3F7FF; --surface:#FFFFFF; --raised:#E6EEFC;
-  --text:#07101F; --muted:#3F4F72; --line:#C7D3EA; --edge:#6B7DA6;
-  --blue:#1B5FE0; --green:#0B7A2A; --yellow:#8A6A00; --sky:#0A7FA8; --indigo:#4A55D6;
-  --danger:#C8102E; --ok:#0B7A2A;
-  --ink-on-neon:#FFFFFF; --link:#1B5FE0; --wa:#0B7A2A; --bolt:#D19A00;
+  --text:#07101F; --muted:#3F4F72; --line:#B9C8E6; --edge:#5F719B;
+  --blue:#1B5FE0; --green:#096A24; --yellow:#745900; --sky:#076A8C; --indigo:#444FCB;
+  --danger:#B80F2A; --ok:#096A24;
+  --ink-on-neon:#FFFFFF; --link:#1552C6; --wa:#096A24; --bolt:#D19A00;
   --act:#FFE600; --act-hover:#FFD900; --act-ink:#07101F; --act-line:#07101F;
+  /* The same light in the morning */
+  --backdrop:
+    radial-gradient(95% 78% at 104% 6%,rgba(61,139,255,.27),rgba(61,139,255,0) 72%),
+    radial-gradient(85% 62% at -8% 104%,rgba(61,235,130,.27),rgba(61,235,130,0) 70%),
+    radial-gradient(60% 46% at 108% 108%,rgba(255,226,40,.40),rgba(255,226,40,0) 72%),
+    linear-gradient(180deg,#F7FAFF 0%,#EEF4FF 46%,#E6EFFF 100%);
   --band:#1B5FE0; --band-ink:#FFFFFF;
   --grad:linear-gradient(100deg,#1B5FE0 0%,#0B7A2A 100%); --grad-bar:linear-gradient(100deg,#1B5FE0 0%,#0B9A3A 55%,#FFD400 100%);
   --glow-strength:0; --shadow:0 14px 40px rgba(7,16,31,.16);
@@ -97,8 +109,10 @@ if (location.hostname === 'ctrl-de.github.io') location.replace('https://tarepar
    BASE
    ========================================================= */
 *{margin:0;padding:0;box-sizing:border-box}
-html{-webkit-text-size-adjust:100%;scroll-padding-top:80px}
-body{font-family:var(--font-body);background:var(--base);color:var(--text);min-height:100vh;font-size:16px;line-height:1.5;overflow-x:clip}
+html{-webkit-text-size-adjust:100%;scroll-padding-top:80px;background:var(--base)}
+/* One still layer behind every page. It never scrolls or repaints, so it costs weak phones nothing while the page moves over it */
+body::before{content:"";position:fixed;left:0;top:0;width:100%;height:100vh;height:100lvh;z-index:-1;pointer-events:none;background:url(data:image/png;base64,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) 0 0/96px 96px,var(--backdrop)}
+body{font-family:var(--font-body);color:var(--text);min-height:100vh;font-size:16px;line-height:1.5;overflow-x:clip}
 body.lock{overflow:hidden}
 a{color:var(--link);text-decoration:none}
 button,input,select,textarea{font:inherit;color:inherit}
@@ -144,7 +158,7 @@ img{max-width:100%}
 /* =========================================================
    TOP BAR
    ========================================================= */
-nav.top{background:var(--base);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:100}
+nav.top{background:var(--backdrop);background-size:100% 100vh;background-repeat:no-repeat;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:100}
 .nav-inner{max-width:var(--max);margin:0 auto;padding:0 var(--gut);height:72px;display:flex;align-items:center;gap:28px}
 .logo{display:flex;align-items:center;gap:9px;cursor:pointer;background:none;border:none;padding:4px 0}
 .logo svg{width:36px;height:36px;flex-shrink:0}
@@ -166,7 +180,7 @@ nav.top{background:var(--base);border-bottom:1px solid var(--line);position:stic
    HERO: a wheel pulled apart. Every part is a way into the shop.
    ========================================================= */
 .hero{position:relative;overflow:clip;background:
-  radial-gradient(60vw 46vw at 82% 62%,color-mix(in srgb,var(--blue) 20%,transparent),transparent 68%),var(--base)}
+  radial-gradient(60vw 46vw at 82% 62%,color-mix(in srgb,var(--blue) 20%,transparent),transparent 68%)}
 .hero::after{content:"";position:absolute;inset:0;z-index:0;pointer-events:none;background:var(--text);opacity:.055;
   -webkit-mask-image:var(--pattern),linear-gradient(100deg,transparent 30%,#000 100%);mask-image:var(--pattern),linear-gradient(100deg,transparent 30%,#000 100%);
   -webkit-mask-size:var(--pattern-size),100% 100%;mask-size:var(--pattern-size),100% 100%;-webkit-mask-composite:source-in;mask-composite:intersect}
@@ -664,7 +678,8 @@ a.cbtn:hover{border-color:var(--text);background:var(--raised)}
 .dh{margin-bottom:26px}
 .dh h1,.ph h1{font-size:clamp(38px,5vw,64px);font-weight:900;text-transform:uppercase;line-height:.92;overflow-wrap:anywhere}
 .dh p{font-size:16.5px;color:var(--muted);margin-top:8px}
-.dbar{position:sticky;top:72px;z-index:20;background:var(--base);border-bottom:1px solid var(--line);margin:0 calc(var(--gut)*-1) 22px}
+.dbar{position:sticky;top:72px;z-index:20;background:var(--backdrop);background-size:100% 100vh;background-position:0 -72px;background-repeat:no-repeat;border-bottom:1px solid var(--line);margin:0 calc(var(--gut)*-1) 22px}
+.dbar.free{background:none} /* not stuck yet: the page backdrop shows through without a seam */
 .dnav{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;padding:0 calc(var(--gut) - 12px)}
 .dnav::-webkit-scrollbar{display:none}
 .dnav button{flex:none;border:0;border-bottom:3px solid transparent;background:none;min-height:52px;padding:3px 12px 0;cursor:pointer;color:var(--muted);font-weight:500;white-space:nowrap;display:inline-flex;align-items:center;gap:8px}
@@ -672,7 +687,7 @@ a.cbtn:hover{border-color:var(--text);background:var(--raised)}
 .dnav button[aria-selected="true"]{color:var(--text);font-weight:700;border-color:var(--act)}
 [data-theme="day"] .dnav button[aria-selected="true"]{border-color:var(--text)}
 .dnav button:focus-visible{outline-offset:-4px}
-.dn{background:#FFE600;color:#050A14;font-size:13px;font-weight:700;border-radius:6px;padding:2px 7px;line-height:1.35}
+.dcount{background:#FFE600;color:#050A14;font-size:13px;font-weight:700;border-radius:6px;padding:2px 7px;line-height:1.35}
 #dash-body>.ds:not([data-grp="top"]){display:none}  /* boxes wait here until they are under their tab */
 .dg{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:0 28px;margin-bottom:30px}
 .sc{padding:16px 0 18px;border-top:2px solid var(--text);min-width:0}
@@ -831,7 +846,7 @@ footer{margin-top:clamp(64px,9vw,130px);border-top:1px solid var(--line);overflo
 .flinks button,.flinks a{background:none;border:0;color:var(--text);cursor:pointer;padding:9px 0;min-height:42px;text-align:left;font-size:16px}
 .flinks button:hover,.flinks a:hover{text-decoration:underline;text-underline-offset:4px}
 .foot-word::before{content:"TARÉPARTS"} /* decoration only */
-.foot-word{display:block;font-family:var(--font-display);font-weight:900;font-size:23.9vw;line-height:.74;text-align:center;text-transform:uppercase;letter-spacing:-.02em;white-space:nowrap;margin-top:clamp(30px,5vw,70px);height:.62em;color:var(--raised);user-select:none}
+.foot-word{display:block;font-family:var(--font-display);font-weight:900;font-size:23.9vw;line-height:.74;text-align:center;text-transform:uppercase;letter-spacing:-.02em;white-space:nowrap;margin-top:clamp(30px,5vw,70px);height:.62em;color:var(--text);opacity:.07;user-select:none}
 
 /* =========================================================
    SCREEN CHANGES (only on phones that can do it smoothly)
@@ -910,7 +925,7 @@ nav.top{view-transition-name:top}
   .ftoggle{display:inline-flex}
   .cat-tools{width:100%}.cat-tools .btn,.cat-tools .csort{flex:1}
   .rcount{width:100%;order:2}
-  .dbar{top:60px;margin-bottom:16px}
+  .dbar{top:60px;background-position:0 -60px;margin-bottom:16px}
   .va-btn{display:none}
   .va-panel{left:0;right:0;bottom:calc(var(--tab) + env(safe-area-inset-bottom,0px));width:auto;max-width:none;border-radius:var(--r-l) var(--r-l) 0 0;max-height:calc(100dvh - var(--tab) - 40px)}
   .va-msgs{height:46vh}
@@ -3737,9 +3752,12 @@ function dashTabs() {
   if (!boxes[DASH_TAB]) DASH_TAB = boxes.atodo ? (waiting('atodo') ? 'atodo' : 'anum') : getRole() !== 'provider' || waiting('orders') ? 'orders' : boxes.listings ? 'listings' : 'add';
   if (!boxes[DASH_TAB]) DASH_TAB = tabs[0][0];
   const bar = document.createElement('div'); bar.className = 'dbar';
+  // Solid only while it is stuck under the top bar (72px at most, plus 8 for a clear answer). Without this feature it is always solid.
+  if ('IntersectionObserver' in window) new IntersectionObserver(es => bar.classList.toggle('free', es[es.length - 1].intersectionRatio > .98),
+    { rootMargin: '-80px 200px 9999px 200px', threshold: [0, .98] }).observe(bar);
   bar.innerHTML = `<div class="dnav" role="tablist" aria-label="Dashboard sections" onkeydown="dashKey(event)">${tabs.map(([k, label]) => {
     const n = waiting(k);
-    return `<button type="button" role="tab" id="dt-${k}" aria-controls="dp-${k}" onclick="dashTab('${k}')">${boxes.atodo && k === 'orders' ? 'My orders' : label}${n ? `<span class="dn">${n}${k === 'orders' ? ' new' : ''}</span>` : ''}</button>`;
+    return `<button type="button" role="tab" id="dt-${k}" aria-controls="dp-${k}" onclick="dashTab('${k}')">${boxes.atodo && k === 'orders' ? 'My orders' : label}${n ? `<span class="dcount">${n}${k === 'orders' ? ' new' : ''}</span>` : ''}</button>`;
   }).join('')}</div>`;
   tops.reverse().forEach(d => head.insertAdjacentElement('afterend', d));
   box.appendChild(bar);

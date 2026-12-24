@@ -70,6 +70,36 @@ const PLACES = [
   { id: 3, kind: 'cng', name: 'Test CNG', phone: '0802 000 0000', state: 'Ogun', area: 'Ibafo', note: 'Keke only', lat: 6.80, lng: 3.40, checked_at: null, km: 4 }
 ];
 
+// axe cannot judge words on top of a gradient, so we measure: every text colour against the lightest
+// and the darkest point of the page backdrop, and the labels on the home page wheel.
+async function backdropCheck(page) {
+  const labels = await page.evaluate(() => [...document.querySelectorAll('.co b')].map(b => [b.textContent, getComputedStyle(b).color, getComputedStyle(b).backgroundColor]));
+  await page.addStyleTag({ content: 'body > * { display: none !important }' });
+  const shot = (await page.screenshot()).toString('base64');
+  return page.evaluate(async ([shot, labels]) => {
+    const part = v => (v /= 255) <= .03928 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4;
+    const light = c => .2126 * part(c[0]) + .7152 * part(c[1]) + .0722 * part(c[2]);
+    const ratio = (a, b) => (Math.max(a, b) + .05) / (Math.min(a, b) + .05);
+    const img = new Image(); img.src = 'data:image/png;base64,' + shot; await img.decode();
+    const cv = document.createElement('canvas'); cv.width = img.width; cv.height = img.height;
+    const cx = cv.getContext('2d'); cx.drawImage(img, 0, 0);
+    const px = cx.getImageData(0, 0, cv.width, cv.height).data;
+    let lo = 1, hi = 0;
+    for (let i = 0; i < px.length; i += 28) { const l = light([px[i], px[i + 1], px[i + 2]]); lo = Math.min(lo, l); hi = Math.max(hi, l); }
+    const out = [], css = getComputedStyle(document.documentElement);
+    if (hi - lo < .01) out.push('the page backdrop is one flat colour');
+    for (const name of ['text', 'muted', 'link', 'green', 'yellow', 'ok', 'danger']) {
+      const h = css.getPropertyValue('--' + name).trim(), l = light([1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16)));
+      const worst = Math.min(ratio(l, lo), ratio(l, hi));
+      if (!(worst >= 4.5)) out.push(`--${name} is hard to read on the backdrop (${worst.toFixed(2)} to 1, needs 4.5)`);
+    }
+    const rgb = c => light(c.match(/[\d.]+/g).map(Number));
+    if (!labels.length) out.push('no labels on the home page wheel');
+    for (const [text, ink, box] of labels) if (ratio(rgb(ink), rgb(box)) < 4.5) out.push(`the wheel label "${text}" cannot be read`);
+    return out;
+  }, [shot, labels]);
+}
+
 (async () => {
   const browser = await chromium.launch();
   const problems = [];
@@ -108,6 +138,7 @@ const PLACES = [
         await page.waitForTimeout(1200);
         const res = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa']).analyze();
         if (await page.evaluate(() => document.documentElement.scrollWidth > innerWidth)) errs.push('the screen is wider than the phone');
+        if (name === 'home') errs.push(...await backdropCheck(page));
         const label = `${name} | ${theme} | ${width}px`;
         errs.forEach(e => problems.push(`${label}: script error: ${e}`));
         res.violations.forEach(v => v.nodes.forEach(n =>
