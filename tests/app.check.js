@@ -71,33 +71,71 @@ const PLACES = [
 ];
 
 // axe cannot judge words on top of a gradient, so we measure: every text colour against the lightest
-// and the darkest point of the page backdrop, and the labels on the home page wheel.
+// and the darkest point of the page backdrop. The light moves with the clock, so four hours are measured,
+// and once more with the green light of "Electric". Labels and painted panels are measured as pairs.
 async function backdropCheck(page) {
-  const labels = await page.evaluate(() => [...document.querySelectorAll('.co b')].map(b => [b.textContent, getComputedStyle(b).color, getComputedStyle(b).backgroundColor]));
+  const out = [];
+  const pairs = await page.evaluate(() => {
+    const ink = (sel, box = e => e) => [...document.querySelectorAll(sel)].map(e => [e.textContent.trim(), getComputedStyle(e).color, getComputedStyle(box(e)).backgroundColor]);
+    return { 'wheel label': ink('.co b'), 'vehicle panel': ink('.vc-nm, .vc-ds', e => e.closest('.vc')) };
+  });
   await page.addStyleTag({ content: 'body > * { display: none !important }' });
-  const shot = (await page.screenshot()).toString('base64');
-  return page.evaluate(async ([shot, labels]) => {
-    const part = v => (v /= 255) <= .03928 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4;
-    const light = c => .2126 * part(c[0]) + .7152 * part(c[1]) + .0722 * part(c[2]);
-    const ratio = (a, b) => (Math.max(a, b) + .05) / (Math.min(a, b) + .05);
-    const img = new Image(); img.src = 'data:image/png;base64,' + shot; await img.decode();
-    const cv = document.createElement('canvas'); cv.width = img.width; cv.height = img.height;
-    const cx = cv.getContext('2d'); cx.drawImage(img, 0, 0);
-    const px = cx.getImageData(0, 0, cv.width, cv.height).data;
-    let lo = 1, hi = 0;
-    for (let i = 0; i < px.length; i += 28) { const l = light([px[i], px[i + 1], px[i + 2]]); lo = Math.min(lo, l); hi = Math.max(hi, l); }
-    const out = [], css = getComputedStyle(document.documentElement);
-    if (hi - lo < .01) out.push('the page backdrop is one flat colour');
-    for (const name of ['text', 'muted', 'link', 'green', 'yellow', 'ok', 'danger']) {
-      const h = css.getPropertyValue('--' + name).trim(), l = light([1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16)));
-      const worst = Math.min(ratio(l, lo), ratio(l, hi));
-      if (!(worst >= 4.5)) out.push(`--${name} is hard to read on the backdrop (${worst.toFixed(2)} to 1, needs 4.5)`);
+  for (const [when, js] of [['at dawn', 'setLight(6)'], ['at noon', 'setLight(12)'], ['at dusk', 'setLight(19)'], ['at night', 'setLight(1)'], ['with Electric chosen', "document.body.classList.add('ev-on')"]]) {
+    await page.evaluate(js);
+    await page.waitForTimeout(when.startsWith('with') ? 900 : 60);
+    const shot = (await page.screenshot()).toString('base64');
+    out.push(...(await page.evaluate(measureBackdrop, shot)).map(m => `${m}, ${when}`));
+  }
+  const part = v => (v /= 255) <= .03928 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4;
+  const light = c => { const [r, g, b] = c.match(/[\d.]+/g).map(Number); return .2126 * part(r) + .7152 * part(g) + .0722 * part(b); };
+  for (const [kind, list] of Object.entries(pairs)) {
+    if (!list.length) out.push(`no ${kind} on the home page`);
+    for (const [text, ink, box] of list) {
+      const a = light(ink), b = light(box);
+      if ((Math.max(a, b) + .05) / (Math.min(a, b) + .05) < 4.5) out.push(`the ${kind} "${text}" cannot be read`);
     }
-    const rgb = c => light(c.match(/[\d.]+/g).map(Number));
-    if (!labels.length) out.push('no labels on the home page wheel');
-    for (const [text, ink, box] of labels) if (ratio(rgb(ink), rgb(box)) < 4.5) out.push(`the wheel label "${text}" cannot be read`);
+  }
+  return out;
+}
+// Runs inside the page
+async function measureBackdrop(shot) {
+  const part = v => (v /= 255) <= .03928 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4;
+  const light = c => .2126 * part(c[0]) + .7152 * part(c[1]) + .0722 * part(c[2]);
+  const ratio = (a, b) => (Math.max(a, b) + .05) / (Math.min(a, b) + .05);
+  const img = new Image(); img.src = 'data:image/png;base64,' + shot; await img.decode();
+  const cv = document.createElement('canvas'); cv.width = img.width; cv.height = img.height;
+  const cx = cv.getContext('2d'); cx.drawImage(img, 0, 0);
+  const px = cx.getImageData(0, 0, cv.width, cv.height).data;
+  let lo = 1, hi = 0;
+  for (let i = 0; i < px.length; i += 28) { const l = light([px[i], px[i + 1], px[i + 2]]); lo = Math.min(lo, l); hi = Math.max(hi, l); }
+  const out = [], css = getComputedStyle(document.documentElement);
+  if (hi - lo < .01) out.push('the page backdrop is one flat colour');
+  for (const name of ['text', 'muted', 'link', 'green', 'yellow', 'ok', 'danger']) {
+    const h = css.getPropertyValue('--' + name).trim(), l = light([1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16)));
+    const worst = Math.min(ratio(l, lo), ratio(l, hi));
+    if (!(worst >= 4.5)) out.push(`--${name} is hard to read on the backdrop (${worst.toFixed(2)} to 1, needs 4.5)`);
+  }
+  return out;
+}
+
+// The moving parts of the home page must also work: the scratch card opens, and the shop name reaches the board and the form
+async function homeCheck(page) {
+  return page.evaluate(async () => {
+    const out = [], wait = ms => new Promise(r => setTimeout(r, ms));
+    const card = document.getElementById('scr');
+    scratchNew(); scratchBtn();
+    if (!card.classList.contains('done') || !/^\d{4}$/.test(document.getElementById('scr-n').textContent)) out.push('the scratch card does not show a 4-digit code');
+    if (document.getElementById('scr-n').getAttribute('aria-hidden')) out.push('a screen reader cannot read the opened scratch card');
+    const box = document.getElementById('sign-in');
+    box.value = 'Mama <b>T</b> & Sons Spares'; box.dispatchEvent(new Event('input', { bubbles: true })); await wait(60);
+    const board = document.getElementById('sign-t');
+    if (board.textContent !== box.value || board.children.length) out.push('the shop name on the board is wrong');
+    if (board.scrollWidth > board.clientWidth + 1) out.push('a long shop name runs off the board');
+    sellStart('merchant'); await wait(300);
+    if (document.getElementById('sn').value !== box.value) out.push('the shop name is not carried into the sign-up form');
+    closeAuth();
     return out;
-  }, [shot, labels]);
+  });
 }
 
 (async () => {
@@ -138,7 +176,7 @@ async function backdropCheck(page) {
         await page.waitForTimeout(1200);
         const res = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa']).analyze();
         if (await page.evaluate(() => document.documentElement.scrollWidth > innerWidth)) errs.push('the screen is wider than the phone');
-        if (name === 'home') errs.push(...await backdropCheck(page));
+        if (name === 'home') errs.push(...await homeCheck(page), ...await backdropCheck(page));
         const label = `${name} | ${theme} | ${width}px`;
         errs.forEach(e => problems.push(`${label}: script error: ${e}`));
         res.violations.forEach(v => v.nodes.forEach(n =>

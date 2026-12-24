@@ -5,8 +5,8 @@
 | Folder | What it holds | Used by |
 |---|---|---|
 | `parts/rig-*.webp` | The wheel pulled apart (hub, disc, caliper, rim, tyre). `-s` is the light copy for phones | Top of the home page |
-| `parts/*.webp` | One part each. `-l` is a larger copy | "Know the part?" shelf, yellow seller band, sign-up box, empty states |
-| `vehicles/*.webp` | Two wheeler, keke, car, truck. `_ev` is the green electric version, `-day` the daylight version for Day mode, `-s` the light copy. The `-day` pictures are painted on the card colour (`--tint` in `index.html`), so change both together | "What do you drive?" and listings with no photo yet |
+| `parts/*.webp` | One part each. `-l` is a larger copy | "Point at it" shelf, sign-up box, empty states |
+| `vehicles/*.webp` | Two wheeler, keke, car, truck. `_ev` is the green electric version, `-s` the light copy. The background is see-through, so one picture works on every panel colour, night and day | "What do you drive?" and listings with no photo yet |
 
 These were drawn in Blender (free 3D software) by Claude, so TaréParts owns them.
 If you replace one, keep the same name and size, and change `VERSION` in `sw.js` so phones fetch the new one.
