@@ -4,7 +4,9 @@
 #   1. tareparts.com opens and shows the app;
 #   2. share links (/l/<id>) answer, so the preview worker is running;
 #   3. the database answers, and visitors' phones have not reported a burst of errors
-#      (more than ERROR_LIMIT in the last hour; needs sql/011).
+#      (more than ERROR_LIMIT in the last hour; needs sql/011);
+#   4. the AI assistant has not just run out of credit, and its API key still works
+#      (needs sql/014). This one emails only during the first hour of the problem.
 # Each check retries for about 3 minutes before failing, so short blips stay quiet.
 # When a check fails, GitHub emails you (the account that last changed this file's schedule).
 # To pause it: Actions > "Uptime and errors" > ... > Disable workflow.
@@ -78,3 +80,14 @@ jobs:
             exit 1
           fi
           echo "Database OK, $errors errors in the last hour"
+          ai_alert=$(jq -r '.ai_alert // false' health.json)
+          ai_problem=$(jq -r '.ai_problem // empty' health.json)
+          if [ "$ai_alert" = "true" ]; then
+            if [ "$ai_problem" = "credit" ]; then
+              echo "::error::The AI assistant ran out of Claude credit. Top up at platform.claude.com > Billing. Until then the keyword helper answers. The alert clears by itself after the next question works."
+            else
+              echo "::error::The AI assistant's Claude API key stopped working (expired or deleted). Make a new key at platform.claude.com > API keys and save it in Supabase > Edge Functions > Secrets as ANTHROPIC_API_KEY."
+            fi
+            exit 1
+          fi
+          if [ -n "$ai_problem" ]; then echo "::warning::AI assistant problem still open: $ai_problem (already emailed)"; fi
