@@ -17,7 +17,8 @@ const listing = (id, kind, extra) => Object.assign({
 }, extra);
 const L1 = listing('11111111-2222-4333-8444-555555555551', 'merchant');
 const L2 = listing('11111111-2222-4333-8444-555555555552', 'engineer');
-const L3 = listing('11111111-2222-4333-8444-555555555553', 'merchant', { vehicle_category: 'ev_two_wheeler', title: 'EV bike battery' });
+const PHOTO = 'https://mypfvwjsqrsiqcgqvrvc.supabase.co/storage/v1/object/public/listing-photos/test/1-1.jpg';
+const L3 = listing('11111111-2222-4333-8444-555555555553', 'merchant', { vehicle_category: 'ev_two_wheeler', title: 'EV bike battery', photos: [PHOTO, PHOTO], image_url: PHOTO });
 
 const SCENES = {
   home: '',
@@ -26,6 +27,7 @@ const SCENES = {
   catalogue: "go('catalogue')",
   'listing (merchant)': `go('catalogue'); setTimeout(() => openList('${L1.id}'), 600)`,
   'listing (engineer)': `go('catalogue'); setTimeout(() => openList('${L2.id}'), 600)`,
+  'data saver': `toggleDataSaver(); go('catalogue'); setTimeout(() => openList('${L3.id}'), 600)`,
   terms: "go('terms')",
   privacy: "go('privacy')",
   assistant: 'toggleVA()',

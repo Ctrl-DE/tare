@@ -355,6 +355,8 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;
 .t-ev{background:var(--green);border-color:var(--green);color:var(--ink-on-neon)}
 .t-cat{}
 .t-kind{color:var(--yellow);border-color:rgba(255,230,0,.35)}
+.ds-held{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:18px}
+.ds-held .btn{position:relative;z-index:1}
 .t-kind.k-engineer{color:var(--sky);border-color:rgba(0,209,255,.35)}
 [data-theme="day"] .t-kind{border-color:currentColor;color:#7A5D00}
 [data-theme="day"] .t-kind.k-engineer{color:#08708F}
@@ -499,6 +501,12 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;
 .dh p{font-size:14px;color:var(--muted);margin-top:4px}
 .dg{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:22px}
 .sc{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:16px;position:relative;overflow:hidden}
+.sc-sub{font-size:12px;color:var(--muted);margin-top:4px;line-height:1.4}
+.stats-pick{display:flex;gap:8px;margin:0 0 12px}
+.sbars{display:flex;align-items:flex-end;gap:2px;height:90px;margin-top:16px;padding:8px;background:var(--surface);border:1px solid var(--line);border-radius:14px}
+.sbars span{flex:1;height:100%;display:flex;align-items:flex-end}
+.sbars i{display:block;width:100%;background:var(--blue);border-radius:3px 3px 0 0}
+.sbars-x{display:flex;justify-content:space-between;font-size:12px;color:var(--muted);margin-top:4px}
 .sc::after{content:"";position:absolute;inset:auto 0 0 0;height:3px;background:var(--grad-bar)}
 .sc-lbl{font-size:13px;color:var(--muted);font-weight:600}
 .sc-val{font-size:30px;font-weight:800;margin-top:2px;font-variant-numeric:tabular-nums}
@@ -540,6 +548,7 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;
 .chips{display:flex;flex-wrap:wrap;gap:6px;padding:0 14px 10px}
 .chip{background:var(--raised);border:1px solid var(--line);border-radius:999px;padding:6px 11px;font-size:13px;cursor:pointer;color:var(--text)}
 .chip:hover{border-color:var(--blue)}
+.chip.on{border-color:var(--blue);box-shadow:inset 0 0 0 1px var(--blue)}
 
 /* Catalogue sort, load more, stats */
 .csort{border:1px solid var(--line);background:var(--surface);border-radius:12px;padding:10px 12px;font-size:15px;min-height:44px}
@@ -851,7 +860,7 @@ try { var t = localStorage.getItem('tare-theme'); if (t === 'day' || t === 'dark
 
 <footer>
   <span class="grad-text" style="font-weight:800">TaréParts</span> · Vehicle parts and repairs across Nigeria
-  <div class="flinks"><button id="install-link" onclick="installApp()" hidden>Install the app</button><button onclick="openAdvertise()">Advertise with us</button><button onclick="go('terms')">Terms of Use</button><button onclick="go('privacy')">Privacy Notice</button></div>
+  <div class="flinks"><button id="install-link" onclick="installApp()" hidden>Install the app</button><button id="ds-link" onclick="toggleDataSaver()">Data saver: Off</button><button onclick="openAdvertise()">Advertise with us</button><button onclick="go('terms')">Terms of Use</button><button onclick="go('privacy')">Privacy Notice</button></div>
 </footer>
 
 <!-- AUTH MODAL -->
@@ -1539,6 +1548,7 @@ const db = {
   settleCash: id => run(sb.rpc('settle_rider_cash', { p_id: id })),
   adminRiders: () => run(sb.rpc('admin_riders')),
   adminAppErrors: days => run(sb.rpc('admin_app_errors', { p_days: days || 7 })),
+  adminStats: days => run(sb.rpc('admin_stats', { p_days: days || 7 })),
   adminOrders: () => run(sb.rpc('admin_orders')),
   // Your data and account (migration 009)
   exportMyData: () => run(sb.rpc('export_my_data')),
@@ -1556,7 +1566,16 @@ const db = {
       const path = userId + '/' + Date.now() + '-' + attempt + ext;
       try {
         const { error } = await sb.storage.from(bucket).upload(path, blob, { contentType: type, upsert: false });
-        if (!error) return { data: bucket === PHOTO_BUCKET ? sb.storage.from(bucket).getPublicUrl(path).data.publicUrl : path };
+        if (!error) {
+          if (bucket !== PHOTO_BUCKET) return { data: path };
+          // A small copy (about 400px, ~25 KB) for listing cards, so browsing uses far less data.
+          // If it fails, cards simply fall back to the full photo.
+          if (ext === '.jpg') {
+            try { const t = await shrinkPhoto(blob, THUMB_SIZE, 0.72); await sb.storage.from(bucket).upload(thumbPath(path), t, { contentType: 'image/jpeg', upsert: true }); }
+            catch (e) { logWarn('[Tare photo] thumbnail skipped', e); }
+          }
+          return { data: sb.storage.from(bucket).getPublicUrl(path).data.publicUrl };
+        }
         logWarn('[Tare photo] upload error, try ' + attempt, error);
         last = error;
       } catch (e) {
@@ -1573,6 +1592,7 @@ const db = {
   removePhoto(urls) {
     const marker = '/' + PHOTO_BUCKET + '/';
     const paths = [].concat(urls || []).filter(u => u && u.indexOf(marker) !== -1).map(u => decodeURIComponent(u.split(marker)[1]));
+    paths.slice().forEach(p => { if (/\.jpg$/.test(p)) paths.push(thumbPath(p)); }); // their small card copies too
     if (!paths.length) return Promise.resolve({});
     return run(sb.storage.from(PHOTO_BUCKET).remove(paths));
   }
@@ -1611,6 +1631,39 @@ const plural = (n, word) => n.toLocaleString('en-NG') + ' ' + word + (n === 1 ? 
 
 // Photos of a listing, cover first (older rows only have image_url)
 const photosOf = l => (l.photos && l.photos.length) ? l.photos : (l.image_url ? [l.image_url] : []);
+
+// ---------- DATA SAVER (D-053) ----------
+// Listing cards load a small copy of each photo (name.t.jpg, made at upload). Older photos have
+// no small copy, so the card falls back to the full photo once.
+// Data saver mode goes further: no photos until the person taps "Show photos". It turns on by
+// itself when the phone's own data saver (Lite mode) is on, and can be switched in the footer.
+const THUMB_SIZE = 400;
+const thumbPath = p => p.replace(/\.jpg$/, '.t.jpg');
+const thumbOf = u => (u && u.indexOf('/' + PHOTO_BUCKET + '/') !== -1 && /\.jpg$/.test(u)) ? thumbPath(u) : u;
+// The full link is read from data-full (never written into the onerror code), so a strange link cannot run as script
+function thumbFail(img) { img.onerror = null; const full = img.dataset.full; if (full && img.src !== full) img.src = full; }
+let DATA_SAVER = (() => {
+  try { const v = localStorage.getItem('tare-datasaver'); if (v) return v === 'on'; } catch (e) {}
+  return !!(navigator.connection && navigator.connection.saveData);
+})();
+function dataSaverLabel() { const el = $('ds-link'); if (el) el.textContent = 'Data saver: ' + (DATA_SAVER ? 'On' : 'Off'); }
+function toggleDataSaver() {
+  DATA_SAVER = !DATA_SAVER;
+  try { localStorage.setItem('tare-datasaver', DATA_SAVER ? 'on' : 'off'); } catch (e) {}
+  document.documentElement.classList.toggle('data-saver', DATA_SAVER);
+  dataSaverLabel();
+  toast(DATA_SAVER ? 'Data saver is on. Photos load only when you tap.' : 'Data saver is off. Photos load as you scroll.');
+  rerenderGrids();
+}
+function rerenderGrids() {
+  if (curPage === 'home') renderHome();
+  else if (curPage === 'catalogue') runSearch(true);
+  else if (curPage === 'provider') renderProvider();
+  else if (curPage === 'dashboard') renderDash();
+}
+const PHOTOS_ASKED = new Set(); // listings whose photos the person chose to load in data saver mode
+function showPhotos(id) { PHOTOS_ASKED.add(id); openList(id); }
+document.documentElement.classList.toggle('data-saver', DATA_SAVER);
 const VBADGE = '<span class="vbadge" title="TaréParts checked a live photo of this shop at its location">✓ Verified shop</span>';
 // Star text such as ★★★★☆ for a rating from 1 to 5 (rounded to the nearest whole star)
 const starText = r => { const n = Math.max(0, Math.min(5, Math.round(Number(r) || 0))); return '★'.repeat(n) + '☆'.repeat(5 - n); };
@@ -1622,7 +1675,7 @@ function card(l) {
   const np = photosOf(l).length;
   const meta = (l.provider_verified ? VBADGE : '') + ratingHtml(l.provider_rating, l.provider_reviews);
   return `<div class="lc ${catClass(l.vehicle_category)}" role="button" tabindex="0" aria-label="${esc(l.title)}" onclick="openList('${l.id}')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openList('${l.id}')}">
-    <div class="lc-img">${l.image_url ? `<img src="${esc(l.image_url)}" alt="" loading="lazy" decoding="async">${np > 1 ? `<span class="pcount" aria-label="${np} photos">📷 ${np}</span>` : ''}` : vicon(l.vehicle_category)}</div>
+    <div class="lc-img">${l.image_url && !DATA_SAVER ? `<img src="${esc(thumbOf(l.image_url))}" alt="" loading="lazy" decoding="async" data-full="${esc(l.image_url)}" onerror="thumbFail(this)">${np > 1 ? `<span class="pcount" aria-label="${np} photos">📷 ${np}</span>` : ''}` : vicon(l.vehicle_category) + (l.image_url ? `<span class="pcount" aria-label="${np} ${np === 1 ? 'photo' : 'photos'}, hidden by data saver">📷 ${np}</span>` : '')}</div>
     <div class="lc-body">
       <div class="tags">
         <span class="tag t-type">${l.type === 'part' ? 'Spare Part' : 'Repair'}</span>
@@ -1912,8 +1965,11 @@ async function openList(id) {
   const who = esc(l.provider_name || 'Provider') + (l.city ? ' · ' + esc(l.city) : '');
   const ph = photosOf(l);
   const trust = (l.provider_verified ? VBADGE : '') + ratingHtml(l.provider_rating, l.provider_reviews);
+  const held = DATA_SAVER && ph.length && !PHOTOS_ASKED.has(id);
   // One photo: a plain picture. More: swipe between them, with arrows and a counter.
-  const media = ph.length > 1
+  const media = held
+    ? `<div class="lm-img ${catClass(l.vehicle_category)} ds-held">${vicon(l.vehicle_category)}<button type="button" class="btn btn-o" onclick="showPhotos('${l.id}')">Show ${ph.length === 1 ? 'photo' : ph.length + ' photos'} (data saver is on)</button></div>`
+    : ph.length > 1
     ? `<div class="gal" id="gal" onscroll="galCount()" aria-label="Photos, swipe for more">${ph.map((u, i) => `<img src="${esc(u)}" alt="${esc(l.title)}, photo ${i + 1} of ${ph.length}"${i ? ' loading="lazy"' : ''}>`).join('')}</div>
        <div class="gal-bar"><button type="button" onclick="galGo(-1)" aria-label="Previous photo">‹</button><span id="gal-n" aria-live="polite">Photo 1 of ${ph.length}</span><button type="button" onclick="galGo(1)" aria-label="Next photo">›</button></div>`
     : `<div class="lm-img ${catClass(l.vehicle_category)}">${ph.length ? `<img src="${esc(ph[0])}" alt="${esc(l.title)}">` : vicon(l.vehicle_category)}</div>`;
@@ -2687,6 +2743,48 @@ async function adminRidersHtml() {
     <button class="btn btn-p" id="prd-btn" style="margin-top:6px" onclick="addRider(true)">Add pool rider</button></div>`;
 }
 
+// Admin: pilot numbers for the last 7, 30 or 90 days (D-054, needs sql/012)
+let STATS_DAYS = 7;
+async function adminStatsHtml() {
+  const r = await db.adminStats(STATS_DAYS);
+  if (r.error) return '';
+  return `<div class="ds" id="admin-stats">${statsInner(r.data || {})}</div>`;
+}
+async function adminStatsPeriod(d, btn) {
+  STATS_DAYS = d;
+  busy(btn, true);
+  const r = await db.adminStats(d);
+  busy(btn, false);
+  if (r.error) { toast(r.error); return; }
+  const el = $('admin-stats'); if (el) { el.innerHTML = statsInner(r.data || {}); countUp(el); }
+}
+function statsInner(st) {
+  const p = st.people || {}, li = st.listings || {}, a = st.activity || {}, o = st.orders || {};
+  const n = v => Number(v) || 0;
+  const tile = (ic, lbl, v, sub) => `<div class="sc"><div class="sc-ic">${ic}</div><div class="sc-lbl">${lbl}</div><div class="sc-val" data-count="${n(v)}">${n(v).toLocaleString('en-NG')}</div>${sub ? `<div class="sc-sub">${sub}</div>` : ''}</div>`;
+  const days = st.by_day || [];
+  const max = Math.max(1, ...days.map(x => n(x.orders)));
+  const totalOrders = days.reduce((t, x) => t + n(x.orders), 0);
+  const bars = days.length > 1 ? `<div class="sbars" role="img" aria-label="Orders per day: ${totalOrders} in ${days.length} days">${days.map(x => {
+      const h = Math.round(n(x.orders) / max * 100);
+      return `<span title="${esc(x.day)}: ${n(x.orders)} orders, ${n(x.delivered)} delivered"><i style="height:${Math.max(h, n(x.orders) ? 6 : 2)}%"></i></span>`;
+    }).join('')}</div><div class="sbars-x"><span>${esc(days[0].day)}</span><span>Orders per day</span><span>${esc(days[days.length - 1].day)}</span></div>` : '';
+  const pick = [7, 30, 90].map(d => `<button type="button" class="chip${d === n(st.days) ? ' on' : ''}" aria-pressed="${d === n(st.days)}" onclick="adminStatsPeriod(${d}, this)">${d} days</button>`).join('');
+  return `<h2>Pilot numbers</h2>
+    <div class="stats-pick" role="group" aria-label="Period">${pick}</div>
+    <div class="dg">
+      ${tile('🧾', 'Orders placed', o.placed, n(o.open) + ' open now')}
+      ${tile('✅', 'Delivered', o.delivered, n(o.paid_transfer) + ' transfer · ' + n(o.paid_cash) + ' cash')}
+      ${tile('₦', 'Value delivered', o.delivered_value, 'All time ' + money(n(o.delivered_value_all_time)))}
+      ${tile('📈', '6% would be', o.fee_6pct, 'Planning only, nothing charged')}
+      ${tile('🏪', 'Shops with orders', o.shops_with_orders, n(li.shops_with_listings) + ' shops have listings')}
+      ${tile('👥', 'New sign-ups', p.new, n(p.total) + ' people in total')}
+      ${tile('🔧', 'Providers', p.providers, n(p.merchants) + ' merchants · ' + n(p.engineers) + ' engineers · ' + n(p.verified_shops) + ' verified')}
+      ${tile('📋', 'Active listings', li.active, n(li.new) + ' new in this period')}
+      ${tile('👁', 'Listing views', a.listing_views, n(a.contacts_opened) + ' contacts opened')}
+    </div>${bars}`;
+}
+
 // Admin: errors visitors' phones reported in the last 7 days (needs sql/011)
 async function adminErrorsHtml() {
   const r = await db.adminAppErrors(7);
@@ -2850,7 +2948,7 @@ async function adminHtml() {
       </div></div>`;
   });
   const [shops, removed, reviews, payouts, orders] = await Promise.all([shopChecksHtml(), removedHtml(), adminReviewsHtml(), adminPayoutsHtml(), adminOrdersHtml()]);
-  return shops + payouts + (await adminRidersHtml()) + (await adminErrorsHtml()) + `<div class="ds"><h2>Reports to review (${items.length})</h2>${items.length ? items.join('') : '<div class="empty" style="padding:24px">No open reports.</div>'}</div>` + removed + reviews + orders;
+  return (await adminStatsHtml()) + shops + payouts + (await adminRidersHtml()) + (await adminErrorsHtml()) + `<div class="ds"><h2>Reports to review (${items.length})</h2>${items.length ? items.join('') : '<div class="empty" style="padding:24px">No open reports.</div>'}</div>` + removed + reviews + orders;
 }
 // Admin: live shop photos waiting for a Verified badge decision
 const REJECT = { not_a_shop: 'Photo does not show a shop or workshop', unclear: 'Photo too dark or blurry', location: 'Location does not match the address', other: 'Could not confirm for another reason' };
@@ -3149,15 +3247,17 @@ async function decodePhoto(f) {
     img.src = src;
   });
 }
-async function shrinkPhoto(f) {
+// Shrinks a photo to fit max x max pixels (1000 for the full photo, THUMB_SIZE for card copies)
+async function shrinkPhoto(f, max, quality) {
+  max = max || 1000;
   const img = await decodePhoto(f);
   const w = img.width, h = img.height;
-  const s = Math.min(1, 1000 / Math.max(w, h));
+  const s = Math.min(1, max / Math.max(w, h));
   const c = document.createElement('canvas');
   c.width = Math.round(w * s); c.height = Math.round(h * s);
   c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
   if (img.close) img.close();
-  return await new Promise((res, rej) => c.toBlob(b => b ? res(b) : rej(new Error('encode failed')), 'image/jpeg', 0.8));
+  return await new Promise((res, rej) => c.toBlob(b => b ? res(b) : rej(new Error('encode failed')), 'image/jpeg', quality || 0.8));
 }
 const PHOTO_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
 const PHOTO_MAX = 2 * 1024 * 1024; // must match the bucket's 2 MB limit
@@ -3403,6 +3503,7 @@ function sendVA() {
   window.addEventListener('hashchange', slotGuide);
   $('f-state').innerHTML = stateOptions('', 'All of Nigeria');
   applyTheme(document.documentElement.getAttribute('data-theme') === 'day' ? 'day' : 'dark');
+  dataSaverLabel();
   if (!sb) return;
   $('featured-grid').innerHTML = skeletonHtml(3);
   await afterAuth();
