@@ -48,6 +48,24 @@ jobs:
           case "$SUPABASE_DB_URL" in *pooler.supabase.com*|"") ;; *) echo "::warning::SUPABASE_DB_URL does not look like the Session pooler string. GitHub cannot reach the direct (IPv6) address.";; esac
           exit $missing
 
+      - name: Make the address safe for passwords with symbols
+        # A database password with @ # / ? : or % breaks a connection address unless those
+        # characters are encoded. This splits the address at the LAST @ (the password may hold
+        # others), encodes the password, and hands the fixed address to the next steps.
+        run: |
+          fixed=$(python3 - <<'PY'
+          import os, urllib.parse
+          u = os.environ['SUPABASE_DB_URL'].strip()
+          scheme, rest = u.split('://', 1)
+          creds, host = rest.rsplit('@', 1)
+          user, pw = creds.split(':', 1)
+          pw = urllib.parse.unquote(pw)  # in case it was already encoded
+          print(f"{scheme}://{user}:{urllib.parse.quote(pw, safe='')}@{host}")
+          PY
+          )
+          echo "::add-mask::$fixed"
+          echo "SUPABASE_DB_URL=$fixed" >> "$GITHUB_ENV"
+
       - uses: supabase/setup-cli@v1
         with:
           version: latest
