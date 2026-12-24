@@ -38,8 +38,8 @@ self.addEventListener('fetch', e => {
     return;
   }
 
-  // Fonts, icons, photos of our own, and the pinned Supabase library: saved copy first
-  const sameStatic = url.origin === self.location.origin && /\/(fonts|icons|img)\//.test(url.pathname);
+  // Fonts, icons, the map library, photos of our own, and the pinned Supabase library: saved copy first
+  const sameStatic = url.origin === self.location.origin && /\/(fonts|icons|img|vendor)\//.test(url.pathname);
   const pinnedLib = url.hostname === 'cdn.jsdelivr.net' && /@\d+\.\d+\.\d+/.test(url.pathname);
   if (sameStatic || pinnedLib) {
     e.respondWith(caches.match(req).then(hit => hit || fetch(req).then(res => {
