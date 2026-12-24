@@ -895,6 +895,30 @@ AK93CbSQ+obU7bOZsigL51puwZRfqGfpCbcpg13sgmSnB9Gczirv+B5c7uuxFn4YrwBBmocvVNARfqnH
 00KEO1ngJI4teRhiap1Pc/w4WB1zjRsGeTZzNJDJ7djEC8LxKqvmb8hgcr5VezxYHcM+6XFYUdwEvEnFtvFJEW+EOG3yYDss7yAnOvht72ks8x/ww/02oZcDYegoLjxoL3MBdzT8el75qnvg5gf+ICQyN8puTcLBW1bj9PuENOicBGD3klcZmE8QOO9M6zCxh3gXx0hBsl3qXp6II8ByvIKiuEsV3ETyUKZ8GK/vVdL3REuZUnQexj+bCIh8S5kgJ1j4ARDx/ArXDfADCZYGqfLjNs2uLb6FcUbQ4+r8eRxTAfCRAxQI/IwZPVru/fbXf7r2leFaKQSro363wNmy03PRql60h20TTzbZ64NylhTtE+d0vJpMNaMPnnVcJFGfqqkfOZe8VgQWGs00vn2qtAqTZ1Iwa59mWNKuGJo/47FB40ft3aeL8pOhi3o0aSz5lgz5mmOXkb2e2F6s1bWTk+MjKnv6rQX+TALECV9JQ1pnWCiOdIC5/yEQb4VC4eJsnHg5W69HVQfrKNAILAskah+AZi1R+4A/UlggJR44h4qPsx6C7capeiRTyNv/IEYzyImqKv4TvueX/Md0ktddGFDcJGjsZRoRXM+dUdgex8b1MX0T1kRxfvnzNZ3Mo6Ycdeys/wOXGxlGRkp+fnaQgl2rgTRkTgcYsvigXjp6vtuxCuFuWcCPHtjJKu8eX1+dpr+Rv797xjnl9aRYNe6b1fzSWltd3All+9/DaCfMruFYc23byMOwOmKPUOle0RT/D3ewvGYZV665AAAAAElFTkSuQmCC");
   --pattern-size:600px auto;
 }
+/* Breakdown help and map pins (D-059, D-060) */
+.bd-cta .sec-head{margin-bottom:12px}
+.bd-sos{border:2px solid var(--danger);border-radius:var(--r-l);padding:18px;margin:0 0 22px;background:var(--surface)}
+.bd-sos h2{font-size:20px;line-height:1.25;margin-bottom:6px;display:flex;gap:10px;align-items:center}
+.bd-sos h2 svg{color:var(--danger);flex:none}
+.bd-sos p{font-size:15px;line-height:1.55;color:var(--muted)}
+.bd-nums{display:flex;flex-wrap:wrap;gap:10px;margin:14px 0 8px}
+.bd-num{display:flex;flex-direction:column;min-width:150px;padding:10px 16px;border:1px solid var(--edge);border-radius:var(--r-m);color:var(--text);text-decoration:none;background:var(--raised)}
+.bd-num b{font-family:var(--fh,inherit);font-size:30px;line-height:1.1}
+.bd-num span{font-size:14px;color:var(--muted)}
+.bd-tools{display:flex;flex-wrap:wrap;gap:10px;margin:0 0 6px}
+.bd-list{display:grid;gap:12px;margin-top:14px}
+.bd-item{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;border:1px solid var(--line);border-radius:var(--r-m);padding:14px 16px;background:var(--surface)}
+.bd-item h3{font-size:18px;margin:6px 0 4px}
+.bd-item .acts{display:flex;gap:8px;flex-wrap:wrap}
+.mapbox{height:240px;border-radius:var(--r-m);border:1px solid var(--line);margin:10px 0;overflow:hidden;background:var(--raised)}
+.mapbox[hidden]{display:none}
+.pin-ic{color:var(--danger)}
+.pin-ic svg{width:36px;height:36px;filter:none;stroke-width:2.4}
+.lbl{display:block;font-size:14.5px;font-weight:500;margin-bottom:6px}
+.bd-h2{font-size:22px;margin:30px 0 6px}
+.pl-note{font-size:14px;color:var(--muted);margin-bottom:10px}
+.lc-dist:empty{display:none}
+.lc-dist::before{content:" · "}
 </style>
 <script>
 // Apply the saved day/night choice before the page paints, to avoid a flash
@@ -962,6 +986,11 @@ try { var t = localStorage.getItem('tare-theme'); if (t === 'day' || t === 'dark
   <section class="sec" aria-labelledby="h-parts">
     <div class="sec-head"><h2 class="sec-t" id="h-parts">Know the part?</h2><p class="sec-s">Pick it off the shelf and see who has it.</p></div>
     <div class="shelf" id="shelf"></div>
+  </section>
+
+  <section class="sec bd-cta" aria-labelledby="h-bd">
+    <div class="sec-head"><h2 class="sec-t" id="h-bd">Broken down?</h2><p class="sec-s">Towing, mobile mechanics, vulcanizers and battery jump-starts near you.</p></div>
+    <button class="btn btn-p" onclick="go('breakdown')">Get breakdown help</button>
   </section>
 
   <section class="sec" aria-labelledby="h-veh">
@@ -1080,6 +1109,42 @@ try { var t = localStorage.getItem('tare-theme'); if (t === 'day' || t === 'dark
   </div>
 </div>
 
+<!-- BREAKDOWN HELP (D-059) -->
+<div class="page" id="page-breakdown">
+  <div class="dash">
+    <div class="dh"><h1>Breakdown help</h1><p>Roadside help from providers near you: towing, mobile mechanics, vulcanizers and battery jump-starts.</p></div>
+    <div class="bd-sos" role="note" aria-labelledby="bd-sos-h">
+      <h2 id="bd-sos-h"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 5 5.5V11c0 4.800 3 8 7 10 4-2 7-5.200 7-10V5.5z"/><path d="M12 8v5M12 16h.01"/></svg>Anyone hurt or in danger? Call first.</h2>
+      <p>TaréParts is not an emergency service. Nobody here is sent to you automatically. If there is a crash, an injury, a fire or a threat, call these numbers before anything else.</p>
+      <div class="bd-nums">
+        <a class="bd-num" href="tel:112"><b>112</b><span>National emergency line</span></a>
+        <a class="bd-num" href="tel:122"><b>122</b><span>FRSC road crash help</span></a>
+      </div>
+      <p style="font-size:13px">Both calls are free. Numbers checked 24 December 2026.</p>
+    </div>
+    <div class="bd-tools">
+      <button class="btn btn-o" id="bd-loc" onclick="bdLocate()"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s7-6.1 7-11.5A7 7 0 0 0 5 9.5C5 14.9 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>Nearest first</button>
+      <button class="btn btn-o" id="bd-share" onclick="shareMyLocation(this)"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3.5M8 7l4-3.5L16 7"/><path d="M5 12v7a1.5 1.5 0 0 0 1.5 1.5h11A1.5 1.5 0 0 0 19 19v-7"/></svg>Send my location on WhatsApp</button>
+    </div>
+    <div class="vtabs" id="bd-tabs" role="group" aria-label="Type of help"></div>
+    <div class="tip" id="bd-stat" aria-live="polite" style="margin-top:10px"></div>
+    <div class="bd-list" id="bd-list"></div>
+    <h2 class="bd-h2" id="tow-h">Towing hotlines</h2>
+    <p class="pl-note">Towing companies you can call directly. TaréParts checks each number, but prices are agreed between you and them.</p>
+    <div class="bd-list" id="tow-list" aria-labelledby="tow-h"></div>
+
+    <h2 class="bd-h2" id="pl-h">Fuel and charging</h2>
+    <p class="pl-note">Petrol stations, CNG stations and EV charging points. We do not know if they have fuel, gas or power right now, or their prices today. Check before you go: call first when you can.</p>
+    <div class="vtabs" id="pl-tabs" role="group" aria-label="Type of station"></div>
+    <div class="mapbox" id="pl-map" hidden></div>
+    <div class="tip" id="pl-stat" aria-live="polite" style="margin-top:10px"></div>
+    <div class="bd-list" id="pl-list"></div>
+    <button class="btn btn-o" style="margin-top:12px" onclick="openPlaceReport(null)">Report a missing place</button>
+
+    <p class="tip" style="margin-top:18px">Do you tow vehicles, fix tyres or jump-start batteries? Add a Repair listing in your dashboard and choose your roadside service, and you will show up here.</p>
+  </div>
+</div>
+
 <!-- PROVIDER PAGE -->
 <div class="page" id="page-provider">
   <div class="dash" id="prov-body"></div>
@@ -1098,7 +1163,7 @@ try { var t = localStorage.getItem('tare-theme'); if (t === 'day' || t === 'dark
 <footer>
   <div class="foot">
     <div><p style="color:var(--text);font-size:19px;max-width:26ch">Parts and repairs across Nigeria.</p><p style="margin-top:10px">Need help? <a href="mailto:support@tareparts.com">support@tareparts.com</a></p></div>
-    <div><div class="foot-h">Browse</div><div class="flinks"><button onclick="browse('part')">Spare parts</button><button onclick="browse('repair')">Repairs</button><button onclick="browse('ev')">Electric vehicles</button><button onclick="browse('all')">All listings</button></div></div>
+    <div><div class="foot-h">Browse</div><div class="flinks"><button onclick="browse('part')">Spare parts</button><button onclick="browse('repair')">Repairs</button><button onclick="browse('ev')">Electric vehicles</button><button onclick="browse('all')">All listings</button><button onclick="go('breakdown')">Breakdown help</button></div></div>
     <div><div class="foot-h">Business</div><div class="flinks"><button onclick="sellStart()">Sell on TaréParts</button><button onclick="openAdvertise()">Advertise with us</button></div></div>
     <div><div class="foot-h">Settings and legal</div><div class="flinks"><button id="install-link" onclick="installApp()" hidden>Install the app</button><button id="ds-link" onclick="toggleDataSaver()">Data saver: Off</button><button onclick="go('terms')">Terms of Use</button><button onclick="go('privacy')">Privacy Notice</button></div></div>
   </div>
@@ -1205,6 +1270,25 @@ try { var t = localStorage.getItem('tare-theme'); if (t === 'day' || t === 'dark
 </div>
 
 <!-- ADVERTISE MODAL -->
+<div class="ov" id="place-ov" role="dialog" aria-modal="true" aria-labelledby="place-title">
+  <div class="modal" style="max-width:400px">
+    <button class="mc" onclick="closePlaceReport()" aria-label="Close"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+    <h2 id="place-title">Report a place</h2>
+    <p class="sub" id="place-sub">Tell us what is missing or wrong. TaréParts checks it before the list changes.</p>
+    <div id="pr-new">
+      <div class="fg"><label for="pr-kind">Type</label><select id="pr-kind">
+        <option value="petrol">Petrol station</option><option value="cng">CNG station</option>
+        <option value="ev_charge">EV charging point</option><option value="tow_hotline">Towing service</option></select></div>
+      <div class="fg"><label for="pr-name">Name</label><input type="text" id="pr-name" maxlength="80" placeholder="For example: NNPC, Mowe junction"></div>
+      <div class="fg"><label for="pr-area">Area or landmark</label><input type="text" id="pr-area" maxlength="80" placeholder="Opposite the main gate"></div>
+      <div class="fg"><label for="pr-phone">Phone (optional)</label><input type="tel" id="pr-phone" maxlength="20" inputmode="tel"></div>
+      <label class="chk" style="display:flex;gap:8px;align-items:center;margin-bottom:12px;font-size:14.5px"><input type="checkbox" id="pr-here"> I am there now: add my location</label>
+    </div>
+    <div class="fg"><label for="pr-note">What should we know?</label><input type="text" id="pr-note" maxlength="300" placeholder="For example: closed down, new number, sells CNG now"></div>
+    <button class="btn btn-p" id="pr-btn" style="width:100%;padding:13px" onclick="submitPlaceReport()">Send</button>
+  </div>
+</div>
+
 <div class="ov" id="adv-ov" role="dialog" aria-modal="true" aria-labelledby="adv-title">
   <div class="modal" style="max-width:440px">
     <button class="mc" onclick="$('adv-ov').classList.remove('open')" aria-label="Close"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
@@ -1842,6 +1926,21 @@ const db = {
   adminStats: days => run(sb.rpc('admin_stats', { p_days: days || 7 })),
   adminAiUsage: () => run(sb.rpc('admin_ai_usage', { p_days: 14 })),
   appHealth: () => run(sb.rpc('app_health')),
+  // Breakdown help and map pins (migration 015)
+  breakdown: o => run(sb.rpc('breakdown_providers', o)),
+  setRescue: (id, svc) => run(sb.rpc('set_listing_rescue', { p_id: id, p_service: svc || null })),
+  distances: (ids, p) => run(sb.rpc('listing_distances', { p_ids: ids, p_lat: p.lat, p_lng: p.lng })),
+  shopPin: listingId => run(sb.rpc('get_shop_pin', { p_listing_id: listingId })),
+  myShopPin: () => run(sb.rpc('my_shop_pin')),
+  setShopPin: p => run(sb.rpc('set_my_shop_pin', { p_lat: p.lat, p_lng: p.lng, p_accuracy: p.acc || 0 })),
+  setOrderPin: (id, p) => run(sb.rpc('set_order_pin', { p_order: id, p_lat: p.lat, p_lng: p.lng, p_accuracy: p.acc || 0 })),
+  orderPin: id => run(sb.rpc('order_pin', { p_order: id })),
+  places: o => run(sb.rpc('list_places', o)),
+  reportPlace: o => run(sb.rpc('report_place', o)),
+  adminPlaces: () => run(sb.rpc('admin_places')),
+  adminSavePlace: o => run(sb.rpc('admin_save_place', o)),
+  adminPlaceReports: () => run(sb.rpc('admin_place_reports')),
+  adminClosePlaceReport: (id, done) => run(sb.rpc('admin_close_place_report', { p_id: id, p_done: done })),
   adminOrders: () => run(sb.rpc('admin_orders')),
   // Your data and account (migration 009)
   exportMyData: () => run(sb.rpc('export_my_data')),
@@ -1979,7 +2078,7 @@ function card(l) {
     <div class="lc-body">
       <div class="lc-price${priceClass(l.price)}">${money(l.price)}</div>
       <div class="lc-name">${esc(l.title)}</div>
-      <div class="lc-prov">${esc(l.provider_name || 'Provider')}${l.city ? ', ' + esc(l.city) : ''}</div>
+      <div class="lc-prov">${esc(l.provider_name || 'Provider')}${l.city ? ', ' + esc(l.city) : ''}<span class="lc-dist" data-dist="${esc(l.id)}"></span></div>
       ${meta ? `<div class="lc-meta">${meta}</div>` : ''}
     </div>
   </div>`;
@@ -2010,6 +2109,7 @@ async function go(pg, fromBack) {
     if (!catLoadedAt || Date.now() - catLoadedAt > 60000) await runSearch(true);
   }
   if (pg === 'provider') { await renderProvider(); }
+  if (pg === 'breakdown') { await renderBreakdown(); }
   if (pg === 'dashboard') { await renderDash(); }
   if (pg === 'terms') renderLegal('terms');
   if (pg === 'privacy') renderLegal('privacy');
@@ -2372,6 +2472,7 @@ async function openList(id) {
     </div>
     <h2>${esc(l.title)}</h2>
     <div class="lm-price${priceClass(l.price)}">${money(l.price)}</div>
+    <div class="tip" id="lm-dist" style="margin:0 0 10px" hidden></div>
     <p class="lm-desc">${esc(l.description || 'No description provided.')}</p>
     ${l.provider_id && !onThisProvider
       ? `<button class="prov-link" onclick="openProvider('${l.provider_id}')"><span class="av" aria-hidden="true">${esc((l.provider_name || '?').trim().charAt(0).toUpperCase())}</span><span><b>${esc(l.provider_name || 'Provider')}</b><small>${l.city ? esc(l.city) : 'See their page and reviews'}</small>${trust ? `<span class="lc-meta" style="margin-top:3px">${trust}</span>` : ''}</span>${I.right}</button>`
@@ -2388,6 +2489,7 @@ async function openList(id) {
     ${adHtml('listing') ? `<div data-slot="Advert: listing, ${AD_SIZES.listing}">${adHtml('listing')}</div>` : ''}
     </div></div>`;
   $('list-ov').classList.add('open');
+  listingDistance(id);
 
   if (!user) {
     $('contact-box').innerHTML = `<div class="contact-lock">
@@ -2416,7 +2518,8 @@ async function openList(id) {
       (waNum ? `<a class="cbtn wa" href="${waLink(c.whatsapp, 'Hello, I saw "' + l.title + '" (' + money(l.price) + ') on TaréParts. Is it available?')}" target="_blank" rel="noopener">${I.chat}WhatsApp<span>${esc(c.whatsapp)}</span></a>` : '') +
       (c.phone ? `<a class="cbtn" href="tel:${esc(c.phone)}">${I.phone}Call<span>${esc(c.phone)}</span></a>` : '') +
       (c.address ? `<div class="cbtn addr">${I.pin}${esc(c.address)}</div>` : '') +
-      '</div>';
+      '<span id="shop-pin-slot" style="display:contents"></span></div>';
+    shopPinLink(id);
   }
   ORDER.wa = c ? (c.whatsapp || c.phone || '') : '';
   if (user.id !== l.provider_id && l.is_active && !l.removed_by_admin && $('order-box')) {
@@ -2554,6 +2657,7 @@ async function openEdit(id) {
     <div class="alf">
       <div class="fg span2"><label for="ed-title">Listing name</label><input type="text" id="ed-title" maxlength="100" value="${esc(l.title)}"></div>
       <div class="fg"><label for="ed-type">Type</label><select id="ed-type"><option value="part"${l.type === 'part' ? ' selected' : ''}>Spare part</option><option value="repair"${l.type === 'repair' ? ' selected' : ''}>Repair service</option></select></div>
+      <div class="fg"><label for="ed-rescue">Breakdown help (repair services only)</label><select id="ed-rescue">${rescueOptions(l.rescue_service)}</select></div>
       <div class="fg"><label for="ed-cat">Vehicle category</label><select id="ed-cat">${catOptions(l.vehicle_category)}</select></div>
       <div class="fg"><label for="ed-price">Price in Naira (optional)</label><input type="number" id="ed-price" min="0" inputmode="numeric" value="${l.price == null ? '' : Math.round(Number(l.price))}"></div>
       ${locFields('ed', l)}
@@ -2589,6 +2693,9 @@ async function saveEdit() {
   busy(btn, false);
   if (error) { await db.removePhoto(up.uploaded); toast('Could not save. ' + error); return; }
   await db.removePhoto(editingPhotos.filter(u => !up.urls.includes(u))); // delete photo files that were taken out
+  const was = (EXTRA.find(x => x.id === editingId) || {}).rescue_service || '';
+  const svc = $('ed-type').value === 'repair' ? $('ed-rescue').value : '';
+  if (svc !== was) { const rr = await db.setRescue(editingId, svc); if (rr.error) toast('Saved, but Breakdown help could not be changed. ' + rr.error, 8000); }
   closeEdit();
   staleListings();
   toast('Listing updated.');
@@ -2852,12 +2959,15 @@ function openOrder(id) {
   if (!user) { closeList(); openAuth('login'); return; }
   const l = findListing(id);
   if (!l) return;
-  ORDER.listing = l;
+  ORDER.listing = l; ORDER.pin = null;
   $('order-title').textContent = 'Order: ' + l.title;
   $('order-body').innerHTML = `
     <p class="sub">${esc(l.provider_name || 'Seller')} · ${money(l.price)} each</p>
     <div class="fg"><label for="or-qty">How many?</label><input type="number" id="or-qty" min="1" max="20" value="1" inputmode="numeric" oninput="orderSum()"></div>
     <div class="fg"><label for="or-to">Where should it come to?</label><input type="text" id="or-to" maxlength="200" placeholder="e.g. Gate 3, Redemption Camp, near the bus stop"></div>
+    <div class="fg"><span class="lbl" id="or-pin-l">Map pin (optional, helps the rider find you)</span>
+      <button type="button" class="btn btn-o" id="or-pin-btn" aria-describedby="or-pin-l" onclick="orderLocate()">${I.pin}Use my location</button>
+      <div class="mapbox" id="or-map" hidden></div><div class="tip" id="or-pin-stat" aria-live="polite"></div></div>
     <div class="fg"><label for="or-ph">Phone the rider can call</label><input type="tel" id="or-ph" maxlength="20" value="${esc(profile && profile.phone)}" placeholder="0803 ..."></div>
     <div class="fg"><label for="or-note">Note for the seller (optional)</label><input type="text" id="or-note" maxlength="500" placeholder="e.g. For a 2015 Bajaj RE keke"></div>
     <div class="paybox" id="or-sum" aria-live="polite"></div>
@@ -2885,7 +2995,13 @@ async function submitOrder() {
   busy(btn, false);
   if (r.error) { toast(r.error); return; }
   const ref = r.data && r.data[0] && r.data[0].order_ref;
-  const msg = `Hello, I just placed order ${ref} on TaréParts: ${qty} x ${l.title}. Deliver to: ${to}. My number: ${ph}. Please accept it in your TaréParts dashboard.`;
+  const oid = r.data && r.data[0] && r.data[0].order_id;
+  let pinNote = '';
+  if (ORDER.pin && oid) {
+    const pr = await db.setOrderPin(oid, ORDER.pin);
+    if (!pr.error) pinNote = ` Map pin: ${mapsUrl(ORDER.pin)}`;
+  }
+  const msg = `Hello, I just placed order ${ref} on TaréParts: ${qty} x ${l.title}. Deliver to: ${to}.${pinNote} My number: ${ph}. Please accept it in your TaréParts dashboard.`;
   $('order-title').textContent = 'Order sent';
   $('order-body').innerHTML = `
     <div class="paybox" style="text-align:center"><div style="font-size:13px;color:var(--muted)">Your order number</div><div style="font-size:24px;font-weight:800;letter-spacing:1px">${esc(ref)}</div></div>
@@ -2913,7 +3029,7 @@ function orderCard(o) {
   if (buyer) {
     if (o.status === 'requested') {
       body = `<div class="meta" style="margin-top:6px">Waiting for the seller to accept. Drop-off: ${esc(o.deliver_to || '')}</div>`;
-      acts = `<button class="btn btn-d" onclick="orderCancel('${o.id}',this)">Cancel order</button>`;
+      acts = `<button class="btn btn-o" onclick="orderPinLater('${o.id}',this)">${I.pin}Add or move map pin</button><button class="btn btn-d" onclick="orderCancel('${o.id}',this)">Cancel order</button>`;
     }
     if (o.status === 'accepted') {
       const pay = o.pay_number
@@ -2922,14 +3038,14 @@ function orderCard(o) {
         : `<div class="warn">This seller has not added a bank account yet. Ask them in WhatsApp, or pay cash to the rider for small orders.</div>`;
       body = riderLineHtml(o) + `<div class="hcode"><div style="font-size:13px">Your handover code</div><b>${esc(o.handover_code || '----')}</b><div style="font-size:13px;color:var(--muted)">Give this code to the rider only after you have checked the part and paid. Never share it before.</div></div>
         <div class="paybox">${pay}<div style="font-size:13px;color:var(--muted);margin-top:6px">Never pay anyone who says they are from TaréParts. TaréParts does not collect money.</div></div>`;
-      acts = `<button class="btn btn-d" onclick="orderCancel('${o.id}',this)">Cancel order</button>`;
+      acts = `<button class="btn btn-o" onclick="orderPinLater('${o.id}',this)">${I.pin}Add or move map pin</button><button class="btn btn-d" onclick="orderCancel('${o.id}',this)">Cancel order</button>`;
     }
   } else {
     const contact = o.status === 'requested' || o.status === 'accepted'
       ? `<div class="meta" style="margin-top:6px">Drop-off: ${esc(o.deliver_to || '')}<br>Phone: <a href="tel:${esc(o.customer_phone || '')}">${esc(o.customer_phone || '')}</a> · <a class="wa-link" target="_blank" rel="noopener" href="${waLink(o.customer_phone, 'Hello, this is about your TaréParts order ' + o.ref + ' (' + o.title + ').')}">WhatsApp</a>${o.note ? '<br>Note: ' + esc(o.note) : ''}</div>` : '';
     if (o.status === 'requested') {
       body = contact;
-      acts = `<button class="btn btn-p" onclick="orderRespond('${o.id}',true,this)">Accept</button><button class="btn btn-d" onclick="orderRespond('${o.id}',false,this)">Decline</button>`;
+      acts = `<button class="btn btn-p" onclick="orderRespond('${o.id}',true,this)">Accept</button><button class="btn btn-o" onclick="orderPinShow('${o.id}',this)">${I.pin}Delivery pin</button><button class="btn btn-d" onclick="orderRespond('${o.id}',false,this)">Decline</button>`;
     }
     if (o.status === 'accepted') {
       body = contact + (o.code_locked
@@ -2940,7 +3056,7 @@ function orderCard(o) {
             <div class="fg" id="ocash-${o.id}" hidden><label for="oa-${o.id}">Cash paid, in Naira${o.rider_name ? ' (the rider now holds it)' : ''}</label><input type="number" id="oa-${o.id}" min="1" inputmode="numeric" value="${o.unit_price != null ? Number(o.unit_price) * o.qty : ''}"></div>
             <button class="btn btn-p" style="width:100%" onclick="orderDeliver('${o.id}',this)">Confirm delivery</button></div>`);
       body = riderPickHtml(o) + body;
-      acts = `<button class="btn btn-d" onclick="orderCancel('${o.id}',this)">Cancel order</button>`;
+      acts = `<button class="btn btn-o" onclick="orderPinShow('${o.id}',this)">${I.pin}Delivery pin</button><button class="btn btn-d" onclick="orderCancel('${o.id}',this)">Cancel order</button>`;
     }
   }
   return `<div class="ord">${head}${track}${body}${acts ? `<div class="acts">${acts}</div>` : ''}</div>`;
@@ -3418,7 +3534,7 @@ async function adminHtml() {
       </div></div>`;
   });
   const [shops, removed, reviews, payouts, orders] = await Promise.all([shopChecksHtml(), removedHtml(), adminReviewsHtml(), adminPayoutsHtml(), adminOrdersHtml()]);
-  return (await adminStatsHtml()) + shops + payouts + (await adminRidersHtml()) + (await adminAiHtml()) + (await adminErrorsHtml()) + `<div class="ds" data-grp="atodo" data-n="${items.length}"><h2>Reports to review (${items.length})</h2>${items.length ? items.join('') : '<div class="empty" style="padding:24px">No open reports.</div>'}</div>` + removed + reviews + orders;
+  return (await adminStatsHtml()) + shops + payouts + (await adminRidersHtml()) + (await adminAiHtml()) + (await adminErrorsHtml()) + (await adminPlacesHtml()) + `<div class="ds" data-grp="atodo" data-n="${items.length}"><h2>Reports to review (${items.length})</h2>${items.length ? items.join('') : '<div class="empty" style="padding:24px">No open reports.</div>'}</div>` + removed + reviews + orders;
 }
 // Admin: live shop photos waiting for a Verified badge decision
 const REJECT = { not_a_shop: 'Photo does not show a shop or workshop', unclear: 'Photo too dark or blurry', location: 'Location does not match the address', other: 'Could not confirm for another reason' };
@@ -3664,8 +3780,10 @@ async function renderDashInner() {
       ${noLoc ? `<div class="ds" data-grp="top" data-hot="1"><h2>Add a location to ${noLoc === 1 ? '1 listing' : noLoc + ' listings'}</h2><p style="font-size:14px;color:var(--muted);line-height:1.5">Customers can now search by state and area. Listings without them do not show up in those searches. Tap Edit on the listings marked below and choose the state and area.</p></div>` : ''}
       ${mine.length ? mineHtml : ''}
       ${newListingHtml()}
-      ${shopBoxHtml(vr)}`;
+      ${shopBoxHtml(vr)}
+      <div class="ds" data-grp="shop" id="pin-box"><h2>Shop location on the map</h2><div id="pin-body">${loadingHtml('Loading your shop pin...')}</div></div>`;
     draftFill();
+    renderPinBox();
   }
 }
 // Add a listing (three short steps on a phone, one page on a laptop). What you type is kept on this phone until you publish
@@ -3682,6 +3800,7 @@ function newListingHtml() {
       ${step(1, fixes ? 'What do you offer?' : 'What are you selling?', `
           <div class="fg"><label for="nl-title">Listing name</label><input type="text" id="nl-title" maxlength="100" placeholder="e.g. Brake Pad Set"></div>
           <div class="fg"><label for="nl-type">Type</label><select id="nl-type"><option value="part">Spare part</option><option value="repair"${fixes ? ' selected' : ''}>Repair service</option></select></div>
+          <div class="fg"><label for="nl-rescue">Breakdown help (repair services only)</label><select id="nl-rescue">${rescueOptions('')}</select></div>
           <div class="fg"><label for="nl-cat">Vehicle</label><select id="nl-cat">
             <option value="two_wheeler">Two wheelers</option><option value="three_wheeler">Three wheelers (keke)</option>
             <option value="four_wheeler">Cars and SUVs</option><option value="truck">Trucks</option>
@@ -3716,7 +3835,7 @@ function nlMissing(n) {
   if (n === 3 && !$('nl-phone').value.trim()) return [3, 'nl-phone', 'Add a phone number buyers can call.'];
 }
 function nlNext(n) { const m = nlMissing(n); if (m) { nlStep(m[0], m[1]); toast(m[2]); } else nlStep(n + 1); }
-const DRAFT = 'tare-draft', NL_KEEP = ['state', 'lga', 'place', 'phone', 'wa', 'addr'], NL_ALL = ['title', 'type', 'cat', 'price', 'desc', ...NL_KEEP];
+const DRAFT = 'tare-draft', NL_KEEP = ['state', 'lga', 'place', 'phone', 'wa', 'addr'], NL_ALL = ['title', 'type', 'rescue', 'cat', 'price', 'desc', ...NL_KEEP];
 const draftRead = () => { try { const d = JSON.parse(localStorage.getItem(DRAFT)); return d && user && d.by === user.id ? d : {}; } catch (e) { return {}; } };
 function draftSave(only) {
   if (!user || !$('nl-title')) return;
@@ -3894,7 +4013,7 @@ async function publishListing() {
   if (up.error) { busy(btn, false); toast(up.error, 12000); return; }
   btn.textContent = 'Publishing...';
   // Listing and contacts are saved together in one database step: both succeed or neither does
-  const { error } = await db.createListing({
+  const { data: newId, error } = await db.createListing({
     p_title: title,
     p_type: $('nl-type').value,
     p_vehicle_category: $('nl-cat').value,
@@ -3913,6 +4032,8 @@ async function publishListing() {
     return;
   }
   PICKS.nl = [];
+  const svc = $('nl-type').value === 'repair' ? $('nl-rescue').value : '';
+  if (svc && newId) { const rr = await db.setRescue(newId, svc); if (rr.error) toast('Listing published, but Breakdown help could not be set yet. ' + rr.error, 8000); }
   staleListings(); // make the new listing appear on Home and Catalogue straight away
   toast('Listing published.');
   draftSave(NL_KEEP); // the draft is done; keep the phone, address and area for the next one
@@ -4039,6 +4160,397 @@ async function sendVA() {
   box.insertAdjacentHTML('beforeend', `<div class="vm bot">${html}</div>`);
   box.scrollTop = box.scrollHeight;
   vaBusy = false;
+}
+
+// ---------- MAPS, LOCATION PINS AND BREAKDOWN HELP (D-059, D-060, D-061; needs sql/015) ----------
+// Map pictures come from OpenStreetMap while we build. Before launch, swap this for a paid
+// tile provider (D-060): change only this line and the credit text.
+const MAP_TILES = { url: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png', credit: '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> contributors', max: 19 };
+const RESCUE = { tow: 'Towing', mobile_mechanic: 'Mobile mechanic', vulcanizer: 'Vulcanizer (tyres)', battery_jump: 'Battery jump-start' };
+const PLACE_KIND = { petrol: 'Petrol station', cng: 'CNG station', ev_charge: 'EV charging', tow_hotline: 'Towing' };
+const rescueOptions = cur => `<option value="">Not listed in Breakdown help</option>` + Object.entries(RESCUE).map(([k, v]) => `<option value="${k}"${k === cur ? ' selected' : ''}>${esc(v)}</option>`).join('');
+const kmText = km => km == null ? '' : Number(km) <= 0.5 ? 'under 0.5 km away' : `about ${Number(km)} km away`;
+const mapsUrl = p => `https://www.google.com/maps/search/?api=1&query=${Number(p.lat).toFixed(6)},${Number(p.lng).toFixed(6)}`;
+const telHref = n => 'tel:' + String(n || '').replace(/[^\d+]/g, '');
+
+// The phone's location, kept for one hour in this tab only (never saved on our server unless you press Save)
+function myLoc() {
+  try { const v = JSON.parse(sessionStorage.getItem('tare-loc') || 'null'); return v && Date.now() - v.at < 3600e3 ? v : null; } catch (e) { return null; }
+}
+function getLocation(fresh) {
+  const have = !fresh && myLoc();
+  if (have) return Promise.resolve(have);
+  return new Promise((ok, no) => {
+    if (!navigator.geolocation) return no(new Error('This browser cannot share your location. Type a landmark instead.'));
+    navigator.geolocation.getCurrentPosition(p => {
+      const v = { lat: p.coords.latitude, lng: p.coords.longitude, acc: Math.round(p.coords.accuracy || 0), at: Date.now() };
+      try { sessionStorage.setItem('tare-loc', JSON.stringify(v)); } catch (e) {}
+      ok(v); fillDistances();
+    }, e => no(new Error(e.code === 1
+      ? 'Location is blocked for this site. Tap the lock icon by the web address, allow Location, then try again.'
+      : 'Could not find your location. Turn on Location (GPS) in your phone settings, step outside if you can, and try again.')),
+    { enableHighAccuracy: true, timeout: 15000, maximumAge: 60000 });
+  });
+}
+
+// Leaflet (the map library) loads only when a map is first opened, to save data
+let leafletReady = null;
+function loadLeaflet() {
+  if (window.L) return Promise.resolve(window.L);
+  if (!leafletReady) leafletReady = new Promise((ok, no) => {
+    const css = document.createElement('link'); css.rel = 'stylesheet'; css.href = 'vendor/leaflet/leaflet.css'; document.head.appendChild(css);
+    const js = document.createElement('script'); js.src = 'vendor/leaflet/leaflet.js';
+    js.onload = () => ok(window.L); js.onerror = () => { leafletReady = null; no(new Error('The map could not load. Check your connection.')); };
+    document.head.appendChild(js);
+  });
+  return leafletReady;
+}
+const pinIcon = L => L.divIcon({ className: 'pin-ic', html: I.pin, iconSize: [36, 36], iconAnchor: [18, 34] });
+// Show a map in el. pos = {lat,lng}. With onMove the pin can be dragged or moved by tapping the map.
+// Returns null (and the caller shows text) when Data saver is on.
+async function pinMap(el, pos, onMove, extra) {
+  if (DATA_SAVER) { el.hidden = true; return null; }
+  el.hidden = false;
+  const L = await loadLeaflet();
+  if (el._map) { el._map.remove(); el._map = null; }
+  const map = L.map(el, { zoomControl: true, attributionControl: true }).setView([pos.lat, pos.lng], 16);
+  L.tileLayer(MAP_TILES.url, { maxZoom: MAP_TILES.max, attribution: MAP_TILES.credit }).addTo(map);
+  const m = L.marker([pos.lat, pos.lng], { icon: pinIcon(L), draggable: !!onMove, keyboard: !!onMove, title: onMove ? 'Drag to the exact spot' : 'Location' }).addTo(map);
+  if (onMove) {
+    const moved = ll => { m.setLatLng(ll); onMove({ lat: ll.lat, lng: ll.lng, acc: 0 }); };
+    m.on('dragend', () => moved(m.getLatLng()));
+    map.on('click', e => moved(e.latlng));
+  }
+  if (extra) extra(L, map);
+  el._map = map;
+  setTimeout(() => map.invalidateSize(), 60);
+  return map;
+}
+
+// ---- Distances on listing cards (rounded on the server; exact shop spots stay private) ----
+let distTimer = null; const DIST = new Map();
+function fillDistances() {
+  clearTimeout(distTimer);
+  distTimer = setTimeout(async () => {
+    const loc = myLoc(); if (!loc) return;
+    const spans = [...document.querySelectorAll('.lc-dist[data-dist]')].filter(s => !s.textContent);
+    const need = [...new Set(spans.map(s => s.dataset.dist))].filter(id => !DIST.has(id)).slice(0, 60);
+    if (need.length) {
+      const r = await db.distances(need, loc);
+      if (r.error) return; // sql/015 not run yet: just no distances
+      need.forEach(id => DIST.set(id, null));
+      (r.data || []).forEach(x => DIST.set(x.listing_id || x.id, x.km));
+    }
+    spans.forEach(s => { const km = DIST.get(s.dataset.dist); if (km != null) s.textContent = Number(km) <= 0.5 ? '< 0.5 km' : Number(km) + ' km'; });
+  }, 250);
+}
+new MutationObserver(() => { if (myLoc()) fillDistances(); }).observe(document.body, { childList: true, subtree: true });
+
+async function listingDistance(id) {
+  const loc = myLoc(), el = $('lm-dist'); if (!loc || !el) return;
+  const r = await db.distances([id], loc);
+  const km = !r.error && r.data && r.data[0] && r.data[0].km;
+  if (km != null && $('lm-dist')) { el.textContent = 'The shop is ' + kmText(km) + ' (straight line).'; el.hidden = false; }
+}
+// After contacts are shown: a link to the shop's exact spot (only for people who opened contacts)
+async function shopPinLink(id) {
+  const r = await db.shopPin(id);
+  const p = !r.error && r.data && r.data[0];
+  const slot = $('shop-pin-slot');
+  if (p && slot) slot.innerHTML = `<a class="cbtn" target="_blank" rel="noopener" href="${esc(mapsUrl(p))}">${I.pin}Open shop on the map</a>`;
+}
+
+// ---- Breakdown help page ----
+const BD = { svc: '', pk: '' };
+async function renderBreakdown() {
+  const tabs = [['', 'All'], ...Object.entries(RESCUE)];
+  $('bd-tabs').innerHTML = tabs.map(([k, v]) => `<button aria-pressed="${k === BD.svc}" onclick="BD.svc='${k}';renderBreakdown()">${esc(v.replace(/ \(.*\)/, ''))}</button>`).join('');
+  $('pl-tabs').innerHTML = [['', 'All'], ['petrol', 'Petrol'], ['cng', 'CNG'], ['ev_charge', 'EV charging']].map(([k, v]) => `<button aria-pressed="${k === BD.pk}" onclick="BD.pk='${k}';loadPlaces()">${v}</button>`).join('')
+    + `<button aria-pressed="false" id="pl-mapbtn" onclick="togglePlaceMap()">${DATA_SAVER ? 'Map off (Data saver)' : 'Show map'}</button>`;
+  $('bd-loc').lastChild.textContent = myLoc() ? 'Update my location' : 'Nearest first';
+  await Promise.all([loadRescue(), loadTow(), loadPlaces()]);
+}
+async function loadRescue() {
+  const loc = myLoc();
+  $('bd-stat').textContent = 'Loading...';
+  const r = await db.breakdown({ p_service: BD.svc || null, p_state: null, p_lat: loc ? loc.lat : null, p_lng: loc ? loc.lng : null, p_limit: 40 });
+  if (r.error) { $('bd-stat').textContent = ''; $('bd-list').innerHTML = errorHtml(r.error, 'renderBreakdown()'); return; }
+  const rows = r.data || [];
+  $('bd-stat').textContent = rows.length ? (loc ? `${rows.length} found, nearest first.` : `${rows.length} found. Tap "Nearest first" to sort by distance.`) : '';
+  $('bd-list').innerHTML = rows.length ? rows.map(x => `<div class="bd-item"><div>
+      <span class="chip">${esc(RESCUE[x.rescue_service] || '')}</span>
+      <h3>${esc(x.title)}</h3>
+      <div class="meta">${esc(x.provider_name || '')}${x.provider_verified ? ' · ✓ Verified shop' : ''}${x.place || x.lga ? ' · ' + esc(x.place || x.lga) : ''}${x.km != null ? ' · ' + esc(kmText(x.km)) : ''}</div>
+      <div class="meta">${money(x.price)}</div></div>
+      <div class="acts"><button class="btn btn-p" onclick="bdCall('${esc(x.id)}',this)">${I.phone}Call</button><button class="btn btn-o" onclick="bdOpen('${esc(x.id)}',this)">Details</button></div></div>`).join('')
+    : `<div class="empty" style="padding:22px">No ${BD.svc ? esc(RESCUE[BD.svc].toLowerCase()) + ' providers' : 'roadside providers'} listed yet. Try the towing hotlines below, or call someone you trust.</div>`;
+}
+async function loadTow() {
+  const loc = myLoc();
+  const r = await db.places({ p_kinds: ['tow_hotline'], p_state: null, p_lat: loc ? loc.lat : null, p_lng: loc ? loc.lng : null, p_limit: 30 });
+  if (r.error) { $('tow-list').innerHTML = ''; return; }
+  const rows = r.data || [];
+  $('tow-list').innerHTML = rows.length ? rows.map(x => `<div class="bd-item"><div><h3>${esc(x.name)}</h3>
+      <div class="meta">${esc([x.area, x.state].filter(Boolean).join(', '))}${x.km != null ? ' · ' + esc(kmText(x.km)) : ''}</div>${x.note ? `<div class="meta">${esc(x.note)}</div>` : ''}</div>
+      <div class="acts">${x.phone ? `<a class="btn btn-p" href="${esc(telHref(x.phone))}">${I.phone}Call ${esc(x.phone)}</a>` : ''}<button class="linkbtn" onclick="openPlaceReport(${Number(x.id)},'${esc(x.name).replace(/'/g, '&#39;')}')">Wrong number?</button></div></div>`).join('')
+    : '<div class="empty" style="padding:22px">No towing hotlines added yet for this area.</div>';
+}
+let PLACES = [];
+async function loadPlaces() {
+  const loc = myLoc();
+  document.querySelectorAll('#pl-tabs button:not(#pl-mapbtn)').forEach(b => b.setAttribute('aria-pressed', String(b.textContent === ({ '': 'All', petrol: 'Petrol', cng: 'CNG', ev_charge: 'EV charging' })[BD.pk])));
+  $('pl-stat').textContent = 'Loading...';
+  const r = await db.places({ p_kinds: BD.pk ? [BD.pk] : ['petrol', 'cng', 'ev_charge'], p_state: null, p_lat: loc ? loc.lat : null, p_lng: loc ? loc.lng : null, p_limit: 100 });
+  if (r.error) { $('pl-stat').textContent = ''; $('pl-list').innerHTML = errorHtml(r.error, 'loadPlaces()'); return; }
+  PLACES = r.data || [];
+  $('pl-stat').textContent = PLACES.length ? `${PLACES.length} places${loc ? ', nearest first' : ''}.` : '';
+  $('pl-list').innerHTML = PLACES.length ? PLACES.map(x => `<div class="bd-item"><div><span class="chip">${esc(PLACE_KIND[x.kind])}</span><h3>${esc(x.name)}</h3>
+      <div class="meta">${esc([x.area, x.state].filter(Boolean).join(', '))}${x.km != null ? ' · ' + esc(kmText(x.km)) : ''}</div>
+      ${x.note ? `<div class="meta">${esc(x.note)}</div>` : ''}${x.checked_at ? `<div class="meta">Last checked ${esc(new Date(x.checked_at).toLocaleDateString('en-NG', { day: 'numeric', month: 'short', year: 'numeric' }))}</div>` : ''}</div>
+      <div class="acts">${x.phone ? `<a class="btn btn-o" href="${esc(telHref(x.phone))}">${I.phone}Call</a>` : ''}${x.lat != null ? `<a class="btn btn-o" target="_blank" rel="noopener" href="${esc(mapsUrl(x))}">${I.pin}Directions</a>` : ''}<button class="linkbtn" onclick="openPlaceReport(${Number(x.id)},'${esc(x.name).replace(/'/g, '&#39;')}')">Wrong or closed?</button></div></div>`).join('')
+    : '<div class="empty" style="padding:22px">No places listed yet for this type. Know one? Report a missing place below.</div>';
+  if (!$('pl-map').hidden) drawPlaceMap();
+}
+async function togglePlaceMap() {
+  if (DATA_SAVER) { toast('Maps are off while Data saver is on. The list below has directions links.'); return; }
+  const box = $('pl-map'), b = $('pl-mapbtn');
+  if (!box.hidden) { box.hidden = true; b.setAttribute('aria-pressed', 'false'); b.textContent = 'Show map'; return; }
+  b.setAttribute('aria-pressed', 'true'); b.textContent = 'Hide map';
+  try { await drawPlaceMap(); } catch (e) { box.hidden = true; toast(e.message); }
+}
+async function drawPlaceMap() {
+  const pts = PLACES.filter(x => x.lat != null), loc = myLoc();
+  const centre = loc || pts[0] || { lat: 6.8296, lng: 3.4351 }; // Mowe, the pilot area (D-030)
+  await pinMap($('pl-map'), centre, null, (L, map) => {
+    const ic = L.divIcon({ className: 'pin-ic', html: I.bolt, iconSize: [30, 30], iconAnchor: [15, 15] });
+    const ll = pts.map(x => { L.marker([x.lat, x.lng], { icon: ic, title: x.name }).addTo(map).bindPopup(`<b>${esc(x.name)}</b><br>${esc(PLACE_KIND[x.kind])}${x.phone ? `<br><a href="${esc(telHref(x.phone))}">${esc(x.phone)}</a>` : ''}`); return [x.lat, x.lng]; });
+    if (loc) ll.push([loc.lat, loc.lng]);
+    if (ll.length > 1) map.fitBounds(ll, { padding: [30, 30], maxZoom: 15 });
+  });
+}
+async function bdLocate() {
+  const b = $('bd-loc'); b.disabled = true; $('bd-stat').textContent = 'Finding your location...';
+  try { await getLocation(true); await renderBreakdown(); toast('Sorted by distance from you.'); }
+  catch (e) { $('bd-stat').textContent = e.message; }
+  b.disabled = false;
+}
+async function shareMyLocation(b) {
+  b.disabled = true;
+  try {
+    const p = await getLocation(true);
+    const text = `I need help. My location: ${mapsUrl(p)}${p.acc ? ` (accurate to about ${p.acc} m)` : ''}`;
+    window.open('https://wa.me/?text=' + encodeURIComponent(text), '_blank', 'noopener');
+  } catch (e) { toast(e.message, 8000); }
+  b.disabled = false;
+}
+// Call a roadside provider: contacts stay behind login, like every other listing (Phase 0 rule)
+async function bdCall(id, b) {
+  if (!user) { toast('Log in to see phone numbers. It keeps numbers safe from scammers.'); openAuth('login'); return; }
+  b.disabled = true;
+  const r = await db.getContact(id);
+  b.disabled = false;
+  const c = !r.error && (Array.isArray(r.data) ? r.data[0] : r.data);
+  if (!c) { toast(r.error || 'No phone number on this listing. Tap Details.'); return; }
+  if (c.phone) location.href = telHref(c.phone);
+  else if (c.whatsapp) window.open(waLink(c.whatsapp, 'Hello, I found you on TaréParts Breakdown help. I need help now.').replace(/&amp;/g, '&'), '_blank', 'noopener');
+  else toast('No phone number on this listing. Tap Details.');
+}
+
+async function bdOpen(id, b) {
+  if (!findListing(id)) {
+    b.disabled = true; const r = await db.listingById(id); b.disabled = false;
+    const l = !r.error && (Array.isArray(r.data) ? r.data[0] : r.data);
+    if (!l) { toast(r.error || 'This listing is no longer available.'); return; }
+    remember([l]);
+  }
+  openList(id);
+}
+
+// ---- Report a missing or wrong place ----
+let reportPlaceId = null;
+function openPlaceReport(id, name) {
+  if (!user) { toast('Log in to report a place. It stops fake reports.'); openAuth('login'); return; }
+  reportPlaceId = id;
+  $('pr-new').hidden = id != null;
+  $('place-title').textContent = id != null ? 'Report: ' + (name || 'this place').replace(/&#39;/g, "'") : 'Report a missing place';
+  ['pr-name', 'pr-area', 'pr-phone', 'pr-note'].forEach(k => { $(k).value = ''; });
+  $('pr-here').checked = false;
+  $('place-ov').classList.add('open');
+}
+function closePlaceReport() { $('place-ov').classList.remove('open'); }
+async function submitPlaceReport() {
+  const note = $('pr-note').value.trim(), isNew = reportPlaceId == null;
+  if (isNew && $('pr-name').value.trim().length < 2) { toast('Add the name of the place.'); $('pr-name').focus(); return; }
+  if (note.length < 3) { toast('Tell us what we should know.'); $('pr-note').focus(); return; }
+  const b = $('pr-btn'); b.disabled = true;
+  let loc = null;
+  if (isNew && $('pr-here').checked) { try { loc = await getLocation(true); } catch (e) { toast(e.message, 8000); b.disabled = false; return; } }
+  const r = await db.reportPlace({ p_place: reportPlaceId, p_kind: isNew ? $('pr-kind').value : null, p_name: isNew ? $('pr-name').value : null,
+    p_phone: isNew ? $('pr-phone').value : null, p_area: isNew ? $('pr-area').value : null, p_note: note, p_lat: loc ? loc.lat : null, p_lng: loc ? loc.lng : null });
+  b.disabled = false;
+  if (r.error) { toast(/daily_report_limit/.test(r.error) ? 'You have sent 10 reports today. Thank you! Try again tomorrow.' : 'Could not send. ' + r.error); return; }
+  closePlaceReport(); toast('Thank you. TaréParts will check it.');
+}
+
+// ---- Order form: optional map pin for the rider ----
+async function orderLocate() {
+  const b = $('or-pin-btn'), st = $('or-pin-stat'); b.disabled = true; st.textContent = 'Finding your location...';
+  try {
+    const p = await getLocation(true);
+    ORDER.pin = p;
+    const say = q => { st.textContent = DATA_SAVER ? `Location added (accurate to about ${q.acc || p.acc} m). Map is hidden while Data saver is on.` : 'Pin added. Drag it, or tap the map, to the exact gate or spot.'; };
+    say(p);
+    await pinMap($('or-map'), p, q => { ORDER.pin = q; st.textContent = 'Pin moved. The rider will see this spot.'; });
+    b.lastChild.textContent = 'Find me again';
+  } catch (e) { st.textContent = e.message; }
+  b.disabled = false;
+}
+// From the order list: add or move the pin on an open order, or (seller) see it
+async function orderPinLater(id, b) {
+  const card = b.closest('.ord');
+  let box = card.querySelector('.opin');
+  if (!box) { card.insertAdjacentHTML('beforeend', `<div class="opin"><div class="mapbox" hidden></div><div class="tip" aria-live="polite"></div><button class="btn btn-p" hidden>Save this pin</button></div>`); box = card.querySelector('.opin'); }
+  const st = box.querySelector('.tip'), save = box.querySelector('button');
+  b.disabled = true; st.textContent = 'Finding your location...';
+  let pin;
+  try { pin = await getLocation(true); } catch (e) { st.textContent = e.message; b.disabled = false; return; }
+  b.disabled = false;
+  const old = await db.orderPin(id);
+  const had = !old.error && old.data && old.data[0] && old.data[0].lat != null;
+  st.textContent = DATA_SAVER ? `Your location is ready (accurate to about ${pin.acc} m). Tap Save.` : 'Drag the pin, or tap the map, to the exact spot, then tap Save.';
+  await pinMap(box.querySelector('.mapbox'), pin, q => { pin = q; });
+  save.hidden = false;
+  save.textContent = had ? 'Move pin here' : 'Save this pin';
+  save.onclick = async () => {
+    save.disabled = true;
+    const r = await db.setOrderPin(id, pin);
+    save.disabled = false;
+    if (r.error) { st.textContent = 'Could not save. ' + r.error; return; }
+    st.textContent = 'Saved. The seller and rider can open it from their order list.'; save.hidden = true;
+  };
+}
+async function orderPinShow(id, b) {
+  b.disabled = true;
+  const r = await db.orderPin(id);
+  b.disabled = false;
+  const p = !r.error && r.data && r.data[0];
+  if (!p || p.lat == null) { toast(r.error ? 'Could not load the pin. ' + r.error : 'The customer has not added a map pin. Use the drop-off text and call them.'); return; }
+  window.open(mapsUrl(p), '_blank', 'noopener');
+}
+
+// ---- Provider dashboard: where the shop is ----
+async function renderPinBox() {
+  const body = $('pin-body'); if (!body) return;
+  const r = await db.myShopPin();
+  if (r.error) { body.innerHTML = '<p class="tip">Shop locations are not switched on yet.</p>'; return; }
+  const p = r.data && r.data[0];
+  body.innerHTML = `<p style="font-size:14.5px;color:var(--muted);margin-bottom:10px">Customers see only how far away you are, never the exact spot. The exact pin shows only to people who open your contacts, so they can find you.</p>
+    <div class="tip" id="pin-stat" aria-live="polite">${p && p.lat != null ? (p.from_photo ? 'Your pin comes from your shop photo check. Stand in your shop and tap "Use my location" to make it exact.' : 'Your shop pin is saved.') : 'No pin yet. Stand in your shop and tap "Use my location".'}</div>
+    <div class="mapbox" id="pin-map" hidden></div>
+    <div class="acts" style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn btn-o" id="pin-loc" onclick="pinHere()">${I.pin}Use my location</button><button class="btn btn-p" id="pin-save" hidden onclick="pinSave()">Save pin</button></div>`;
+  if (p && p.lat != null) { try { await pinMap($('pin-map'), p, q => { SHOPPIN = q; $('pin-save').hidden = false; }); } catch (e) {} }
+}
+let SHOPPIN = null;
+async function pinHere() {
+  const b = $('pin-loc'); b.disabled = true; $('pin-stat').textContent = 'Finding your location...';
+  try {
+    SHOPPIN = await getLocation(true);
+    $('pin-stat').textContent = SHOPPIN.acc > 100 ? `Your phone is only sure to about ${SHOPPIN.acc} m. Step outside your shop for a better fix, or drag the pin.` : 'Drag the pin, or tap the map, if it is not on your shop. Then tap Save pin.';
+    await pinMap($('pin-map'), SHOPPIN, q => { SHOPPIN = q; });
+    $('pin-save').hidden = false;
+  } catch (e) { $('pin-stat').textContent = e.message; }
+  b.disabled = false;
+}
+async function pinSave() {
+  if (!SHOPPIN) return;
+  const b = $('pin-save'); b.disabled = true;
+  const r = await db.setShopPin(SHOPPIN);
+  b.disabled = false;
+  if (r.error) { toast('Could not save. ' + r.error); return; }
+  b.hidden = true; $('pin-stat').textContent = 'Saved. Customers nearby will now see how far you are.'; DIST.clear();
+}
+
+// ---- Admin: fuel, CNG, EV charging and towing places, and reports about them ----
+async function adminPlacesHtml() {
+  const [pr, rr] = await Promise.all([db.adminPlaces(), db.adminPlaceReports()]);
+  if (pr.error) return '';
+  ADMIN_PLACES = pr.data || [];
+  const reps = rr.data || [];
+  const kindSel = (id, cur) => `<select id="${id}">${Object.entries(PLACE_KIND).map(([k, v]) => `<option value="${k}"${k === cur ? ' selected' : ''}>${esc(v)}</option>`).join('')}</select>`;
+  return `<div class="ds" data-grp="alist" id="adm-places"><h2>Fuel, charging and towing places (${ADMIN_PLACES.length})</h2>
+    <p style="font-size:14px;color:var(--muted);margin-bottom:10px">Add only places you or someone you trust has checked. Stand at the place and tap "Use my location" to pin it.</p>
+    ${reps.length ? `<h3 style="font-size:16px;margin:8px 0">Reports from users (${reps.length})</h3>` + reps.map(x => `<div class="rep">
+      <div class="meta">${esc(x.place_name ? 'About: ' + x.place_name : 'Missing place: ' + (x.name || ''))} · ${esc(PLACE_KIND[x.kind] || '')} · ${esc(orderDate(x.created_at))}</div>
+      <p style="font-size:14px;margin:6px 0">${esc(x.note)}</p>
+      <div class="meta">${esc([x.area, x.phone].filter(Boolean).join(' · '))}${x.lat != null ? ` · <a target="_blank" rel="noopener" href="${esc(mapsUrl(x))}">their location</a>` : ''}</div>
+      <div class="acts"><button class="btn btn-o" onclick="adminPlaceFromReport(${Number(x.id)})">Fill the form</button><button class="btn btn-p" onclick="adminClosePlaceReport(${Number(x.id)},true,this)">Done</button><button class="btn btn-o" onclick="adminClosePlaceReport(${Number(x.id)},false,this)">Dismiss</button></div></div>`).join('') : ''}
+    <h3 style="font-size:16px;margin:14px 0 8px" id="ap-h">Add a place</h3>
+    <input type="hidden" id="ap-id">
+    <div class="fg"><label for="ap-kind">Type</label>${kindSel('ap-kind', 'petrol')}</div>
+    <div class="fg"><label for="ap-name">Name</label><input type="text" id="ap-name" maxlength="80"></div>
+    <div class="fg"><label for="ap-phone">Phone</label><input type="tel" id="ap-phone" maxlength="20"></div>
+    <div class="fg"><label for="ap-state">State</label><select id="ap-state">${stateOptions('Ogun', 'Any state')}</select></div>
+    <div class="fg"><label for="ap-area">Area or landmark</label><input type="text" id="ap-area" maxlength="80"></div>
+    <div class="fg"><label for="ap-note">Note (optional, e.g. "CNG for keke only", "24 hours")</label><input type="text" id="ap-note" maxlength="200"></div>
+    <div class="fg"><span class="lbl">Map spot</span><span class="tip" id="ap-pos">No pin (fine for towing hotlines).</span>
+      <div class="acts" style="display:flex;gap:8px;flex-wrap:wrap;margin-top:6px"><button class="btn btn-o" onclick="adminPlaceHere(this)">${I.pin}Use my location</button><button class="linkbtn" onclick="AP_POS=null;$('ap-pos').textContent='No pin.'">Remove pin</button></div>
+      <div class="mapbox" id="ap-map" hidden></div></div>
+    <label style="display:flex;gap:8px;align-items:center;margin-bottom:8px;font-size:14.5px"><input type="checkbox" id="ap-checked" checked> I checked it on the ground today</label>
+    <label style="display:flex;gap:8px;align-items:center;margin-bottom:12px;font-size:14.5px"><input type="checkbox" id="ap-active" checked> Show it to everyone</label>
+    <button class="btn btn-p" onclick="adminSavePlace(this)">Save place</button>
+    ${ADMIN_PLACES.length ? `<h3 style="font-size:16px;margin:18px 0 8px">All places</h3>` + ADMIN_PLACES.map(x => `<div class="rep"><b>${esc(x.name)}</b> <span class="meta">${esc(PLACE_KIND[x.kind])}${x.area ? ' · ' + esc(x.area) : ''}${x.phone ? ' · ' + esc(x.phone) : ''}${x.is_active ? '' : ' · hidden'}${x.lat == null ? ' · no pin' : ''}</span>
+      <div class="acts"><button class="btn btn-o" onclick="adminEditPlace(${Number(x.id)})">Edit</button></div></div>`).join('') : ''}
+  </div>`;
+}
+let ADMIN_PLACES = [], AP_POS = null;
+function apPosText() { $('ap-pos').textContent = AP_POS ? `Pinned (${AP_POS.lat.toFixed(5)}, ${AP_POS.lng.toFixed(5)}). Drag the pin to adjust.` : 'No pin.'; }
+async function adminPlaceHere(b) {
+  b.disabled = true;
+  try { AP_POS = await getLocation(true); apPosText(); await pinMap($('ap-map'), AP_POS, q => { AP_POS = q; apPosText(); }); }
+  catch (e) { toast(e.message, 8000); }
+  b.disabled = false;
+}
+async function adminEditPlace(id) {
+  const x = ADMIN_PLACES.find(p => Number(p.id) === id); if (!x) return;
+  $('ap-id').value = x.id; $('ap-h').textContent = 'Edit: ' + x.name;
+  $('ap-kind').value = x.kind; $('ap-name').value = x.name || ''; $('ap-phone').value = x.phone || '';
+  $('ap-state').value = x.state || ''; $('ap-area').value = x.area || ''; $('ap-note').value = x.note || '';
+  $('ap-active').checked = x.is_active; $('ap-checked').checked = false;
+  AP_POS = x.lat != null ? { lat: x.lat, lng: x.lng } : null; apPosText();
+  if (AP_POS) { try { await pinMap($('ap-map'), AP_POS, q => { AP_POS = q; apPosText(); }); } catch (e) {} } else $('ap-map').hidden = true;
+  $('ap-h').scrollIntoView({ block: 'start' });
+}
+async function adminPlaceFromReport(rid) {
+  const r = await db.adminPlaceReports(); const x = (r.data || []).find(q => Number(q.id) === rid); if (!x) return;
+  if (x.place_id) { await adminEditPlace(Number(x.place_id)); return; }
+  $('ap-id').value = ''; $('ap-h').textContent = 'Add a place';
+  if (x.kind) $('ap-kind').value = x.kind;
+  $('ap-name').value = x.name || ''; $('ap-phone').value = x.phone || ''; $('ap-area').value = x.area || ''; $('ap-note').value = '';
+  $('ap-checked').checked = false;
+  AP_POS = x.lat != null ? { lat: x.lat, lng: x.lng } : null; apPosText();
+  if (AP_POS) { try { await pinMap($('ap-map'), AP_POS, q => { AP_POS = q; apPosText(); }); } catch (e) {} }
+  $('ap-h').scrollIntoView({ block: 'start' });
+}
+async function adminSavePlace(b) {
+  const name = $('ap-name').value.trim();
+  if (name.length < 2) { toast('Add a name.'); $('ap-name').focus(); return; }
+  if ($('ap-kind').value === 'tow_hotline' && !$('ap-phone').value.trim()) { toast('A towing hotline needs a phone number.'); $('ap-phone').focus(); return; }
+  b.disabled = true;
+  const id = $('ap-id').value ? Number($('ap-id').value) : null;
+  const old = id ? ADMIN_PLACES.find(p => Number(p.id) === id) : null;
+  const r = await db.adminSavePlace({ p_id: id, p_kind: $('ap-kind').value, p_name: name, p_phone: $('ap-phone').value, p_state: $('ap-state').value,
+    p_area: $('ap-area').value, p_note: $('ap-note').value, p_lat: AP_POS ? AP_POS.lat : null, p_lng: AP_POS ? AP_POS.lng : null,
+    p_active: $('ap-active').checked, p_checked: $('ap-checked').checked ? new Date().toISOString().slice(0, 10) : (old ? old.checked_at : null) });
+  b.disabled = false;
+  if (r.error) { toast('Could not save. ' + r.error); return; }
+  toast('Place saved.'); AP_POS = null;
+  $('adm-places').outerHTML = await adminPlacesHtml();
+}
+async function adminClosePlaceReport(id, done, b) {
+  b.disabled = true;
+  const r = await db.adminClosePlaceReport(id, done);
+  if (r.error) { b.disabled = false; toast('Could not update. ' + r.error); return; }
+  $('adm-places').outerHTML = await adminPlacesHtml();
 }
 
 // ---------- POP-UP BOXES: Back button, Escape key, tap outside, keyboard focus ----------

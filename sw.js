@@ -1,7 +1,7 @@
 // TaréParts service worker: makes the site installable and lets it open on a weak or no connection.
 // The page itself is always fetched fresh when online (so updates show at once); the saved copy is
 // used only when the network fails. Database calls (Supabase) are never stored.
-const VERSION = 'tareparts-2026-12-24-c';
+const VERSION = 'tareparts-2026-12-24-d';
 const SHELL = [
   './', './manifest.webmanifest', './icons/icon-192.png',
   './fonts/roboto-latin.woff2', './fonts/barlow-condensed-900-latin.woff2', './fonts/barlow-condensed-700-latin.woff2'
@@ -38,8 +38,8 @@ self.addEventListener('fetch', e => {
     return;
   }
 
-  // Fonts, icons, photos of our own, and the pinned Supabase library: saved copy first
-  const sameStatic = url.origin === self.location.origin && /\/(fonts|icons|img)\//.test(url.pathname);
+  // Fonts, icons, the map library, photos of our own, and the pinned Supabase library: saved copy first
+  const sameStatic = url.origin === self.location.origin && /\/(fonts|icons|img|vendor)\//.test(url.pathname);
   const pinnedLib = url.hostname === 'cdn.jsdelivr.net' && /@\d+\.\d+\.\d+/.test(url.pathname);
   if (sameStatic || pinnedLib) {
     e.respondWith(caches.match(req).then(hit => hit || fetch(req).then(res => {
