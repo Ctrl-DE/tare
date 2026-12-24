@@ -9,7 +9,7 @@
 //   ASSISTANT_MODEL         optional. Default claude-haiku-5-5 (owner choice, D-056). claude-opus-5-6 is smarter but about 40x the price.
 //   ASSISTANT_PER_VISITOR   optional. Questions per visitor per day (default 30).
 //   ASSISTANT_DAILY         optional. Questions per day for everyone together (default 300).
-// SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY are provided by Supabase automatically.
+// SUPABASE_URL and SUPABASE_SECRET_KEYS (or the legacy SUPABASE_SERVICE_ROLE_KEY) are provided by Supabase automatically.
 //
 // Deploy: Supabase > Edge Functions > Deploy a new function > Via editor, name "assistant",
 // paste this file, and turn OFF "Enforce JWT verification" (visitors who are not logged in
@@ -19,7 +19,17 @@ import Anthropic from "npm:@anthropic-ai/sdk@1.25.0";
 
 const SUPABASE_URL = Deno.env.get("SUPABASE_URL") ?? "https://mypfvwjsqrsiqcgqvrvc.supabase.co";
 const PUBLISHABLE_KEY = "sb_publishable_1eqrpiqD0bRUAPtOQxxM5w_bgbdy_7z"; // public, same as in the app
-const SERVICE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "";
+// Server key for the limit and alert functions. Newer projects get SUPABASE_SECRET_KEYS (a JSON
+// list of sb_secret_ keys); older ones get the legacy SUPABASE_SERVICE_ROLE_KEY. Use whichever exists.
+function serverKey(): string {
+  try {
+    const keys = JSON.parse(Deno.env.get("SUPABASE_SECRET_KEYS") ?? "{}") as Record<string, string>;
+    const k = keys["default"] ?? Object.values(keys)[0];
+    if (k) return k;
+  } catch { /* fall through */ }
+  return Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "";
+}
+const SERVICE_KEY = serverKey();
 const MODEL = Deno.env.get("ASSISTANT_MODEL") ?? "claude-haiku-5-5";
 const PER_VISITOR = Number(Deno.env.get("ASSISTANT_PER_VISITOR") ?? "30");
 const DAILY = Number(Deno.env.get("ASSISTANT_DAILY") ?? "300");
@@ -43,7 +53,7 @@ How you help:
 - App help: Order button on a listing sends a request to the seller. After the seller accepts, the customer gets a 4-digit handover code and gives it to the rider ONLY when the item is in their hands. Pay only to the account shown on the accepted order ("Pay only to"), with the order number as the reference. Cash to riders is only for small orders. Sellers sign up as a Service provider and can get a Verified shop badge by sending a live shop photo from the dashboard. Support email: support@tareparts.com.
 - Safety: never pay before seeing the "Pay only to" account on an accepted order; inspect parts before paying; report suspicious listings with the Report button.
 
-Style: friendly, plain English, short (under 80 words unless a list is needed). If the person writes in Nigerian Pidgin, Yoruba, Igbo or Hausa, reply in simple English with a friendly touch of their style. Stay on vehicles, parts, repairs and using TaréParts; politely decline anything else.`;
+Style: friendly, plain English, short (under 80 words unless a list is needed). Plain text only: the chat cannot show Markdown, so never use ** or # (use simple numbered lines for steps). If the person writes in Nigerian Pidgin, Yoruba, Igbo or Hausa, reply in simple English with a friendly touch of their style. Stay on vehicles, parts, repairs and using TaréParts; politely decline anything else.`;
 
 const TOOLS: Anthropic.Tool[] = [{
   name: "search_listings",
