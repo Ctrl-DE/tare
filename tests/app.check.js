@@ -39,8 +39,18 @@ const SCENES = {
   privacy: "go('privacy')",
   assistant: 'toggleVA()',
   'assistant (AI answer)': `toggleVA(); askAI = async () => ({ reply: 'Dad Shop has pads.\\nOpen one below.', listings: [${JSON.stringify(L1)}] }); $('va-inp').value = 'brake pads'; sendVA()`,
-  advertise: 'openAdvertise()'
+  advertise: 'openAdvertise()',
+  'breakdown help': "go('breakdown')",
+  'breakdown map': "go('breakdown').then(() => togglePlaceMap())",
+  'report a place': { role: 'customer', js: "go('breakdown').then(() => openPlaceReport(null))" },
+  'order with map pin': { role: 'customer', js: `go('catalogue'); setTimeout(() => { openOrder('${L1.id}'); $('or-map').hidden = false; pinMap($('or-map'), { lat: 6.83, lng: 3.43 }, () => {}); }, 600)` }
 };
+const RESCUE_ROW = { id: L2.id, provider_id: L2.provider_id, title: 'Keke towing, 24 hours', rescue_service: 'tow', price: 20000, provider_name: 'Test Shop', state: 'Ogun', lga: 'Obafemi Owode', place: 'Mowe', photos: [], provider_verified: true, provider_rating: 4.5, provider_reviews: 2, km: 1.5 };
+const PLACES = [
+  { id: 1, kind: 'tow_hotline', name: 'Mowe Towing', phone: '0803 000 0000', state: 'Ogun', area: 'Mowe junction', note: null, lat: null, lng: null, checked_at: '2026-12-24', km: null },
+  { id: 2, kind: 'petrol', name: 'Test Filling Station', phone: null, state: 'Ogun', area: 'Lagos-Ibadan Expressway', note: '24 hours', lat: 6.83, lng: 3.43, checked_at: '2026-12-24', km: 0.4 },
+  { id: 3, kind: 'cng', name: 'Test CNG', phone: '0802 000 0000', state: 'Ogun', area: 'Ibafo', note: 'Keke only', lat: 6.80, lng: 3.40, checked_at: null, km: 4 }
+];
 
 (async () => {
   const browser = await chromium.launch();
@@ -56,6 +66,8 @@ const SCENES = {
           const u = r.request().url();
           let body = /search_listings|\/listings/.test(u) ? [L1, L2, L3]
             : role && /\/profiles/.test(u) ? [{ id: USER, full_name: 'Test Person', role, provider_kind: role === 'provider' ? 'merchant' : null, terms_accepted_at: now }]
+            : /breakdown_providers/.test(u) ? [RESCUE_ROW]
+            : /list_places/.test(u) ? PLACES.filter(x => (r.request().postData() || '').includes(x.kind) || !/p_kinds/.test(r.request().postData() || ''))
             : /get_provider_page/.test(u) ? [{ provider_id: L1.provider_id, name: 'Test Shop', city: 'Mowe', member_since: now, provider_kind: 'merchant', review_count: 0, active_listings: 3, total_views: 9, people_contacted: 2 }] : [];
           if ((r.request().headers().accept || '').includes('vnd.pgrst.object')) body = body[0] || null;
           r.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(body) });
