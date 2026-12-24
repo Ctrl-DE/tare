@@ -3548,7 +3548,7 @@ async function sendVA() {
   const ai = await askAI(msg);
   const t = $('va-typing'); if (t) t.remove();
   const html = ai
-    ? esc(ai.reply).replace(/\n/g, '<br>') + vaListingsHtml(ai.listings)
+    ? esc(String(ai.reply).replace(/\*\*|__|^#+\s*/gm, '')).replace(/\n/g, '<br>') + vaListingsHtml(ai.listings)
     : getReply(msg);
   box.insertAdjacentHTML('beforeend', `<div class="vm bot">${html}</div>`);
   box.scrollTop = box.scrollHeight;
