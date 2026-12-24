@@ -1,0 +1,10 @@
+{
+  "name": "tareparts-checks",
+  "private": true,
+  "description": "Automatic checks run by GitHub on every change (see .github/workflows/checks.yml)",
+  "scripts": { "test": "node worker.test.mjs && node app.check.js" },
+  "devDependencies": {
+    "@axe-core/playwright": "4.14.1",
+    "playwright": "1.66.1"
+  }
+}

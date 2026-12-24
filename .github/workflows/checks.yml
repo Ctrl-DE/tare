@@ -1,0 +1,50 @@
+# TaréParts automatic checks (D-052)
+# Runs on every pull request and every push to main. A red cross on a pull request means
+# something broke: a script error on a screen, an accessibility problem, or the share-preview
+# worker misbehaving. Claude reads the log and fixes it before you merge.
+name: Checks
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: checks-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  app:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: tests
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+      - name: Install test tools
+        run: |
+          npm install --no-audit --no-fund
+          npx playwright install --with-deps chromium
+      - name: Share-preview worker
+        run: node worker.test.mjs
+      - uses: denoland/setup-deno@v2
+        with:
+          deno-version: v2.x
+      - name: AI assistant function type-checks
+        working-directory: .
+        run: deno check supabase/functions/assistant/index.ts
+      - name: Start the site
+        working-directory: .
+        run: |
+          python3 -m http.server 8765 >/dev/null 2>&1 &
+          sleep 1
+      - name: Screens, script errors and accessibility
+        run: node app.check.js

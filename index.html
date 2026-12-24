@@ -355,8 +355,11 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;
 .t-ev{background:var(--green);border-color:var(--green);color:var(--ink-on-neon)}
 .t-cat{}
 .t-kind{color:var(--yellow);border-color:rgba(255,230,0,.35)}
+.ds-held{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:18px}
+.ds-held .btn{position:relative;z-index:1}
 .t-kind.k-engineer{color:var(--sky);border-color:rgba(0,209,255,.35)}
-[data-theme="day"] .t-kind{border-color:currentColor}
+[data-theme="day"] .t-kind{border-color:currentColor;color:#7A5D00}
+[data-theme="day"] .t-kind.k-engineer{color:#08708F}
 .lc-name{font-size:17px;font-weight:700;letter-spacing:-.2px;margin-bottom:3px}
 .lc-prov{font-size:13px;color:var(--muted);margin-bottom:10px}
 .lc-foot{display:flex;justify-content:space-between;align-items:center}
@@ -498,6 +501,12 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;
 .dh p{font-size:14px;color:var(--muted);margin-top:4px}
 .dg{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:22px}
 .sc{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:16px;position:relative;overflow:hidden}
+.sc-sub{font-size:12px;color:var(--muted);margin-top:4px;line-height:1.4}
+.stats-pick{display:flex;gap:8px;margin:0 0 12px}
+.sbars{display:flex;align-items:flex-end;gap:2px;height:90px;margin-top:16px;padding:8px;background:var(--surface);border:1px solid var(--line);border-radius:14px}
+.sbars span{flex:1;height:100%;display:flex;align-items:flex-end}
+.sbars i{display:block;width:100%;background:var(--blue);border-radius:3px 3px 0 0}
+.sbars-x{display:flex;justify-content:space-between;font-size:12px;color:var(--muted);margin-top:4px}
 .sc::after{content:"";position:absolute;inset:auto 0 0 0;height:3px;background:var(--grad-bar)}
 .sc-lbl{font-size:13px;color:var(--muted);font-weight:600}
 .sc-val{font-size:30px;font-weight:800;margin-top:2px;font-variant-numeric:tabular-nums}
@@ -531,6 +540,15 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;
 .va-msgs{padding:14px;height:220px;overflow-y:auto;display:flex;flex-direction:column;gap:8px}
 .vm{font-size:14px;line-height:1.5}
 .vm.bot{background:var(--raised);border:1px solid var(--line);border-radius:4px 14px 14px 14px;padding:9px 12px;max-width:88%}
+.va-res{display:flex;flex-direction:column;gap:6px;margin-top:8px}
+.va-item{display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:8px 10px;color:var(--text);cursor:pointer;font:inherit;font-size:13px}
+.va-item:hover,.va-item:focus-visible{border-color:var(--blue)}
+.va-item span{color:var(--muted);font-size:12px}
+.va-typing{display:flex;gap:4px;align-items:center;min-height:20px}
+.va-typing span{width:6px;height:6px;border-radius:50%;background:var(--muted);animation:vaDot 1s infinite ease-in-out}
+.va-typing span:nth-child(2){animation-delay:.15s}.va-typing span:nth-child(3){animation-delay:.3s}
+@keyframes vaDot{0%,80%,100%{opacity:.3}40%{opacity:1}}
+@media (prefers-reduced-motion: reduce){.va-typing span{animation:none;opacity:.7}}
 .vm.usr{background:var(--grad);color:var(--ink-on-neon);font-weight:600;border-radius:14px 4px 14px 14px;padding:9px 12px;max-width:88%;align-self:flex-end}
 .va-in{display:flex;border-top:1px solid var(--line);padding:10px;gap:8px}
 .va-in input{flex:1;border:1px solid var(--line);background:var(--raised);border-radius:12px;padding:9px 12px;font-size:16px;outline:none;min-width:0}
@@ -539,6 +557,7 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;
 .chips{display:flex;flex-wrap:wrap;gap:6px;padding:0 14px 10px}
 .chip{background:var(--raised);border:1px solid var(--line);border-radius:999px;padding:6px 11px;font-size:13px;cursor:pointer;color:var(--text)}
 .chip:hover{border-color:var(--blue)}
+.chip.on{border-color:var(--blue);box-shadow:inset 0 0 0 1px var(--blue)}
 
 /* Catalogue sort, load more, stats */
 .csort{border:1px solid var(--line);background:var(--surface);border-radius:12px;padding:10px 12px;font-size:15px;min-height:44px}
@@ -850,7 +869,7 @@ try { var t = localStorage.getItem('tare-theme'); if (t === 'day' || t === 'dark
 
 <footer>
   <span class="grad-text" style="font-weight:800">TaréParts</span> · Vehicle parts and repairs across Nigeria
-  <div class="flinks"><button id="install-link" onclick="installApp()" hidden>Install the app</button><button onclick="openAdvertise()">Advertise with us</button><button onclick="go('terms')">Terms of Use</button><button onclick="go('privacy')">Privacy Notice</button></div>
+  <div class="flinks"><button id="install-link" onclick="installApp()" hidden>Install the app</button><button id="ds-link" onclick="toggleDataSaver()">Data saver: Off</button><button onclick="openAdvertise()">Advertise with us</button><button onclick="go('terms')">Terms of Use</button><button onclick="go('privacy')">Privacy Notice</button></div>
 </footer>
 
 <!-- AUTH MODAL -->
@@ -1049,7 +1068,7 @@ try { var t = localStorage.getItem('tare-theme'); if (t === 'day' || t === 'dark
 <div class="va-panel" id="va-panel" role="dialog" aria-label="TaréParts Assistant">
   <div class="va-hdr">
     <div class="va-hdr-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 3L5 13h6l-1 8 8-10h-6z"/></svg></div>
-    <div><h3>TaréParts Assistant</h3><p>Ask about parts, repairs and more</p></div>
+    <div><h3>TaréParts Assistant</h3><p>Ask about parts, repairs and more. AI answers can be wrong.</p></div>
   </div>
   <div class="va-msgs" id="va-msgs" aria-live="polite">
     <div class="vm bot">Hi there! 👋 I'm your TaréParts assistant. I can help you find spare parts, locate repair services, or find your way around. What do you need today?</div>
@@ -1538,6 +1557,8 @@ const db = {
   settleCash: id => run(sb.rpc('settle_rider_cash', { p_id: id })),
   adminRiders: () => run(sb.rpc('admin_riders')),
   adminAppErrors: days => run(sb.rpc('admin_app_errors', { p_days: days || 7 })),
+  adminStats: days => run(sb.rpc('admin_stats', { p_days: days || 7 })),
+  adminAiUsage: () => run(sb.rpc('admin_ai_usage', { p_days: 14 })),
   adminOrders: () => run(sb.rpc('admin_orders')),
   // Your data and account (migration 009)
   exportMyData: () => run(sb.rpc('export_my_data')),
@@ -1555,7 +1576,16 @@ const db = {
       const path = userId + '/' + Date.now() + '-' + attempt + ext;
       try {
         const { error } = await sb.storage.from(bucket).upload(path, blob, { contentType: type, upsert: false });
-        if (!error) return { data: bucket === PHOTO_BUCKET ? sb.storage.from(bucket).getPublicUrl(path).data.publicUrl : path };
+        if (!error) {
+          if (bucket !== PHOTO_BUCKET) return { data: path };
+          // A small copy (about 400px, ~25 KB) for listing cards, so browsing uses far less data.
+          // If it fails, cards simply fall back to the full photo.
+          if (ext === '.jpg') {
+            try { const t = await shrinkPhoto(blob, THUMB_SIZE, 0.72); await sb.storage.from(bucket).upload(thumbPath(path), t, { contentType: 'image/jpeg', upsert: true }); }
+            catch (e) { logWarn('[Tare photo] thumbnail skipped', e); }
+          }
+          return { data: sb.storage.from(bucket).getPublicUrl(path).data.publicUrl };
+        }
         logWarn('[Tare photo] upload error, try ' + attempt, error);
         last = error;
       } catch (e) {
@@ -1572,6 +1602,7 @@ const db = {
   removePhoto(urls) {
     const marker = '/' + PHOTO_BUCKET + '/';
     const paths = [].concat(urls || []).filter(u => u && u.indexOf(marker) !== -1).map(u => decodeURIComponent(u.split(marker)[1]));
+    paths.slice().forEach(p => { if (/\.jpg$/.test(p)) paths.push(thumbPath(p)); }); // their small card copies too
     if (!paths.length) return Promise.resolve({});
     return run(sb.storage.from(PHOTO_BUCKET).remove(paths));
   }
@@ -1610,6 +1641,39 @@ const plural = (n, word) => n.toLocaleString('en-NG') + ' ' + word + (n === 1 ? 
 
 // Photos of a listing, cover first (older rows only have image_url)
 const photosOf = l => (l.photos && l.photos.length) ? l.photos : (l.image_url ? [l.image_url] : []);
+
+// ---------- DATA SAVER (D-053) ----------
+// Listing cards load a small copy of each photo (name.t.jpg, made at upload). Older photos have
+// no small copy, so the card falls back to the full photo once.
+// Data saver mode goes further: no photos until the person taps "Show photos". It turns on by
+// itself when the phone's own data saver (Lite mode) is on, and can be switched in the footer.
+const THUMB_SIZE = 400;
+const thumbPath = p => p.replace(/\.jpg$/, '.t.jpg');
+const thumbOf = u => (u && u.indexOf('/' + PHOTO_BUCKET + '/') !== -1 && /\.jpg$/.test(u)) ? thumbPath(u) : u;
+// The full link is read from data-full (never written into the onerror code), so a strange link cannot run as script
+function thumbFail(img) { img.onerror = null; const full = img.dataset.full; if (full && img.src !== full) img.src = full; }
+let DATA_SAVER = (() => {
+  try { const v = localStorage.getItem('tare-datasaver'); if (v) return v === 'on'; } catch (e) {}
+  return !!(navigator.connection && navigator.connection.saveData);
+})();
+function dataSaverLabel() { const el = $('ds-link'); if (el) el.textContent = 'Data saver: ' + (DATA_SAVER ? 'On' : 'Off'); }
+function toggleDataSaver() {
+  DATA_SAVER = !DATA_SAVER;
+  try { localStorage.setItem('tare-datasaver', DATA_SAVER ? 'on' : 'off'); } catch (e) {}
+  document.documentElement.classList.toggle('data-saver', DATA_SAVER);
+  dataSaverLabel();
+  toast(DATA_SAVER ? 'Data saver is on. Photos load only when you tap.' : 'Data saver is off. Photos load as you scroll.');
+  rerenderGrids();
+}
+function rerenderGrids() {
+  if (curPage === 'home') renderHome();
+  else if (curPage === 'catalogue') runSearch(true);
+  else if (curPage === 'provider') renderProvider();
+  else if (curPage === 'dashboard') renderDash();
+}
+const PHOTOS_ASKED = new Set(); // listings whose photos the person chose to load in data saver mode
+function showPhotos(id) { PHOTOS_ASKED.add(id); openList(id); }
+document.documentElement.classList.toggle('data-saver', DATA_SAVER);
 const VBADGE = '<span class="vbadge" title="TaréParts checked a live photo of this shop at its location">✓ Verified shop</span>';
 // Star text such as ★★★★☆ for a rating from 1 to 5 (rounded to the nearest whole star)
 const starText = r => { const n = Math.max(0, Math.min(5, Math.round(Number(r) || 0))); return '★'.repeat(n) + '☆'.repeat(5 - n); };
@@ -1621,7 +1685,7 @@ function card(l) {
   const np = photosOf(l).length;
   const meta = (l.provider_verified ? VBADGE : '') + ratingHtml(l.provider_rating, l.provider_reviews);
   return `<div class="lc ${catClass(l.vehicle_category)}" role="button" tabindex="0" aria-label="${esc(l.title)}" onclick="openList('${l.id}')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openList('${l.id}')}">
-    <div class="lc-img">${l.image_url ? `<img src="${esc(l.image_url)}" alt="" loading="lazy" decoding="async">${np > 1 ? `<span class="pcount" aria-label="${np} photos">📷 ${np}</span>` : ''}` : vicon(l.vehicle_category)}</div>
+    <div class="lc-img">${l.image_url && !DATA_SAVER ? `<img src="${esc(thumbOf(l.image_url))}" alt="" loading="lazy" decoding="async" data-full="${esc(l.image_url)}" onerror="thumbFail(this)">${np > 1 ? `<span class="pcount" aria-label="${np} photos">📷 ${np}</span>` : ''}` : vicon(l.vehicle_category) + (l.image_url ? `<span class="pcount" aria-label="${np} ${np === 1 ? 'photo' : 'photos'}, hidden by data saver">📷 ${np}</span>` : '')}</div>
     <div class="lc-body">
       <div class="tags">
         <span class="tag t-type">${l.type === 'part' ? 'Spare Part' : 'Repair'}</span>
@@ -1911,8 +1975,11 @@ async function openList(id) {
   const who = esc(l.provider_name || 'Provider') + (l.city ? ' · ' + esc(l.city) : '');
   const ph = photosOf(l);
   const trust = (l.provider_verified ? VBADGE : '') + ratingHtml(l.provider_rating, l.provider_reviews);
+  const held = DATA_SAVER && ph.length && !PHOTOS_ASKED.has(id);
   // One photo: a plain picture. More: swipe between them, with arrows and a counter.
-  const media = ph.length > 1
+  const media = held
+    ? `<div class="lm-img ${catClass(l.vehicle_category)} ds-held">${vicon(l.vehicle_category)}<button type="button" class="btn btn-o" onclick="showPhotos('${l.id}')">Show ${ph.length === 1 ? 'photo' : ph.length + ' photos'} (data saver is on)</button></div>`
+    : ph.length > 1
     ? `<div class="gal" id="gal" onscroll="galCount()" aria-label="Photos, swipe for more">${ph.map((u, i) => `<img src="${esc(u)}" alt="${esc(l.title)}, photo ${i + 1} of ${ph.length}"${i ? ' loading="lazy"' : ''}>`).join('')}</div>
        <div class="gal-bar"><button type="button" onclick="galGo(-1)" aria-label="Previous photo">‹</button><span id="gal-n" aria-live="polite">Photo 1 of ${ph.length}</span><button type="button" onclick="galGo(1)" aria-label="Next photo">›</button></div>`
     : `<div class="lm-img ${catClass(l.vehicle_category)}">${ph.length ? `<img src="${esc(ph[0])}" alt="${esc(l.title)}">` : vicon(l.vehicle_category)}</div>`;
@@ -2686,6 +2753,58 @@ async function adminRidersHtml() {
     <button class="btn btn-p" id="prd-btn" style="margin-top:6px" onclick="addRider(true)">Add pool rider</button></div>`;
 }
 
+// Admin: pilot numbers for the last 7, 30 or 90 days (D-054, needs sql/012)
+let STATS_DAYS = 7;
+async function adminStatsHtml() {
+  const r = await db.adminStats(STATS_DAYS);
+  if (r.error) return '';
+  return `<div class="ds" id="admin-stats">${statsInner(r.data || {})}</div>`;
+}
+async function adminStatsPeriod(d, btn) {
+  STATS_DAYS = d;
+  busy(btn, true);
+  const r = await db.adminStats(d);
+  busy(btn, false);
+  if (r.error) { toast(r.error); return; }
+  const el = $('admin-stats'); if (el) { el.innerHTML = statsInner(r.data || {}); countUp(el); }
+}
+function statsInner(st) {
+  const p = st.people || {}, li = st.listings || {}, a = st.activity || {}, o = st.orders || {};
+  const n = v => Number(v) || 0;
+  const tile = (ic, lbl, v, sub) => `<div class="sc"><div class="sc-ic">${ic}</div><div class="sc-lbl">${lbl}</div><div class="sc-val" data-count="${n(v)}">${n(v).toLocaleString('en-NG')}</div>${sub ? `<div class="sc-sub">${sub}</div>` : ''}</div>`;
+  const days = st.by_day || [];
+  const max = Math.max(1, ...days.map(x => n(x.orders)));
+  const totalOrders = days.reduce((t, x) => t + n(x.orders), 0);
+  const bars = days.length > 1 ? `<div class="sbars" role="img" aria-label="Orders per day: ${totalOrders} in ${days.length} days">${days.map(x => {
+      const h = Math.round(n(x.orders) / max * 100);
+      return `<span title="${esc(x.day)}: ${n(x.orders)} orders, ${n(x.delivered)} delivered"><i style="height:${Math.max(h, n(x.orders) ? 6 : 2)}%"></i></span>`;
+    }).join('')}</div><div class="sbars-x"><span>${esc(days[0].day)}</span><span>Orders per day</span><span>${esc(days[days.length - 1].day)}</span></div>` : '';
+  const pick = [7, 30, 90].map(d => `<button type="button" class="chip${d === n(st.days) ? ' on' : ''}" aria-pressed="${d === n(st.days)}" onclick="adminStatsPeriod(${d}, this)">${d} days</button>`).join('');
+  return `<h2>Pilot numbers</h2>
+    <div class="stats-pick" role="group" aria-label="Period">${pick}</div>
+    <div class="dg">
+      ${tile('🧾', 'Orders placed', o.placed, n(o.open) + ' open now')}
+      ${tile('✅', 'Delivered', o.delivered, n(o.paid_transfer) + ' transfer · ' + n(o.paid_cash) + ' cash')}
+      ${tile('₦', 'Value delivered', o.delivered_value, 'All time ' + money(n(o.delivered_value_all_time)))}
+      ${tile('📈', '6% would be', o.fee_6pct, 'Planning only, nothing charged')}
+      ${tile('🏪', 'Shops with orders', o.shops_with_orders, n(li.shops_with_listings) + ' shops have listings')}
+      ${tile('👥', 'New sign-ups', p.new, n(p.total) + ' people in total')}
+      ${tile('🔧', 'Providers', p.providers, n(p.merchants) + ' merchants · ' + n(p.engineers) + ' engineers · ' + n(p.verified_shops) + ' verified')}
+      ${tile('📋', 'Active listings', li.active, n(li.new) + ' new in this period')}
+      ${tile('👁', 'Listing views', a.listing_views, n(a.contacts_opened) + ' contacts opened')}
+    </div>${bars}`;
+}
+
+// Admin: AI assistant questions per day (needs sql/013). Each question costs a little money.
+async function adminAiHtml() {
+  const r = await db.adminAiUsage();
+  if (r.error) return '';
+  const rows = r.data || [];
+  const total = rows.reduce((n, x) => n + Number(x.questions || 0), 0);
+  return `<div class="ds"><h2>AI assistant, last 14 days (${total} questions)</h2>
+    ${rows.length ? `<div class="rep">${rows.map(x => `<div class="meta">${esc(x.day)}: ${Number(x.questions)} questions from ${Number(x.visitors)} visitors</div>`).join('')}</div>` : '<div class="empty" style="padding:20px">No AI questions yet. When the assistant is not set up or over its daily limit, the keyword helper answers instead.</div>'}</div>`;
+}
+
 // Admin: errors visitors' phones reported in the last 7 days (needs sql/011)
 async function adminErrorsHtml() {
   const r = await db.adminAppErrors(7);
@@ -2793,7 +2912,7 @@ const LEGAL = {
 <h2>Who we are</h2><p>TaréParts, operated by Elijah Chiemelie Dominic, is the data controller for the information below. Contact: ${esc(SUPPORT_CONTACT)}.</p>
 <h2>What we collect</h2><ul><li><b>Account:</b> name, email address, password (stored scrambled by our login provider), whether you are a customer or provider, and your phone, state and area if you add them.</li><li><b>Listings:</b> titles, descriptions, prices, photos, location, and the provider's phone, WhatsApp and address.</li><li><b>Orders:</b> what you ordered, quantity, drop-off point, the phone number you give, notes, order status and how you paid (transfer or cash). TaréParts does not see your bank or card details.</li><li><b>Riders:</b> the name, phone, vehicle and plate number of riders a shop or TaréParts adds, which rider took each order, and any cash they collected and handed over. Customers see their rider's name and phone on an accepted order.</li><li><b>Provider bank account:</b> the bank, account number and account name a provider adds, so customers know where to pay.</li><li><b>Shop verification:</b> a live shop photo and the phone's location when it was taken.</li><li><b>Activity:</b> which contacts you opened (to stop scraping), listing views, saves, reviews and reports.</li><li><b>Error reports:</b> if the app breaks on your device, it sends what failed, the page and your browser type, so we can fix it. No name, email, phone or account id is included, and reports are deleted after 30 days.</li></ul>
 <h2>Why we use it, and our legal basis</h2><ul><li>To run your account, listings and orders (needed for our contract with you).</li><li>To keep TaréParts safe: limits on viewing contacts, shop checks, reviews and reports (our legitimate interest in preventing fraud).</li><li>To share a provider's contacts and an order's details with the other side of that order (needed for the contract).</li><li>Anything else, such as marketing messages, only with your consent, which you can withdraw at any time.</li></ul>
-<h2>Who can see it</h2><ul><li>Anyone can see active listings. Only logged-in users can see a provider's contact details, one listing at a time.</li><li>Only the customer and the provider on an order see its details. Only the customer sees the handover code. Only customers with an accepted order see the provider's bank account.</li><li>TaréParts admins can see reports, shop photos and orders to settle problems.</li><li>We use Supabase to store data and run logins. Its servers for TaréParts are in London, United Kingdom, so your data is transferred outside Nigeria, with safeguards required by the Act. We do not sell your data.</li></ul>
+<h2>Who can see it</h2><ul><li>Anyone can see active listings. Only logged-in users can see a provider's contact details, one listing at a time.</li><li>Only the customer and the provider on an order see its details. Only the customer sees the handover code. Only customers with an accepted order see the provider's bank account.</li><li>TaréParts admins can see reports, shop photos and orders to settle problems.</li><li>We use Supabase to store data and run logins. Its servers for TaréParts are in London, United Kingdom, so your data is transferred outside Nigeria, with safeguards required by the Act. We do not sell your data.</li><li>If you use the AI assistant, what you type in that chat is sent to Anthropic, which provides the AI, to write the answer. It is not used to train their AI under their commercial terms. TaréParts keeps only a daily count of questions under a scrambled code, deleted after 14 days. Do not type phone numbers, bank details or passwords into the assistant.</li></ul>
 <h2>How long we keep it</h2><p>While your account is open. Deleted listings in customers' saved lists are cleared after 3 days. Order records are kept for up to 2 years for disputes and fraud checks, then deleted. If you delete your account, your profile, listings, photos, saves, reviews you wrote and reports are deleted straight away. Orders you were part of stay for the other side's records, with your name, phone, drop-off point and notes removed. [Final retention periods to be confirmed with the lawyer.]</p>
 <h2>Your rights</h2><p>You can see, correct, download or delete your data, object to some uses, or withdraw consent. You can download your data and delete your account yourself, in your Dashboard under "Your data and account". For anything else, contact us at ${esc(SUPPORT_CONTACT)}. If you are not happy with our answer, you can complain to the Nigeria Data Protection Commission (NDPC).</p>
 <h2>Children</h2><p>TaréParts is for people aged 18 and over.</p>
@@ -2849,7 +2968,7 @@ async function adminHtml() {
       </div></div>`;
   });
   const [shops, removed, reviews, payouts, orders] = await Promise.all([shopChecksHtml(), removedHtml(), adminReviewsHtml(), adminPayoutsHtml(), adminOrdersHtml()]);
-  return shops + payouts + (await adminRidersHtml()) + (await adminErrorsHtml()) + `<div class="ds"><h2>Reports to review (${items.length})</h2>${items.length ? items.join('') : '<div class="empty" style="padding:24px">No open reports.</div>'}</div>` + removed + reviews + orders;
+  return (await adminStatsHtml()) + shops + payouts + (await adminRidersHtml()) + (await adminAiHtml()) + (await adminErrorsHtml()) + `<div class="ds"><h2>Reports to review (${items.length})</h2>${items.length ? items.join('') : '<div class="empty" style="padding:24px">No open reports.</div>'}</div>` + removed + reviews + orders;
 }
 // Admin: live shop photos waiting for a Verified badge decision
 const REJECT = { not_a_shop: 'Photo does not show a shop or workshop', unclear: 'Photo too dark or blurry', location: 'Location does not match the address', other: 'Could not confirm for another reason' };
@@ -3148,15 +3267,17 @@ async function decodePhoto(f) {
     img.src = src;
   });
 }
-async function shrinkPhoto(f) {
+// Shrinks a photo to fit max x max pixels (1000 for the full photo, THUMB_SIZE for card copies)
+async function shrinkPhoto(f, max, quality) {
+  max = max || 1000;
   const img = await decodePhoto(f);
   const w = img.width, h = img.height;
-  const s = Math.min(1, 1000 / Math.max(w, h));
+  const s = Math.min(1, max / Math.max(w, h));
   const c = document.createElement('canvas');
   c.width = Math.round(w * s); c.height = Math.round(h * s);
   c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
   if (img.close) img.close();
-  return await new Promise((res, rej) => c.toBlob(b => b ? res(b) : rej(new Error('encode failed')), 'image/jpeg', 0.8));
+  return await new Promise((res, rej) => c.toBlob(b => b ? res(b) : rej(new Error('encode failed')), 'image/jpeg', quality || 0.8));
 }
 const PHOTO_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
 const PHOTO_MAX = 2 * 1024 * 1024; // must match the bucket's 2 MB limit
@@ -3386,13 +3507,44 @@ function getReply(m) {
   return VARES.default;
 }
 function vaChip(t) { $('va-inp').value = t; sendVA(); }
-function sendVA() {
-  const inp = $('va-inp'), msg = inp.value.trim(); if (!msg) return;
+// ---------- AI ASSISTANT (D-055) ----------
+// Questions go to the "assistant" server function (Claude, with a search of public listings).
+// If it is not set up yet, over its daily limit, offline, or slow, the keyword helper above answers instead.
+const VA_CHAT = []; // { role: 'user' | 'assistant', text } for this visit only, never stored
+let vaBusy = false;
+async function askAI(msg) {
+  if (!sb || !sb.functions || !/(^|\.)tareparts\.com$/.test(location.hostname)) return null;
+  VA_CHAT.push({ role: 'user', text: msg });
+  try {
+    const call = sb.functions.invoke('assistant', { body: { messages: VA_CHAT.slice(-8) } });
+    const timeout = new Promise(res => setTimeout(() => res({ error: 'timeout' }), 25000));
+    const { data, error } = await Promise.race([call, timeout]);
+    if (error || !data || !data.reply) { VA_CHAT.pop(); return null; }
+    VA_CHAT.push({ role: 'assistant', text: String(data.reply).slice(0, 1500) });
+    return data;
+  } catch (e) { VA_CHAT.pop(); return null; }
+}
+function vaListingsHtml(rows) {
+  if (!rows || !rows.length) return '';
+  remember(rows);
+  return `<div class="va-res">${rows.slice(0, 4).map(l => `<button type="button" class="va-item" onclick="openList('${esc(l.id)}')"><b>${esc(l.title)}</b><span>${esc(money(l.price))}${l.place || l.city ? ' · ' + esc(l.place || l.city) : ''}${l.provider_verified ? ' · ✓' : ''}</span></button>`).join('')}</div>`;
+}
+async function sendVA() {
+  const inp = $('va-inp'), msg = inp.value.trim().slice(0, 600); if (!msg || vaBusy) return;
   const box = $('va-msgs');
   box.insertAdjacentHTML('beforeend', `<div class="vm usr">${esc(msg)}</div>`);
   inp.value = '';
+  vaBusy = true;
+  box.insertAdjacentHTML('beforeend', '<div class="vm bot va-typing" id="va-typing" aria-label="Assistant is typing"><span></span><span></span><span></span></div>');
   box.scrollTop = box.scrollHeight;
-  setTimeout(() => { box.insertAdjacentHTML('beforeend', `<div class="vm bot">${getReply(msg)}</div>`); box.scrollTop = box.scrollHeight; }, 500);
+  const ai = await askAI(msg);
+  const t = $('va-typing'); if (t) t.remove();
+  const html = ai
+    ? esc(ai.reply).replace(/\n/g, '<br>') + vaListingsHtml(ai.listings)
+    : getReply(msg);
+  box.insertAdjacentHTML('beforeend', `<div class="vm bot">${html}</div>`);
+  box.scrollTop = box.scrollHeight;
+  vaBusy = false;
 }
 
 // ---------- START ----------
@@ -3402,6 +3554,7 @@ function sendVA() {
   window.addEventListener('hashchange', slotGuide);
   $('f-state').innerHTML = stateOptions('', 'All of Nigeria');
   applyTheme(document.documentElement.getAttribute('data-theme') === 'day' ? 'day' : 'dark');
+  dataSaverLabel();
   if (!sb) return;
   $('featured-grid').innerHTML = skeletonHtml(3);
   await afterAuth();
