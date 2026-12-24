@@ -11,5 +11,7 @@
     "binding": "ASSETS",
     "run_worker_first": ["/l/*", "/p/*"]
   },
-  "observability": { "enabled": true }
+  "observability": { "enabled": true },
+  // Needed for the test copy Cloudflare builds for every pull request (wrangler preview). Empty is fine.
+  "previews": {}
 }
