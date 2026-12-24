@@ -31,6 +31,7 @@ const SCENES = {
   terms: "go('terms')",
   privacy: "go('privacy')",
   assistant: 'toggleVA()',
+  'assistant (AI answer)': `toggleVA(); askAI = async () => ({ reply: 'Dad Shop has pads.\\nOpen one below.', listings: [${JSON.stringify(L1)}] }); $('va-inp').value = 'brake pads'; sendVA()`,
   advertise: 'openAdvertise()'
 };
 

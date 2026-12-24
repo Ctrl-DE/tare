@@ -540,6 +540,15 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;
 .va-msgs{padding:14px;height:220px;overflow-y:auto;display:flex;flex-direction:column;gap:8px}
 .vm{font-size:14px;line-height:1.5}
 .vm.bot{background:var(--raised);border:1px solid var(--line);border-radius:4px 14px 14px 14px;padding:9px 12px;max-width:88%}
+.va-res{display:flex;flex-direction:column;gap:6px;margin-top:8px}
+.va-item{display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:8px 10px;color:var(--text);cursor:pointer;font:inherit;font-size:13px}
+.va-item:hover,.va-item:focus-visible{border-color:var(--blue)}
+.va-item span{color:var(--muted);font-size:12px}
+.va-typing{display:flex;gap:4px;align-items:center;min-height:20px}
+.va-typing span{width:6px;height:6px;border-radius:50%;background:var(--muted);animation:vaDot 1s infinite ease-in-out}
+.va-typing span:nth-child(2){animation-delay:.15s}.va-typing span:nth-child(3){animation-delay:.3s}
+@keyframes vaDot{0%,80%,100%{opacity:.3}40%{opacity:1}}
+@media (prefers-reduced-motion: reduce){.va-typing span{animation:none;opacity:.7}}
 .vm.usr{background:var(--grad);color:var(--ink-on-neon);font-weight:600;border-radius:14px 4px 14px 14px;padding:9px 12px;max-width:88%;align-self:flex-end}
 .va-in{display:flex;border-top:1px solid var(--line);padding:10px;gap:8px}
 .va-in input{flex:1;border:1px solid var(--line);background:var(--raised);border-radius:12px;padding:9px 12px;font-size:16px;outline:none;min-width:0}
@@ -1059,7 +1068,7 @@ try { var t = localStorage.getItem('tare-theme'); if (t === 'day' || t === 'dark
 <div class="va-panel" id="va-panel" role="dialog" aria-label="TaréParts Assistant">
   <div class="va-hdr">
     <div class="va-hdr-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 3L5 13h6l-1 8 8-10h-6z"/></svg></div>
-    <div><h3>TaréParts Assistant</h3><p>Ask about parts, repairs and more</p></div>
+    <div><h3>TaréParts Assistant</h3><p>Ask about parts, repairs and more. AI answers can be wrong.</p></div>
   </div>
   <div class="va-msgs" id="va-msgs" aria-live="polite">
     <div class="vm bot">Hi there! 👋 I'm your TaréParts assistant. I can help you find spare parts, locate repair services, or find your way around. What do you need today?</div>
@@ -1549,6 +1558,7 @@ const db = {
   adminRiders: () => run(sb.rpc('admin_riders')),
   adminAppErrors: days => run(sb.rpc('admin_app_errors', { p_days: days || 7 })),
   adminStats: days => run(sb.rpc('admin_stats', { p_days: days || 7 })),
+  adminAiUsage: () => run(sb.rpc('admin_ai_usage', { p_days: 14 })),
   adminOrders: () => run(sb.rpc('admin_orders')),
   // Your data and account (migration 009)
   exportMyData: () => run(sb.rpc('export_my_data')),
@@ -2785,6 +2795,16 @@ function statsInner(st) {
     </div>${bars}`;
 }
 
+// Admin: AI assistant questions per day (needs sql/013). Each question costs a little money.
+async function adminAiHtml() {
+  const r = await db.adminAiUsage();
+  if (r.error) return '';
+  const rows = r.data || [];
+  const total = rows.reduce((n, x) => n + Number(x.questions || 0), 0);
+  return `<div class="ds"><h2>AI assistant, last 14 days (${total} questions)</h2>
+    ${rows.length ? `<div class="rep">${rows.map(x => `<div class="meta">${esc(x.day)}: ${Number(x.questions)} questions from ${Number(x.visitors)} visitors</div>`).join('')}</div>` : '<div class="empty" style="padding:20px">No AI questions yet. When the assistant is not set up or over its daily limit, the keyword helper answers instead.</div>'}</div>`;
+}
+
 // Admin: errors visitors' phones reported in the last 7 days (needs sql/011)
 async function adminErrorsHtml() {
   const r = await db.adminAppErrors(7);
@@ -2892,7 +2912,7 @@ const LEGAL = {
 <h2>Who we are</h2><p>TaréParts, operated by Elijah Chiemelie Dominic, is the data controller for the information below. Contact: ${esc(SUPPORT_CONTACT)}.</p>
 <h2>What we collect</h2><ul><li><b>Account:</b> name, email address, password (stored scrambled by our login provider), whether you are a customer or provider, and your phone, state and area if you add them.</li><li><b>Listings:</b> titles, descriptions, prices, photos, location, and the provider's phone, WhatsApp and address.</li><li><b>Orders:</b> what you ordered, quantity, drop-off point, the phone number you give, notes, order status and how you paid (transfer or cash). TaréParts does not see your bank or card details.</li><li><b>Riders:</b> the name, phone, vehicle and plate number of riders a shop or TaréParts adds, which rider took each order, and any cash they collected and handed over. Customers see their rider's name and phone on an accepted order.</li><li><b>Provider bank account:</b> the bank, account number and account name a provider adds, so customers know where to pay.</li><li><b>Shop verification:</b> a live shop photo and the phone's location when it was taken.</li><li><b>Activity:</b> which contacts you opened (to stop scraping), listing views, saves, reviews and reports.</li><li><b>Error reports:</b> if the app breaks on your device, it sends what failed, the page and your browser type, so we can fix it. No name, email, phone or account id is included, and reports are deleted after 30 days.</li></ul>
 <h2>Why we use it, and our legal basis</h2><ul><li>To run your account, listings and orders (needed for our contract with you).</li><li>To keep TaréParts safe: limits on viewing contacts, shop checks, reviews and reports (our legitimate interest in preventing fraud).</li><li>To share a provider's contacts and an order's details with the other side of that order (needed for the contract).</li><li>Anything else, such as marketing messages, only with your consent, which you can withdraw at any time.</li></ul>
-<h2>Who can see it</h2><ul><li>Anyone can see active listings. Only logged-in users can see a provider's contact details, one listing at a time.</li><li>Only the customer and the provider on an order see its details. Only the customer sees the handover code. Only customers with an accepted order see the provider's bank account.</li><li>TaréParts admins can see reports, shop photos and orders to settle problems.</li><li>We use Supabase to store data and run logins. Its servers for TaréParts are in London, United Kingdom, so your data is transferred outside Nigeria, with safeguards required by the Act. We do not sell your data.</li></ul>
+<h2>Who can see it</h2><ul><li>Anyone can see active listings. Only logged-in users can see a provider's contact details, one listing at a time.</li><li>Only the customer and the provider on an order see its details. Only the customer sees the handover code. Only customers with an accepted order see the provider's bank account.</li><li>TaréParts admins can see reports, shop photos and orders to settle problems.</li><li>We use Supabase to store data and run logins. Its servers for TaréParts are in London, United Kingdom, so your data is transferred outside Nigeria, with safeguards required by the Act. We do not sell your data.</li><li>If you use the AI assistant, what you type in that chat is sent to Anthropic, which provides the AI, to write the answer. It is not used to train their AI under their commercial terms. TaréParts keeps only a daily count of questions under a scrambled code, deleted after 14 days. Do not type phone numbers, bank details or passwords into the assistant.</li></ul>
 <h2>How long we keep it</h2><p>While your account is open. Deleted listings in customers' saved lists are cleared after 3 days. Order records are kept for up to 2 years for disputes and fraud checks, then deleted. If you delete your account, your profile, listings, photos, saves, reviews you wrote and reports are deleted straight away. Orders you were part of stay for the other side's records, with your name, phone, drop-off point and notes removed. [Final retention periods to be confirmed with the lawyer.]</p>
 <h2>Your rights</h2><p>You can see, correct, download or delete your data, object to some uses, or withdraw consent. You can download your data and delete your account yourself, in your Dashboard under "Your data and account". For anything else, contact us at ${esc(SUPPORT_CONTACT)}. If you are not happy with our answer, you can complain to the Nigeria Data Protection Commission (NDPC).</p>
 <h2>Children</h2><p>TaréParts is for people aged 18 and over.</p>
@@ -2948,7 +2968,7 @@ async function adminHtml() {
       </div></div>`;
   });
   const [shops, removed, reviews, payouts, orders] = await Promise.all([shopChecksHtml(), removedHtml(), adminReviewsHtml(), adminPayoutsHtml(), adminOrdersHtml()]);
-  return (await adminStatsHtml()) + shops + payouts + (await adminRidersHtml()) + (await adminErrorsHtml()) + `<div class="ds"><h2>Reports to review (${items.length})</h2>${items.length ? items.join('') : '<div class="empty" style="padding:24px">No open reports.</div>'}</div>` + removed + reviews + orders;
+  return (await adminStatsHtml()) + shops + payouts + (await adminRidersHtml()) + (await adminAiHtml()) + (await adminErrorsHtml()) + `<div class="ds"><h2>Reports to review (${items.length})</h2>${items.length ? items.join('') : '<div class="empty" style="padding:24px">No open reports.</div>'}</div>` + removed + reviews + orders;
 }
 // Admin: live shop photos waiting for a Verified badge decision
 const REJECT = { not_a_shop: 'Photo does not show a shop or workshop', unclear: 'Photo too dark or blurry', location: 'Location does not match the address', other: 'Could not confirm for another reason' };
@@ -3487,13 +3507,44 @@ function getReply(m) {
   return VARES.default;
 }
 function vaChip(t) { $('va-inp').value = t; sendVA(); }
-function sendVA() {
-  const inp = $('va-inp'), msg = inp.value.trim(); if (!msg) return;
+// ---------- AI ASSISTANT (D-055) ----------
+// Questions go to the "assistant" server function (Claude, with a search of public listings).
+// If it is not set up yet, over its daily limit, offline, or slow, the keyword helper above answers instead.
+const VA_CHAT = []; // { role: 'user' | 'assistant', text } for this visit only, never stored
+let vaBusy = false;
+async function askAI(msg) {
+  if (!sb || !sb.functions || !/(^|\.)tareparts\.com$/.test(location.hostname)) return null;
+  VA_CHAT.push({ role: 'user', text: msg });
+  try {
+    const call = sb.functions.invoke('assistant', { body: { messages: VA_CHAT.slice(-8) } });
+    const timeout = new Promise(res => setTimeout(() => res({ error: 'timeout' }), 25000));
+    const { data, error } = await Promise.race([call, timeout]);
+    if (error || !data || !data.reply) { VA_CHAT.pop(); return null; }
+    VA_CHAT.push({ role: 'assistant', text: String(data.reply).slice(0, 1500) });
+    return data;
+  } catch (e) { VA_CHAT.pop(); return null; }
+}
+function vaListingsHtml(rows) {
+  if (!rows || !rows.length) return '';
+  remember(rows);
+  return `<div class="va-res">${rows.slice(0, 4).map(l => `<button type="button" class="va-item" onclick="openList('${esc(l.id)}')"><b>${esc(l.title)}</b><span>${esc(money(l.price))}${l.place || l.city ? ' · ' + esc(l.place || l.city) : ''}${l.provider_verified ? ' · ✓' : ''}</span></button>`).join('')}</div>`;
+}
+async function sendVA() {
+  const inp = $('va-inp'), msg = inp.value.trim().slice(0, 600); if (!msg || vaBusy) return;
   const box = $('va-msgs');
   box.insertAdjacentHTML('beforeend', `<div class="vm usr">${esc(msg)}</div>`);
   inp.value = '';
+  vaBusy = true;
+  box.insertAdjacentHTML('beforeend', '<div class="vm bot va-typing" id="va-typing" aria-label="Assistant is typing"><span></span><span></span><span></span></div>');
   box.scrollTop = box.scrollHeight;
-  setTimeout(() => { box.insertAdjacentHTML('beforeend', `<div class="vm bot">${getReply(msg)}</div>`); box.scrollTop = box.scrollHeight; }, 500);
+  const ai = await askAI(msg);
+  const t = $('va-typing'); if (t) t.remove();
+  const html = ai
+    ? esc(ai.reply).replace(/\n/g, '<br>') + vaListingsHtml(ai.listings)
+    : getReply(msg);
+  box.insertAdjacentHTML('beforeend', `<div class="vm bot">${html}</div>`);
+  box.scrollTop = box.scrollHeight;
+  vaBusy = false;
 }
 
 // ---------- START ----------

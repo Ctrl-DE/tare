@@ -35,6 +35,12 @@ jobs:
           npx playwright install --with-deps chromium
       - name: Share-preview worker
         run: node worker.test.mjs
+      - uses: denoland/setup-deno@v2
+        with:
+          deno-version: v2.x
+      - name: AI assistant function type-checks
+        working-directory: .
+        run: deno check supabase/functions/assistant/index.ts
       - name: Start the site
         working-directory: .
         run: |
