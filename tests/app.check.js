@@ -75,9 +75,15 @@ const PLACES = [
 // and once more with the green light of "Electric". Labels and painted panels are measured as pairs.
 async function backdropCheck(page) {
   const out = [];
+  // The wheel lights up its labels one after another. A colour read halfway through that fade is not a real
+  // colour, so fades are off here, and every label is measured both at rest and lit up.
+  await page.addStyleTag({ content: '.co b, .vc { transition: none !important }' });
   const pairs = await page.evaluate(() => {
+    const parts = [...document.querySelectorAll('.xp')], lit = parts.map(x => x.classList.contains('on'));
     const ink = (sel, box = e => e) => [...document.querySelectorAll(sel)].map(e => [e.textContent.trim(), getComputedStyle(e).color, getComputedStyle(box(e)).backgroundColor]);
-    return { 'wheel label': ink('.co b'), 'vehicle panel': ink('.vc-nm, .vc-ds', e => e.closest('.vc')) };
+    const labels = [false, true].flatMap(on => { parts.forEach(x => x.classList.toggle('on', on)); return ink('.co b'); });
+    parts.forEach((x, i) => x.classList.toggle('on', lit[i]));
+    return { 'wheel label': labels, 'vehicle panel': ink('.vc-nm, .vc-ds', e => e.closest('.vc')) };
   });
   await page.addStyleTag({ content: 'body > * { display: none !important }' });
   for (const [when, js] of [['at dawn', 'setLight(6)'], ['at noon', 'setLight(12)'], ['at dusk', 'setLight(19)'], ['at night', 'setLight(1)'], ['with Electric chosen', "document.body.classList.add('ev-on')"]]) {
@@ -141,10 +147,10 @@ async function homeCheck(page) {
 (async () => {
   const browser = await chromium.launch();
   const problems = [];
-  // THEME=day or WIDTH=360 checks only that part, so parts can run side by side
+  // THEME=day, WIDTH=360 or SCENE=home checks only that part, so parts can run side by side
   for (const theme of ['dark', 'day'].filter(t => !process.env.THEME || t === process.env.THEME)) {
     for (const width of [360, 1280].filter(w => !process.env.WIDTH || w === Number(process.env.WIDTH))) {
-      for (const [name, scene] of Object.entries(SCENES)) {
+      for (const [name, scene] of Object.entries(SCENES).filter(([n]) => !process.env.SCENE || n === process.env.SCENE)) {
         const js = scene.js || (typeof scene === 'string' ? scene : ''), role = scene.role;
         const ctx = await browser.newContext({ viewport: { width, height: 800 }, serviceWorkers: 'block' });
         const page = await ctx.newPage();
