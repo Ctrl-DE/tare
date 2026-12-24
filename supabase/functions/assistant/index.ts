@@ -6,7 +6,7 @@
 //
 // Secrets (Supabase > Edge Functions > Secrets; never in code or chat):
 //   ANTHROPIC_API_KEY       required. From platform.claude.com > API keys.
-//   ASSISTANT_MODEL         optional. Default claude-opus-5-6. claude-haiku-5-5 is far cheaper.
+//   ASSISTANT_MODEL         optional. Default claude-haiku-5-5 (owner choice, D-056). claude-opus-5-6 is smarter but about 40x the price.
 //   ASSISTANT_PER_VISITOR   optional. Questions per visitor per day (default 30).
 //   ASSISTANT_DAILY         optional. Questions per day for everyone together (default 300).
 // SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY are provided by Supabase automatically.
@@ -20,7 +20,7 @@ import Anthropic from "npm:@anthropic-ai/sdk@1.25.0";
 const SUPABASE_URL = Deno.env.get("SUPABASE_URL") ?? "https://mypfvwjsqrsiqcgqvrvc.supabase.co";
 const PUBLISHABLE_KEY = "sb_publishable_1eqrpiqD0bRUAPtOQxxM5w_bgbdy_7z"; // public, same as in the app
 const SERVICE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "";
-const MODEL = Deno.env.get("ASSISTANT_MODEL") ?? "claude-opus-5-6";
+const MODEL = Deno.env.get("ASSISTANT_MODEL") ?? "claude-haiku-5-5";
 const PER_VISITOR = Number(Deno.env.get("ASSISTANT_PER_VISITOR") ?? "30");
 const DAILY = Number(Deno.env.get("ASSISTANT_DAILY") ?? "300");
 const ALLOWED_ORIGINS = ["https://tareparts.com", "https://www.tareparts.com"];
