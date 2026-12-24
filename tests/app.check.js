@@ -28,6 +28,13 @@ const SCENES = {
   'nothing found': "$('cat-q').value = 'zzz'; go('catalogue'); setTimeout(() => { CAT.items = []; CAT.total = 0; $('cat-grid').innerHTML = catEmpty(); }, 500)",
   'customer dashboard': { role: 'customer', js: "go('dashboard')" },
   'provider dashboard': { role: 'provider', js: "go('dashboard')" },
+  'seller: my listings': { role: 'provider', js: "openDash('listings')" },
+  'seller: add a listing, step 2': { role: 'provider', js: "openDash('add').then(() => nlStep(2))" },
+  'seller: my shop': { role: 'provider', js: "openDash('shop')" },
+  'admin: to review': { role: 'customer', admin: true, js: "openDash('atodo')" },
+  'admin: numbers': { role: 'customer', admin: true, js: "openDash('anum')" },
+  'admin: places': { role: 'customer', admin: true, js: "openDash('alist')" },
+  'provider: shop pin': { role: 'provider', js: "go('dashboard').then(() => openDash('shop'))" },
   'provider page': "openProvider('22222222-2222-4333-8444-555555555555')",
   login: "openAuth('login')",
   signup: "openAuth('login'); switchTab('signup')",
@@ -65,7 +72,7 @@ const PLACES = [
         await page.route('**/*.supabase.co/**', r => {
           const u = r.request().url();
           let body = /search_listings|\/listings/.test(u) ? [L1, L2, L3]
-            : role && /\/profiles/.test(u) ? [{ id: USER, full_name: 'Test Person', role, provider_kind: role === 'provider' ? 'merchant' : null, terms_accepted_at: now }]
+            : role && /\/profiles/.test(u) ? [{ id: USER, full_name: 'Test Person', role, provider_kind: role === 'provider' ? 'merchant' : null, terms_accepted_at: now, is_admin: !!scene.admin }]
             : /breakdown_providers/.test(u) ? [RESCUE_ROW]
             : /list_places/.test(u) ? PLACES.filter(x => (r.request().postData() || '').includes(x.kind) || !/p_kinds/.test(r.request().postData() || ''))
             : /get_provider_page/.test(u) ? [{ provider_id: L1.provider_id, name: 'Test Shop', city: 'Mowe', member_since: now, provider_kind: 'merchant', review_count: 0, active_listings: 3, total_views: 9, people_contacted: 2 }] : [];
