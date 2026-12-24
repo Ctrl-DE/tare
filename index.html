@@ -63,6 +63,7 @@ if (location.hostname === 'ctrl-de.github.io') location.replace('https://tarepar
   --font-body:'Roboto',system-ui,-apple-system,'Segoe UI',Arial,sans-serif;
   --font-display:'Barlow Condensed','Roboto',system-ui,-apple-system,'Segoe UI',Arial,sans-serif;
   --gut:clamp(16px,4vw,56px); --max:1440px;
+  --bleed:max(var(--gut),calc((100vw - var(--max))/2 + var(--gut)));   /* from the text to the edge of the screen */
   --r-s:8px; --r-m:12px; --r-l:18px;
   --ease:cubic-bezier(.2,.8,.2,1);
   --tab:0px;                                /* height of the phone tab bar, set below */
@@ -133,9 +134,11 @@ img{max-width:100%}
 
 /* Headings: Barlow Condensed (owner's choice, D-042), set big and tight like road signs */
 .hero h1,.sec-t,.logo-word,.rp-q,.rp-nm,.step h3,.modal h2,.ds h2,.dh h1,.legal h1,.legal h2,.ph h1,.sc-val,.lc-price,.lm-price,.band h2,.sell h2,.sum-big,.rsum-big,.btn-p,.sbar button,.pt-nm,.foot-h{font-family:var(--font-display)}
+.split span{display:block}.split{margin-bottom:14px}.split span+span{text-align:right}      /* a headline that starts on one side and ends on the other */
 .sec-t{font-size:clamp(40px,6.4vw,84px);font-weight:900;text-transform:uppercase;line-height:.9;letter-spacing:-.005em;text-wrap:balance}
 .sec-s{font-size:clamp(16px,1.4vw,18px);color:var(--muted);max-width:52ch;margin-top:12px}
 .sec{max-width:var(--max);margin:0 auto;padding:clamp(56px,8vw,120px) var(--gut) 0}
+.sec-head.flip{flex-direction:row-reverse}.sec-head.flip .sec-t{text-align:right}
 .sec-head{display:flex;justify-content:space-between;align-items:flex-end;gap:20px 40px;flex-wrap:wrap;margin-bottom:clamp(22px,3vw,40px)}
 
 /* =========================================================
@@ -192,18 +195,18 @@ nav.top{background:var(--backdrop);background-size:100% 100vh;background-repeat:
 /* =========================================================
    HERO: a wheel pulled apart. Every part is a way into the shop.
    ========================================================= */
-.hero{position:relative;overflow:clip}
+.hero{z-index:0;position:relative;overflow:clip}
 .hero::after{content:"";position:absolute;inset:0;z-index:0;pointer-events:none;background:var(--text);opacity:.055;
   -webkit-mask-image:var(--pattern),linear-gradient(100deg,transparent 30%,#000 100%);mask-image:var(--pattern),linear-gradient(100deg,transparent 30%,#000 100%);
   -webkit-mask-size:var(--pattern-size),100% 100%;mask-size:var(--pattern-size),100% 100%;-webkit-mask-composite:source-in;mask-composite:intersect}
 .hero-in{position:relative;z-index:1;max-width:var(--max);margin:0 auto;padding:clamp(28px,4.4vw,64px) var(--gut) 0;min-height:min(800px,calc(100svh - 72px));display:grid;grid-template-columns:minmax(0,1fr);align-content:start}
 .hero h1{font-family:'Knewave','Barlow Condensed',Impact,sans-serif;font-size:clamp(60px,20.5vw,132px);font-weight:400;line-height:.86;margin-left:-.03em}
-.hero h1 .hl{display:block;white-space:nowrap}
+.hero h1 .hl{display:block;white-space:nowrap}.hero h1 .hl+.hl{margin-left:.42em}
 /* The o is a wheel, and it is the thing that spoiled: it goes flat once, just after the page opens, and stays flat */
 .hero h1 i{display:inline-block;font-style:normal;transform-origin:50% 84%;transform:rotate(-4deg) scale(1.22,.68);animation:flat 1.5s 1s both}
 @keyframes flat{0%,12%{transform:none}30%{transform:rotate(-9deg) translateY(-.03em)}58%{transform:rotate(-4deg) scale(1.34,.54)}72%{transform:rotate(-4deg) scale(1.14,.78)}86%,100%{transform:rotate(-4deg) scale(1.22,.68)}}
 /* The answer to the question: a sticker that follows the part you point at */
-.hask{display:inline-flex;white-space:nowrap;align-items:center;gap:.35em;margin:clamp(18px,3vw,30px) 0 0 -2px;padding:.16em .42em .2em;border:0;border-radius:6px;background:#FFE600;color:#050A14;font-family:var(--font-display);font-weight:900;font-size:clamp(28px,8.4vw,40px);line-height:1;text-transform:uppercase;cursor:pointer;transform:rotate(-2deg);transform-origin:0 100%;box-shadow:0 4px 0 var(--act-edge)}
+.hask{display:inline-flex;white-space:nowrap;align-items:center;gap:.35em;margin:clamp(18px,3vw,30px) 0 0 clamp(18px,7vw,64px);padding:.16em .42em .2em;border:0;border-radius:6px;background:#FFE600;color:#050A14;font-family:var(--font-display);font-weight:900;font-size:clamp(28px,8.4vw,40px);line-height:1;text-transform:uppercase;cursor:pointer;transform:rotate(-2deg);transform-origin:0 100%;box-shadow:0 4px 0 var(--act-edge)}
 .hask .i{width:.8em;height:.8em;stroke-width:3.4}
 .hask.slap{animation:slap .26s cubic-bezier(.2,1.6,.4,1)}
 @keyframes slap{from{transform:rotate(-5deg) scale(1.09)}to{transform:rotate(-2deg)}}
@@ -249,42 +252,65 @@ nav.top{background:var(--backdrop);background-size:100% 100vh;background-repeat:
     @keyframes assemble{to{transform:translate3d(calc(var(--o)*-.743*var(--R)),calc(var(--o)*-.184*var(--R) - var(--dy,0)*var(--R)),0)}}
     .co{animation:coOut linear both;animation-timeline:scroll(root);animation-range:60px 300px}
     @keyframes coOut{to{opacity:0}}
+    .rig{animation:rigOff linear both;animation-timeline:scroll(root);animation-range:420px 1100px}      /* whole again, the wheel moves off to the left */
+    @keyframes rigOff{to{transform:translate(-26vw,24px) rotate(-14deg)}}
   }
 }
 
 /* =========================================================
-   SHOP BY PART: objects on a shelf, no boxes
+   SHOP BY PART: parts hang from a rope, the way they do in the market. Nothing stands in a row
+   --y how far the rope sags there, --st string, --sz width, --a how far it swings
    ========================================================= */
-.shelf{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));gap:0 clamp(4px,1vw,14px)}
-.pt{background:none;border:0;cursor:pointer;color:var(--text);text-align:center;padding:0 0 14px;position:relative;display:flex;flex-direction:column;align-items:center}
-.pt-im{width:100%;aspect-ratio:1/1.3;position:relative;border-bottom:1.5px solid var(--edge);transition:border-color .2s}
-.pt-im::after{content:"";position:absolute;left:18%;right:18%;bottom:7px;height:9px;border-radius:50%;background:radial-gradient(closest-side,rgba(0,0,0,.65),transparent);z-index:0}
-[data-theme="day"] .pt-im::after{background:radial-gradient(closest-side,rgba(7,16,31,.32),transparent)}
-.pt-im img{position:absolute;left:0;right:0;bottom:13px;margin:auto;max-width:100%;max-height:calc(100% - 13px);width:auto;height:auto;z-index:1;transition:transform .35s var(--ease)}
-.pt:hover .pt-im,.pt:focus-visible .pt-im{border-color:var(--act)}
-.pt:hover img,.pt:focus-visible img{transform:translateY(-10px) rotate(-3deg)}
-.pt:active img{transform:translateY(-16px) rotate(-5deg)}
-.pt-tag{position:relative;display:block;padding-top:15px;transform-origin:50% 0}
+.shelf{--rope:#FFE600}
+[data-theme="day"] .shelf{--rope:#1449C6}
+.rail{--h:58px;position:relative;display:grid;align-items:start;grid-template-columns:repeat(3,minmax(0,1fr));margin:0 18px 30px calc(var(--bleed)*-1)}
+.rail:nth-child(2){margin:0 calc(var(--bleed)*-1) 30px 40px}
+.rail:nth-child(3){margin:0 52px 0 calc(var(--bleed)*-1)}
+.rope{position:absolute;left:0;top:0;width:100%;height:var(--h);overflow:visible;pointer-events:none;fill:none}
+.rope path{stroke:var(--rope);stroke-width:4;vector-effect:non-scaling-stroke}
+.rope path+path{stroke:#050A14;stroke-opacity:.55;stroke-dasharray:2 7}
+.rail::before,.rail::after{content:"";position:absolute;top:-4px;width:13px;height:13px;border-radius:50%;background:var(--text);box-shadow:inset 0 0 0 3.500px var(--base),0 0 0 1px var(--edge);z-index:1}
+.rail::before{left:-6px}.rail::after{right:-6px}
+.pt{background:none;border:0;cursor:pointer;color:var(--text);text-align:center;padding:calc(var(--h)*var(--y)) 0 10px;position:relative;min-width:0}
+.pt-sw{display:flex;flex-direction:column;align-items:center;transform-origin:50% 0}
+.pt-sw::before{content:"";width:2px;height:var(--st);background:var(--rope)}
+.pt img{display:block;width:var(--sz);height:auto;transition:transform .35s var(--ease)}
+.pt:hover img,.pt:focus-visible img{transform:scale(1.07)}
+.pt-tag{position:relative;display:block;padding-top:15px;margin-top:-12px;transform-origin:50% 0}
 .pt-tag::before{content:"";position:absolute;left:50%;top:0;width:1.5px;height:22px;margin-left:-.75px;background:var(--edge)}
 .pt-nm{position:relative;display:block;font-size:clamp(17px,1.5vw,21px);font-weight:700;line-height:1;padding:13px 12px 7px;background:var(--text);color:var(--base);-webkit-clip-path:polygon(22% 0,78% 0,100% 11px,100% 100%,0 100%,0 11px);clip-path:polygon(22% 0,78% 0,100% 11px,100% 100%,0 100%,0 11px)}
 .pt-nm::before{content:"";position:absolute;left:50%;top:4px;width:6px;height:6px;margin-left:-3px;border-radius:50%;background:var(--base)}
 .pt:hover .pt-nm,.pt:focus-visible .pt-nm{background:var(--act);color:var(--act-ink)}
 @keyframes sway{0%{transform:rotate(0)}18%{transform:rotate(9deg)}42%{transform:rotate(-6deg)}64%{transform:rotate(3.5deg)}84%{transform:rotate(-1.5deg)}100%{transform:none}}
-.shelf.seen .pt-tag{animation:sway 1.5s ease-in-out calc(var(--i)*70ms) both}
-.pt:hover .pt-tag{animation:sway 1.5s ease-in-out}
+.pt:hover .pt-tag,.pt:active .pt-tag{animation:sway 1.5s ease-in-out}
+@supports (animation-timeline:view()){@media (prefers-reduced-motion:no-preference){
+  .pt-sw{animation:hang linear both;animation-timeline:view()}               /* the page pulls the rope, so the parts swing */
+  @keyframes hang{0%,50%,100%{transform:rotate(var(--a))}25%,75%{transform:rotate(calc(var(--a)*-1))}}
+}}
+@media(min-width:900px){
+  .shelf{display:flex;margin:0 calc(var(--bleed)*-1)}
+  .rail,.rail:nth-child(n){--h:clamp(70px,7.5vw,118px);flex:1;margin:0}
+  .pt-sw::before{height:calc(var(--st)*2.3)}
+}
 
 /* =========================================================
    STUCK ON THE ROAD: no headline, line and button here. The four problems are the design
    ========================================================= */
-.stuck{background:#050A14;color:#F2F7FF;margin-top:clamp(64px,9vw,120px);overflow:hidden}
-.tape{height:18px;overflow:hidden}
+.stuck{--sl:-2.6deg;position:relative;isolation:isolate;color:#F2F7FF;margin-top:clamp(160px,21vw,270px)}
+.stuck::before{content:"";position:absolute;inset:0;z-index:-3;background:#050A14;transform:skewY(var(--sl))}
+.tape{position:absolute;left:-3%;right:-3%;top:-10px;height:20px;overflow:hidden;transform:rotate(var(--sl))}
+/* The wheel that came off: it runs down the tape while you scroll */
+.runway{position:absolute;left:0;right:0;bottom:calc(100% + 9px);height:0;z-index:-1;pointer-events:none;transform:rotate(var(--sl));transform-origin:50% 100%}
+.roll{--d:23vw;position:absolute;left:0;bottom:0;width:var(--d);transform:translateX(18vw)}
+.roll img{display:block;width:100%;height:auto;transform:rotate(-24deg)}
 .tape i{display:block;width:calc(100% + 204px);height:100%;margin-left:-102px;background:repeating-linear-gradient(-45deg,#FFE600 0 18px,#050A14 18px 36px)}
-.stuck-in{max-width:var(--max);margin:0 auto;padding:clamp(32px,5vw,72px) var(--gut) clamp(28px,4.4vw,64px);display:grid;grid-template-columns:minmax(200px,.42fr) minmax(0,1fr);gap:20px clamp(28px,6vw,96px)}
-.haz{width:clamp(64px,8vw,112px);color:#FF5A4F;display:block}
-.stuck h2{font-size:clamp(20px,1.7vw,24px);font-weight:700;line-height:1.25;margin-top:18px}
+.stuck-in{max-width:var(--max);margin:0 auto;padding:clamp(56px,7vw,110px) var(--gut) clamp(44px,6vw,90px);display:grid;grid-template-columns:minmax(200px,.34fr) minmax(0,1fr);gap:20px clamp(28px,5vw,80px)}
+.haz{position:absolute;right:-5vw;top:-9vw;z-index:-1;width:24vw;color:#FF5A4F;display:block;rotate:9deg}
+.stuck h2{font-size:clamp(22px,2vw,28px);font-weight:700;line-height:1.2}
 .stuck-l p{color:#C6D2EA;margin-top:4px;max-width:30ch}
 .stuck-q{list-style:none}
-.stuck-q button{width:100%;display:flex;align-items:baseline;justify-content:space-between;gap:4px 20px;padding:clamp(12px,1.3vw,18px) 0;background:none;border:0;border-bottom:1px solid rgba(163,178,208,.34);text-align:left;cursor:pointer}
+.stuck-q li{--in:0vw;--fx:10vw;margin-left:var(--in)}.stuck-q li:nth-child(2){--in:9vw;--fx:22vw}.stuck-q li:nth-child(3){--in:3vw}.stuck-q li:nth-child(4){--in:7vw;--fx:22vw}
+.stuck-q button{width:100%;display:flex;align-items:baseline;gap:4px 24px;padding:clamp(12px,1.3vw,18px) 0;background:none;border:0;border-bottom:1px solid rgba(163,178,208,.34);text-align:left;cursor:pointer}
 .stuck-q li:last-child button{border-bottom:0}
 .stuck-q b{font-family:var(--font-display);font-weight:700;font-size:clamp(31px,4.700vw,66px);line-height:1;letter-spacing:-.01em;transition:transform .3s var(--ease),color .15s}
 .stuck-q span{font-size:15.5px;color:#C6D2EA;white-space:nowrap}
@@ -297,6 +323,12 @@ nav.top{background:var(--backdrop);background-size:100% 100vh;background-repeat:
   @supports (animation-timeline:view()){
     .stuck{view-timeline:--stuck block}
     .tape i{animation:tape linear both;animation-timeline:--stuck}           /* the tape is pulled along as the page moves */
+    .roll{animation:rollX linear both;animation-timeline:--stuck;animation-range:cover 0% cover 62%}
+    .roll img{animation:rollR linear both;animation-timeline:--stuck;animation-range:cover 0% cover 62%}
+    @keyframes rollX{from{transform:translateX(100vw)}to{transform:translateX(calc(var(--d)*-1.2))}}
+    @keyframes rollR{from{transform:rotate(0)}to{transform:rotate(-636deg)}}  /* the way it goes divided by its size, so it rolls and does not slide */
+    .stuck-q li{animation:slip linear both;animation-timeline:view();animation-range:entry 0% cover 32%}
+    @keyframes slip{from{transform:translateX(var(--fx))}to{transform:none}}
     @keyframes tape{from{transform:translateX(-101.800px)}to{transform:translateX(101.800px)}}
   }
 }
@@ -309,29 +341,45 @@ nav.top{background:var(--backdrop);background-size:100% 100vh;background-repeat:
 .fuel button:hover{color:var(--text)}
 .fuel button[aria-pressed="true"]{background:var(--text);color:var(--base)}
 .fuel button.f-ev[aria-pressed="true"]{background:#3DFF6A;color:#050A14}
-.vgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(10px,1.2vw,18px)}
-.vc{position:relative;min-width:0;height:clamp(230px,25.5vw,370px);border:0;border-radius:var(--r-l);overflow:hidden;background:var(--pan);color:var(--pan-ink);cursor:pointer;text-align:left;isolation:isolate;transition:background .5s,color .3s}
+/* Phones: lanes. One comes in from the left edge of the screen, the next from the right, and each vehicle is bigger than its panel */
+.vgrid{padding-top:14px}
+.vc{position:relative;display:block;min-width:0;width:calc(100% + var(--bleed) - 9vw);height:clamp(150px,30vw,250px);margin:0 0 clamp(30px,7vw,54px) calc(var(--bleed)*-1);border:0;border-radius:0 var(--r-l) var(--r-l) 0;background:var(--pan);color:var(--pan-ink);cursor:pointer;text-align:left;isolation:isolate;transition:background .5s,color .3s}
 .vgrid.is-ev .vc{--pan:#35DE66;--pan-ink:#050A14}
-.vc img{position:absolute;right:-1%;bottom:0;width:62%;height:100%;object-fit:contain;object-position:50% 64%;transform-origin:72% 82%;z-index:0}
-.vc-tx{position:absolute;left:clamp(18px,2vw,28px);right:56%;top:0;bottom:0;z-index:2;display:flex;flex-direction:column;justify-content:center}
+.vc:nth-child(even){margin-left:9vw;border-radius:var(--r-l) 0 0 var(--r-l)}
+.vc img{position:absolute;right:-7vw;bottom:-7%;width:66%;height:142%;object-fit:contain;object-position:50% 74%;transform-origin:72% 82%;z-index:0}
+.vc:nth-child(even) img{right:auto;left:-7vw;scale:-1 1;transform-origin:50% 82%}
+.vc-tx{position:absolute;left:var(--bleed);right:56%;top:0;bottom:0;z-index:2;display:flex;flex-direction:column;justify-content:center}
+.vc:nth-child(even) .vc-tx{left:56%;right:12px}
 .vc-nm{display:block;font-family:'Saira','Roboto',system-ui,sans-serif;font-stretch:112%;font-size:clamp(18px,1.85vw,27px);font-weight:800;letter-spacing:-.01em;line-height:1.15}  /* owner wants Saira here */
 .vc-ds{display:block;font-size:clamp(14px,1.2vw,17px);margin-top:4px;line-height:1.4}
 /* They arrive from the left and the nose dips when they brake. "Electric" sends one lot off and brings the other in */
 .vc img.ev{visibility:hidden}.vgrid.is-ev .vc img.ev{visibility:visible}.vgrid.is-ev .vc img:not(.ev){visibility:hidden}
 @media (prefers-reduced-motion:no-preference){
-  .vc.wait img:not(.ev){transform:translateX(-190%)}
+  .vc.wait img:not(.ev){visibility:hidden}
   .vc.in img:not(.ev),.vgrid.is-ev .vc img.ev,.vgrid.back .vc img:not(.ev){animation:arrive 1.25s cubic-bezier(.22,.9,.3,1) both;animation-delay:calc(var(--i)*70ms)}
   .vgrid.is-ev .vc img:not(.ev),.vgrid.back .vc img.ev{visibility:visible;animation:leave .5s cubic-bezier(.6,0,.9,.5) both;animation-delay:calc(var(--i)*70ms)}
+  @supports (animation-timeline:view()){
+    .vc{animation:lane linear both;animation-timeline:view();animation-range:entry 0% cover 40%}
+    @keyframes lane{from{transform:translateX(var(--fx,-18vw))}to{transform:none}}
+    .vc:nth-child(even){--fx:18vw}
+  }
   @keyframes arrive{0%{transform:translateX(-190%)}66%{transform:translateX(0) rotate(1.3deg)}82%{transform:rotate(-.5deg)}100%{transform:none}}
   @keyframes leave{from{transform:none;visibility:visible}20%{transform:translateX(-1.5%) rotate(-1deg)}to{transform:translateX(130%);visibility:hidden}}
 }
 @media(min-width:900px){
-  .vgrid{display:flex}
-  .vc{flex:1 1 0;height:clamp(360px,33vw,470px);transition:flex-grow .5s cubic-bezier(.2,.9,.25,1),background .5s,color .3s}
+  .vgrid{display:flex;align-items:flex-start;gap:clamp(10px,1.2vw,18px);margin-right:calc(var(--bleed)*-1);padding:0 0 clamp(20px,3vw,44px)}
+  .vc,.vc:nth-child(even){flex:1 1 0;width:auto;height:clamp(340px,31vw,440px);margin:0;border-radius:var(--r-l);--fx:0;transition:flex-grow .5s cubic-bezier(.2,.9,.25,1),background .5s,color .3s}
+  .vc:nth-child(2){margin-top:84px}.vc:nth-child(3){margin-top:22px}.vc:nth-child(4){margin-top:118px;border-radius:var(--r-l) 0 0 var(--r-l)}
   .vc:hover,.vc:focus-visible,.vgrid:not(:hover):not(:focus-within) .vc:first-child{flex-grow:1.75}
-  .vc-tx{right:16px;top:clamp(20px,2vw,28px);bottom:auto}
-  .vc img{width:112%;right:-6%;height:74%;object-position:50% 78%}
+  .vc-tx,.vc:nth-child(even) .vc-tx{left:clamp(18px,2vw,28px);right:16px;top:clamp(20px,2vw,28px);bottom:auto}
+  .vc img,.vc:nth-child(even) img{width:124%;left:auto;right:-14%;bottom:-15%;height:94%;object-position:50% 90%;scale:1}
+  .vc:nth-child(4) img{width:104%;right:4%}
 }
+@supports (animation-timeline:view()){@media (prefers-reduced-motion:no-preference) and (min-width:900px){
+  .vc,.vc:nth-child(even){animation:lift linear both;animation-timeline:view();animation-range:entry 0% cover 48%}      /* each panel rises at its own speed */
+  .vc:nth-child(1){--up:40px}.vc:nth-child(2){--up:150px}.vc:nth-child(3){--up:80px}.vc:nth-child(4){--up:210px}
+  @keyframes lift{from{transform:translateY(var(--up))}to{transform:none}}
+}}
 
 /* =========================================================
    LISTING CARDS: photo, price, name, shop. In that order.
@@ -339,6 +387,11 @@ nav.top{background:var(--backdrop);background-size:100% 100vh;background-repeat:
 .lg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(18px,2vw,28px) clamp(12px,1.4vw,20px)}
 .lg.lead>.lc:first-child{grid-column:span 2;grid-row:span 2}
 .lg.lead>.lc:first-child .lc-img{aspect-ratio:auto;flex:1;min-height:clamp(200px,24vw,420px)}
+.lg.lead{padding-bottom:44px}
+.lg.lead>.lc:first-child{margin-right:calc(var(--bleed)*-1)}.lg.lead>.lc:first-child .lc-img{border-radius:var(--r-m) 0 0 var(--r-m)}
+.lg.lead>.lc:nth-child(odd):not(:first-child){translate:0 40px}          /* neighbours never line up */
+@media(min-width:721px){.lg.lead>.lc:first-child{grid-column:-3/-1;grid-row:1/3}.lg.lead>.lc:nth-child(n):not(:first-child){translate:none}.lg.lead>.lc:nth-child(3n+5){translate:0 44px}}
+@media(min-width:1081px){.lg.lead>.lc:nth-child(n):not(:first-child){translate:none}.lg.lead>.lc:nth-child(even):not(:first-child){translate:0 52px}}
 .lg.lead>.lc:first-child .lc-price{font-size:clamp(38px,4vw,60px)}.lg.lead>.lc:first-child .lc-name{font-size:clamp(18px,1.6vw,22px)}
 .lc{position:relative;cursor:pointer;display:flex;flex-direction:column;color:var(--text);border-radius:var(--r-m)}
 .lc-img{position:relative;aspect-ratio:4/3;background:var(--raised);border-radius:var(--r-m);overflow:hidden;display:flex;align-items:center;justify-content:center;color:var(--cat,var(--muted))}
@@ -393,12 +446,14 @@ nav.top{background:var(--backdrop);background-size:100% 100vh;background-repeat:
 /* =========================================================
    THE HANDOVER BAND: the rule that protects buyers
    ========================================================= */
-.band{background:var(--band);color:var(--band-ink);margin-top:clamp(64px,9vw,130px);overflow:clip}
-.band-in{max-width:var(--max);margin:0 auto;padding:clamp(48px,7vw,104px) var(--gut);display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:clamp(32px,5vw,80px);align-items:center}
-.band h2{font-size:clamp(48px,7.6vw,112px);font-weight:900;text-transform:uppercase;line-height:.86;letter-spacing:-.01em;text-wrap:balance}
-.band-p{font-size:clamp(17px,1.5vw,20px);line-height:1.5;margin-top:20px;max-width:46ch}
+.band{--sl:2.2deg;position:relative;isolation:isolate;color:var(--band-ink);margin-top:clamp(120px,15vw,210px)}
+.band::before{content:"";position:absolute;inset:0;z-index:-1;background:var(--band);transform:skewY(var(--sl))}
+.band-in{max-width:var(--max);margin:0 auto;padding:clamp(48px,7vw,104px) var(--gut);display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,.9fr);gap:clamp(32px,4vw,64px);align-items:center}
+.band h2{font-size:clamp(46px,7vw,106px);font-weight:900;text-transform:uppercase;line-height:.86;letter-spacing:-.01em;text-wrap:balance}
+.band h2 span{display:block;white-space:nowrap}.band h2 span+span{margin-left:min(.62em,5vw)}
+.band-p{font-size:clamp(17px,1.5vw,20px);line-height:1.5;margin-top:20px;margin-left:clamp(0px,5.600vw,84px);max-width:46ch}
 /* A recharge card: everybody here knows what to do with the silver part */
-.scr{justify-self:center;width:min(100%,460px);background:#F2F7FF;color:#07101F;border-radius:14px;padding:18px 18px 12px;transform:rotate(2.2deg);box-shadow:0 10px 0 rgba(5,10,20,.28)}
+.scr{--tilt:3.5deg;justify-self:end;width:min(100%,470px);margin:calc(clamp(48px,7vw,104px)*-1 - 90px) -1.500vw 0 0;background:#F2F7FF;color:#07101F;border-radius:14px;padding:18px 18px 12px;rotate:var(--tilt);box-shadow:0 10px 0 rgba(5,10,20,.28)}
 .scr-h{display:flex;justify-content:space-between;align-items:baseline;gap:10px;font-size:15px;color:#3F4F72}
 .scr-h b{font-family:var(--font-display);font-weight:900;font-size:26px;text-transform:uppercase;line-height:1;color:#07101F}
 .scr-n{position:relative;margin:12px 0 4px;height:clamp(104px,11vw,136px);border-radius:8px;overflow:hidden;background:#FFFFFF;box-shadow:inset 0 0 0 1.5px #B9C8E6}
@@ -406,23 +461,33 @@ nav.top{background:var(--backdrop);background-size:100% 100vh;background-repeat:
 .scr-n canvas{position:absolute;inset:0;width:100%;height:100%;cursor:grab;touch-action:pan-y;transition:opacity .4s}
 .scr.done canvas{opacity:0;pointer-events:none}
 .scr.done{animation:slapcard .35s cubic-bezier(.2,1.6,.4,1)}
-@keyframes slapcard{from{transform:rotate(-1deg) scale(1.03)}to{transform:rotate(2.2deg)}}
+@keyframes slapcard{from{transform:rotate(-3deg) scale(1.03)}to{transform:none}}
 .scr-f{display:flex;justify-content:space-between;align-items:center;gap:4px 14px;font-size:15.5px;line-height:1.35}
 .scr-f button{flex:none;min-height:44px;background:none;border:0;font-weight:700;text-decoration:underline;text-underline-offset:4px;cursor:pointer;padding:8px 0}
-/* The order rides from the shop to you while you scroll */
-.route{position:relative;max-width:var(--max);margin:0 auto;padding:0 var(--gut) clamp(44px,6vw,88px)}
-.route ol{list-style:none;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0 clamp(16px,2vw,32px);padding-top:58px;background:linear-gradient(90deg,rgba(255,255,255,.75) 0 14px,transparent 14px 26px) 0 46px/26px 3px repeat-x}
-.route li{font-size:16px;line-height:1.45;max-width:27ch}
-.route b{display:block;font-family:var(--font-display);font-size:clamp(24px,2.100vw,30px);line-height:1.05;margin-bottom:4px}
-.ride{position:absolute;left:var(--gut);right:var(--gut);top:2px;height:44px;pointer-events:none}
-.ride i{position:absolute;left:0;top:0;width:52px;height:44px;color:#FFE600;background:var(--band)}
-.ride svg{width:44px;height:44px;stroke-width:1.7}
+/* A winding road with a step at every bend. drawRoad() lays it between the words, and the rider follows it while you scroll */
+.route{position:relative;max-width:var(--max);margin:0 auto;padding:clamp(20px,3vw,40px) var(--gut) clamp(78px,11vw,130px)}
+.route ol{list-style:none}
+.route li{position:relative;z-index:1;width:59%;font-size:16px;line-height:1.45}
+.route li+li{margin-top:76px}.route li:nth-child(even){margin-left:42%;width:58%}
+.route b{display:block;font-family:var(--font-display);font-size:clamp(26px,2.300vw,34px);line-height:1.02;margin-bottom:4px}
+.road{position:absolute;left:0;top:0;width:100%;height:100%;overflow:visible;pointer-events:none;fill:none;stroke-linecap:round}
+.road path{stroke:rgba(5,10,20,.36);stroke-width:clamp(36px,4vw,56px)}
+.road path+path{stroke:#fff;stroke-opacity:.85;stroke-width:3;stroke-dasharray:15 14;stroke-linecap:butt}
+#rider{position:absolute;left:0;top:0;width:50px;height:50px;border-radius:50%;background:#FFE600;color:#050A14;display:none;align-items:center;justify-content:center;box-shadow:0 4px 0 rgba(5,10,20,.45);offset-rotate:0deg;offset-distance:var(--r0);pointer-events:none}
+#rider.on{display:flex}
+#rider svg{width:34px;height:34px;stroke-width:1.9}
+@media(min-width:900px){
+  .route ol{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0 clamp(28px,4vw,72px)}
+  .route li,.route li:nth-child(even){width:auto}.route li+li{margin-top:0}.route li:nth-child(even){margin:216px 0 0;padding-right:30%}
+}
 @supports (animation-timeline:view()){@media (prefers-reduced-motion:no-preference){
   .route{view-timeline:--route block}
-  .ride{animation:rideX linear both;animation-timeline:--route;animation-range:cover 22% cover 62%}
-  @keyframes rideX{to{transform:translateX(76%)}}
+  #rider{animation:ride linear both;animation-timeline:--route;animation-range:cover 20% cover 66%}
+  @keyframes ride{from{offset-distance:var(--r0)}to{offset-distance:var(--r1)}}
 }}
-.say{max-width:var(--max);margin:0 auto;padding:clamp(48px,7vw,96px) var(--gut) 0;font-size:clamp(25px,3.500vw,50px);font-weight:500;line-height:1.24;letter-spacing:-.012em;text-wrap:pretty}
+.say{max-width:var(--max);margin:0 auto;padding:clamp(80px,10vw,150px) var(--gut) 0;font-size:clamp(25px,3.500vw,50px);font-weight:500;line-height:1.24;letter-spacing:-.012em;text-wrap:pretty}
+.say span{display:block}.say span+span{margin:.42em 0 0 8vw}.say span+span+span{margin-left:2.5vw}
+@media(min-width:900px){.say{padding-left:calc(var(--gut) + 19vw)}.ssg>:nth-child(2){margin-top:72px}.ssg>:nth-child(3){margin-top:26px}}
 .say .vb{color:var(--green);font-weight:700;white-space:nowrap}
 @supports (animation-timeline:view()){@media (prefers-reduced-motion:no-preference){
   .say{view-timeline:--say block}
@@ -434,8 +499,9 @@ nav.top{background:var(--backdrop);background-size:100% 100vh;background-repeat:
 /* =========================================================
    SELLERS
    ========================================================= */
-.sell{position:relative;background:#FFE600;color:#050A14;margin-top:clamp(64px,9vw,130px);overflow:hidden;isolation:isolate}
-.sell::before{content:"";position:absolute;inset:0;z-index:-1;background:#050A14;opacity:.07;-webkit-mask-image:var(--pattern);mask-image:var(--pattern);-webkit-mask-size:var(--pattern-size);mask-size:var(--pattern-size)}
+.sell{--sl:-2.2deg;position:relative;color:#050A14;margin-top:clamp(190px,19vw,280px);isolation:isolate}
+.sell::after{content:"";position:absolute;inset:0;z-index:-2;background:#FFE600;transform:skewY(var(--sl))}
+.sell::before{content:"";position:absolute;inset:0;z-index:-1;transform:skewY(var(--sl));background:#050A14;opacity:.07;-webkit-mask-image:var(--pattern);mask-image:var(--pattern);-webkit-mask-size:var(--pattern-size);mask-size:var(--pattern-size)}
 .sell-in{max-width:var(--max);margin:0 auto;padding:clamp(48px,7vw,104px) var(--gut);display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:32px clamp(24px,5vw,72px);align-items:center}
 .sell h2{font-size:clamp(48px,7.6vw,112px);font-weight:900;text-transform:uppercase;line-height:.86;letter-spacing:-.01em;text-wrap:balance}
 .sell p{font-size:clamp(17px,1.5vw,20px);margin:18px 0 24px;max-width:46ch}
@@ -443,19 +509,32 @@ nav.top{background:var(--backdrop);background-size:100% 100vh;background-repeat:
 .sell .btn-ink{background:#050A14;color:#FFE600;font-family:var(--font-display);font-weight:900;font-size:22px;text-transform:uppercase;letter-spacing:.02em;min-height:58px;padding:12px 26px;border:0}
 .sell .btn-ink:hover{background:#121D38}
 .sell :focus-visible{outline-color:#050A14}
-.sell h2 label{cursor:text}
+.sell h2 label{cursor:text}.sell h2 .in{display:block;margin-left:.62em}
 .sign-in{display:block;width:100%;max-width:560px;margin-top:22px;padding:6px 0 8px;border:0;border-bottom:4px solid #050A14;border-radius:0;background:none;outline:none;font-size:clamp(24px,2.300vw,32px);font-weight:700;color:#050A14}
 .sign-in::placeholder{color:#5A5100;opacity:1;font-weight:500}
 .sell .sign-in:focus-visible{outline:none;box-shadow:0 4px 0 #050A14}
 /* The board hangs on two chains and swings a little while it is being painted */
-.sign{padding-top:74px;transform-origin:50% 0}
+.sign{--h:84px;padding-top:var(--h);transform-origin:50% 0;rotate:2.4deg;margin:calc(clamp(48px,7vw,104px)*-1 - 150px) -2vw 0 0;align-self:start}
 .sign-b{position:relative;background:#12368F;color:#FFFFFF;border:5px solid #050A14;border-radius:8px;padding:clamp(20px,2.600vw,34px) 20px;text-align:center;min-height:clamp(180px,19vw,270px);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;box-shadow:inset 0 0 0 5px #12368F,inset 0 0 0 7px #FFFFFF}
-.sign-b::before,.sign-b::after{content:"";position:absolute;bottom:100%;width:5px;height:74px;background:#050A14}
+.sign-b::before,.sign-b::after{content:"";position:absolute;bottom:100%;width:5px;height:var(--h);background:var(--muted)}
 .sign-b::before{left:16%}.sign-b::after{right:16%}
 .sign b{display:block;max-width:100%;font-family:var(--font-display);font-weight:900;font-size:84px;line-height:.9;text-transform:uppercase;overflow-wrap:anywhere;text-shadow:.045em .045em 0 #050A14}
 .sign span{font-size:15px;font-weight:700;letter-spacing:.01em;color:#FFE600}
 .sign.hit{animation:swing .9s ease-out}
 @keyframes swing{0%{transform:rotate(0)}22%{transform:rotate(1.500deg)}48%{transform:rotate(-1deg)}74%{transform:rotate(.4deg)}100%{transform:none}}
+
+/* The big pieces move at their own speed, so nothing stands still on the page */
+@supports (animation-timeline:view()){@media (prefers-reduced-motion:no-preference){
+  .haz,.scr,.sign{animation:float linear both;animation-timeline:view()}
+  .haz{--from:44px;--to:-70px}.scr{--from:34px;--to:-40px}.sign{--from:-50px;--to:8px}      /* never far enough to cover a word */
+  @keyframes float{from{translate:0 var(--from)}to{translate:0 var(--to)}}
+  .stuck.seen .haz{animation:float linear both,hazard 1.1s steps(1,end) 4;animation-timeline:view(),auto}      /* four blinks, then it rests */
+  .scr.done{animation:float linear both,slapcard .35s cubic-bezier(.2,1.6,.4,1);animation-timeline:view(),auto}
+  .sign.hit{animation:float linear both,swing .9s ease-out;animation-timeline:view(),auto}
+}}
+#page-home{overflow-x:clip}
+#spot-home-billboard .sb{margin-left:calc(var(--bleed)*-1);border-radius:0 var(--r-l) var(--r-l) 0}
+.data-saver .runway{display:none}.data-saver .hero-sub{margin-top:clamp(30px,3.6vw,54px)}      /* no sticker there, so the p of spoil needs the room */
 
 /* =========================================================
    PHOTOS AND ADVERTS (slots fill in when the owner adds files)
@@ -998,18 +1077,15 @@ nav.top{view-transition-name:top}
   .tabbar button:focus-visible{outline-offset:-4px}
   .hero-in{min-height:0;padding-top:26px}
   .co b{font-size:13px;padding:4px 8px}
-  .shelf{grid-template-columns:repeat(3,minmax(0,1fr));gap:22px 14px}
-  .pt-im{aspect-ratio:1/1.05}
   .fuel{width:100%}.fuel button{flex:1;justify-content:center;padding:0 8px}
   .band-in,.sell-in{grid-template-columns:minmax(0,1fr)}
   .stuck-in{grid-template-columns:minmax(0,1fr)}
-  .stuck-l{display:grid;grid-template-columns:auto minmax(0,1fr);gap:0 18px;align-items:center}.haz{grid-row:span 2}.stuck h2{margin:0;align-self:end}.stuck-l p{align-self:start}
+  .stuck-l{max-width:58vw}.haz{width:42vw;right:-9vw;top:-11vw}
   .stuck-q button{flex-direction:column;padding:14px 0}
-  .route ol{grid-template-columns:minmax(0,1fr);gap:22px;padding:0 0 0 68px;background:linear-gradient(180deg,rgba(255,255,255,.75) 0 14px,transparent 14px 26px) 25px 0/3px 26px repeat-y}
-  .route li{max-width:none}
   .ride{right:auto;width:52px;top:0;bottom:clamp(44px,6vw,88px);height:auto}
   @keyframes rideX{to{transform:translateY(82%)}}
-  .sign{order:-1;max-width:520px;width:100%;margin:-48px auto 0}.sign,.sign-b::before,.sign-b::after{--h:44px}.sign{padding-top:var(--h)}.sign-b::before,.sign-b::after{height:var(--h)}
+  .sign{--h:52px;order:-1;justify-self:end;width:86%;max-width:520px;margin:-178px calc(var(--gut)*-.6) 0 0}
+  .scr{--tilt:3.5deg;order:-1;width:91%;margin:-136px calc(var(--gut)*-.4) 0 0}
   .mgal{grid-template-columns:1fr 1fr}
   .cat-layout{grid-template-columns:minmax(0,1fr);padding-top:16px}
   .filters{display:none}
@@ -1076,7 +1152,7 @@ nav.top{view-transition-name:top}
   .dg.row .sc{padding:10px 0 12px}.dg.row .sc-val{font-size:38px;margin-top:0}.dg.row .sc-lbl{font-size:13px;line-height:1.25;min-height:2.5em;display:flex;align-items:flex-end}
   .dg.row .sc{display:flex;flex-direction:column-reverse;justify-content:flex-end}.dg.row .sc-lbl{align-items:flex-start;min-height:0}
   .empty-x{grid-template-columns:minmax(0,1fr)}
-  .sell-acts .btn{width:100%}
+  .sell-acts .btn{width:84%}.sell-acts .btn+.btn{margin-left:auto}
   .btn-lg{width:100%}
   .foot-word{height:.6em}
 }
@@ -1090,12 +1166,8 @@ nav.top{view-transition-name:top}
   ::view-transition-group(*),::view-transition-old(*),::view-transition-new(*){animation:none!important}
 }
 @media(min-width:621px) and (max-width:899px){
-  .shelf{grid-template-columns:repeat(5,minmax(0,1fr))}
 }
 @media(max-width:620px){
-  .vgrid{grid-template-columns:minmax(0,1fr)}
-  .vc{height:176px}
-  .vc-tx{right:50%}
 }
 #confirm-ov h2{padding-right:0}
 :root{ /* the owner's wavy pattern, used as a quiet texture (D-016) */
@@ -1210,11 +1282,12 @@ try { var t = localStorage.getItem('tare-theme'); if (t === 'day' || t === 'dark
   </section>
 
   <section class="sec" aria-labelledby="h-parts">
-    <h2 class="sec-t" id="h-parts" style="margin-bottom:clamp(20px,3vw,36px)">Don't know the name? Point at it.</h2>
+    <h2 class="sec-t split" id="h-parts"><span>Don't know the name?</span> <span>Point at it.</span></h2>
     <div class="shelf" id="shelf"></div>
   </section>
 
   <section class="stuck" id="stuck" aria-labelledby="h-bd">
+    <div class="runway" aria-hidden="true"><div class="roll"><img src="img/parts/wheel.webp" width="280" height="280" alt="" loading="lazy" decoding="async"></div></div>
     <div class="tape" aria-hidden="true"><i></i></div>
     <div class="stuck-in">
       <div class="stuck-l">
@@ -1231,7 +1304,7 @@ try { var t = localStorage.getItem('tare-theme'); if (t === 'day' || t === 'dark
   </section>
 
   <section class="sec" aria-labelledby="h-veh">
-    <div class="sec-head">
+    <div class="sec-head flip">
       <h2 class="sec-t" id="h-veh">What do you drive?</h2>
       <div class="fuel" role="group" aria-label="Petrol or electric">
         <button aria-pressed="true" onclick="setFuel(false)">Petrol or diesel</button>
@@ -1252,7 +1325,7 @@ try { var t = localStorage.getItem('tare-theme'); if (t === 'day' || t === 'dark
   <section class="band" aria-labelledby="h-code">
     <div class="band-in">
       <div>
-        <h2 id="h-code">Look it over before you pay</h2>
+        <h2 id="h-code"><span>Look it over</span> <span>before you pay</span></h2>
         <p class="band-p">Every order has a 4-digit code that only you can see, and the rider needs it to finish the job. Wrong part? Keep your code.</p>
       </div>
       <div class="scr" id="scr">
@@ -1261,20 +1334,21 @@ try { var t = localStorage.getItem('tare-theme'); if (t === 'day' || t === 'dark
         <div class="scr-f"><p id="scr-t" aria-live="polite">Scratch it like a recharge card.</p><button id="scr-b" onclick="scratchBtn()">Show the code</button></div>
       </div>
     </div>
-    <div class="route">
+    <div class="route" id="route">
+      <svg class="road" aria-hidden="true"><path/><path/></svg>
       <ol>
         <li><b>You order</b>The seller accepts and your code appears.</li>
         <li><b>It reaches you</b>Open it. Check that it is the right part.</li>
         <li><b>You pay the seller</b>Straight to the shop, never to TaréParts.</li>
         <li><b>You give the code</b>Only now, and only if you are happy.</li>
       </ol>
-      <i class="ride" aria-hidden="true"><i id="rider"></i></i>
+      <i id="rider" aria-hidden="true"></i>
     </div>
   </section>
   <p class="say"><span>A shop gets the <b class="vb"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 5 5.5V11c0 4.800 3 8 7 10 4-2 7-5.200 7-10V5.5z"/><path d="m8.800 11.800 2.300 2.300 4.200-4.400"/></svg>Verified shop</b> mark only after it sends us a live photo from its own door.</span> <span>Only people who contacted a shop can give it stars.</span> <span>And no phone number is shown to anybody who is not logged in.</span></p>
 
   <section class="sec" id="spot-home-shops" aria-labelledby="h-shops" hidden>
-    <div class="sec-head"><h2 class="sec-t" id="h-shops">Featured shops</h2>
+    <div class="sec-head flip"><h2 class="sec-t" id="h-shops">Featured shops</h2>
       <button class="btn btn-o" onclick="openAdvertise('home-shops')">Feature my shop</button></div>
     <div class="ssg" id="spot-shops-grid"></div>
   </section>
@@ -1287,7 +1361,7 @@ try { var t = localStorage.getItem('tare-theme'); if (t === 'day' || t === 'dark
   <section class="sell" aria-labelledby="h-sell">
     <div class="sell-in">
       <div>
-        <h2 id="h-sell"><label for="sign-in">What is your shop called?</label></h2>
+        <h2 id="h-sell"><label for="sign-in">What is your <span class="in">shop called?</span></label></h2>
         <input class="sign-in" id="sign-in" type="text" maxlength="28" autocomplete="organization" enterkeyhint="done" placeholder="Type the name here" oninput="paintSign()">
         <p>Then add a photo, a price and your area. People call or WhatsApp you directly. It is free to join.</p>
         <div class="sell-acts"><button class="btn btn-ink" onclick="sellStart('merchant')">I sell parts</button><button class="btn btn-ink" onclick="sellStart('engineer')">I fix vehicles</button></div>
@@ -1921,9 +1995,12 @@ const picReady = i => Promise.race([i.decode ? i.decode().catch(() => {}) : Prom
 // The shelf: a tap searches for that part
 const SHELF = [['brakes', 'Brakes', 'brake'], ['tyres', 'Tyres', 'tyre'], ['engine', 'Engine', 'engine'], ['battery', 'Batteries', 'battery'], ['suspension', 'Shocks', 'shock'], ['filters', 'Filters', 'filter'], ['electrical', 'Plugs', 'plug'], ['gears', 'Gears', 'gear'], ['lights', 'Lights', 'light']];
 const SHELF_PX = {"brakes": [213, 300], "tyres": [278, 300], "suspension": [86, 300], "engine": [141, 300], "battery": [300, 280], "electrical": [75, 300], "filters": [192, 300], "gears": [248, 300], "lights": [275, 300]}; // picture sizes, so the page does not jump while they load
+// How each part hangs: sag of the rope, string in px, width in %, swing in degrees
+const HANG = [[.3, 8, 74, 4], [.5, 30, 92, -3], [.3, 16, 45, 5], [.3, 30, 88, -3.5], [.5, 4, 35, 5], [.3, 42, 60, -4], [.3, 14, 27, 6], [.5, 40, 72, -4], [.3, 4, 84, 3.5]];
 function renderShelf() {
-  $('shelf').innerHTML = SHELF.map(([f, name, q], i) => `<button class="pt" style="--i:${i}" onclick="findPart('${q}')"><span class="pt-im"><img src="img/parts/${f}.webp" width="${SHELF_PX[f][0]}" height="${SHELF_PX[f][1]}" alt="" loading="lazy" decoding="async"></span><span class="pt-tag"><span class="pt-nm">${name}</span></span></button>`).join('');
-  onSeen($('shelf'), .35, el => el.classList.add('seen'));
+  const part = ([f, name, q], i) => `<button class="pt" style="--y:${HANG[i][0]};--st:${HANG[i][1]}px;--sz:${HANG[i][2]}%;--a:${HANG[i][3]}deg" onclick="findPart('${q}')"><span class="pt-sw"><img src="img/parts/${f}.webp" width="${SHELF_PX[f][0]}" height="${SHELF_PX[f][1]}" alt="" loading="lazy" decoding="async"><span class="pt-tag"><span class="pt-nm">${name}</span></span></span></button>`;
+  const all = SHELF.map(part);
+  $('shelf').innerHTML = [0, 3, 6].map(n => `<div class="rail"><svg class="rope" viewBox="0 0 300 60" preserveAspectRatio="none" aria-hidden="true"><path d="M0 3Q150 57 300 3"/><path d="M0 3Q150 57 300 3"/></svg>${all.slice(n, n + 3).join('')}</div>`).join('');
 }
 let FUEL_EV = false;
 function setFuel(ev) {
@@ -1952,6 +2029,26 @@ function renderCats() {
     onSeen(b, .3, () => picReady(b.firstElementChild).then(() => { b.classList.replace('wait', 'in'); setTimeout(() => b.classList.remove('in'), 1700); }));
   });
 }
+// Lays the road between the four steps: down the page on phones, across it on laptops. Every bend passes the free side of a step
+function drawRoad() {
+  const box = $('route'), W = box.clientWidth, H = box.clientHeight, li = [...box.querySelectorAll('li')];
+  if (!W) return;                                                             // the home page is not on the screen
+  const side = box.getBoundingClientRect().left + 60, wide = window.matchMedia('(min-width:900px)').matches;
+  const low = Math.max(li[0].offsetHeight, li[2].offsetHeight) + li[0].offsetTop + 58, high = li[1].offsetTop - 66;
+  const at = li.map((e, i) => wide ? [e.offsetLeft + e.offsetWidth * .33, i % 2 ? high : low] : [W * (i % 2 ? .17 : .83), e.offsetTop + e.offsetHeight / 2]);
+  const last = at[3], pts = wide ? [[-side, high - 10], ...at, [W + side, high + 24]] : [[W + side, at[0][1] - 90], ...at, [-side, last[1] + 64]];
+  let d = 'M' + pts[0].map(Math.round);
+  for (let i = 1; i < pts.length; i++) {
+    const [x0, y0] = pts[i - 1], [x, y] = pts[i], mx = x0 + (x - x0) * (y < y0 ? .36 : .64), my = (y0 + y) / 2;
+    d += wide ? `C${[mx, y0, mx, y, x, y].map(Math.round)}` : i === 1 ? `C${[x, y0, x, y0 + 10, x, y].map(Math.round)}` : i === 5 ? `C${[x0, y - 10, x0, y, x, y].map(Math.round)}` : `C${[x0, my, x, my, x, y].map(Math.round)}`;
+  }
+  const line = box.querySelectorAll('.road path'), rider = $('rider');
+  line.forEach(p => p.setAttribute('d', d));
+  const len = line[0].getTotalLength(), near = p => { let best = 0, far = 1e9; for (let k = 0; k <= 160; k++) { const q = line[0].getPointAtLength(len * k / 160), m = Math.hypot(q.x - p[0], q.y - p[1]); if (m < far) { far = m; best = k; } } return (best / 1.6).toFixed(1) + '%'; };
+  rider.style.offsetPath = `path("${d}")`;
+  rider.style.setProperty('--r0', near(at[0])); rider.style.setProperty('--r1', near(last));
+  rider.classList.toggle('on', !!rider.style.offsetPath);
+}
 // Opens the wheel on the home page once its pictures are ready, and gets the other moving parts of the page going
 function startHome() {
   const rig = $('rig');
@@ -1969,7 +2066,8 @@ function startHome() {
     askShow(near === 2 || near === 1 ? (e.clientY < rig.querySelectorAll('.xp')[1].getBoundingClientRect().top + 26 ? 2 : 1) : near, true);
   });
   rig.addEventListener('click', e => { if (slid) { e.preventDefault(); e.stopPropagation(); slid = false; } }, true);
-  $('rider').innerHTML = vicon('two_wheeler');
+  $('rider').innerHTML = vicon('two_wheeler'); drawRoad();
+  if ('ResizeObserver' in window) new ResizeObserver(drawRoad).observe($('route'));
   onSeen($('stuck'), .4, el => el.classList.add('seen'));
   onSeen($('scr'), .05, () => { if (document.fonts && document.fonts.load) document.fonts.load("900 22px 'Barlow Condensed'").then(scratchNew, scratchNew); else scratchNew(); });
   onSeen($('scr'), .8, () => setTimeout(scratchHint, 500));
@@ -2043,7 +2141,7 @@ function scratchHint() {
 }
 (() => {
   const c = $('scr-c'); let on = false;
-  const at = e => { const b = c.getBoundingClientRect(), a = 2.2 * Math.PI / 180, dx = e.clientX - b.left - b.width / 2, dy = e.clientY - b.top - b.height / 2;   // the card is turned a little
+  const at = e => { const b = c.getBoundingClientRect(), a = 3.5 * Math.PI / 180, dx = e.clientX - b.left - b.width / 2, dy = e.clientY - b.top - b.height / 2;   // the card is turned a little
     return [SCR.w / 2 + dx * Math.cos(a) + dy * Math.sin(a), SCR.h / 2 - dx * Math.sin(a) + dy * Math.cos(a)]; };
   c.addEventListener('pointerdown', e => { if (!SCR) scratchNew(); if (!SCR) return; on = true; SCR.touched = true; SCR.last = null; try { c.setPointerCapture(e.pointerId); } catch (x) {} scratchTo(...at(e)); });
   c.addEventListener('pointermove', e => { if (on && SCR) (e.getCoalescedEvents && e.getCoalescedEvents().length ? e.getCoalescedEvents() : [e]).forEach(p => scratchTo(...at(p))); });

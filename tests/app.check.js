@@ -132,6 +132,19 @@ async function homeCheck(page) {
     scratchNew(); scratchBtn();
     if (!card.classList.contains('done') || !/^\d{4}$/.test(document.getElementById('scr-n').textContent)) out.push('the scratch card does not show a 4-digit code');
     if (document.getElementById('scr-n').getAttribute('aria-hidden')) out.push('a screen reader cannot read the opened scratch card');
+    // The road between the four steps: it is drawn, and it never runs over the words
+    const path = document.querySelector('#route .road path'), long = path && path.getAttribute('d') ? path.getTotalLength() : 0;
+    if (long < 300) out.push('the road between the steps is not drawn');
+    else {
+      const m = path.getScreenCTM(), half = parseFloat(getComputedStyle(path).strokeWidth) / 2;
+      const dots = Array.from({ length: 400 }, (_, i) => path.getPointAtLength(long * i / 399).matrixTransform(m));
+      document.querySelectorAll('#route li').forEach(li => {
+        const words = document.createTreeWalker(li, NodeFilter.SHOW_TEXT), r = document.createRange();
+        let hit = false;
+        while (words.nextNode()) { r.selectNodeContents(words.currentNode); for (const b of r.getClientRects()) hit = hit || dots.some(q => Math.hypot(Math.max(b.left - q.x, 0, q.x - b.right), Math.max(b.top - q.y, 0, q.y - b.bottom)) < half); }
+        if (hit) out.push('the road runs over the words "' + li.textContent.trim().slice(0, 30) + '"');
+      });
+    }
     const box = document.getElementById('sign-in');
     box.value = 'Mama <b>T</b> & Sons Spares'; box.dispatchEvent(new Event('input', { bubbles: true })); await wait(60);
     const board = document.getElementById('sign-t');

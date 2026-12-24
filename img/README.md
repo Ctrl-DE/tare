@@ -5,7 +5,8 @@
 | Folder | What it holds | Used by |
 |---|---|---|
 | `parts/rig-*.webp` | The wheel pulled apart (hub, disc, caliper, rim, tyre). `-s` is the light copy for phones | Top of the home page |
-| `parts/*.webp` | One part each. `-l` is a larger copy | "Point at it" shelf, sign-up box, empty states |
+| `parts/*.webp` | One part each. `-l` is a larger copy | "Point at it" rope, sign-up box, empty states |
+| `parts/wheel.webp` | The same wheel seen straight on, so it can roll | The wheel that rolls down the hazard tape on the home page |
 | `vehicles/*.webp` | Two wheeler, keke, car, truck. `_ev` is the green electric version, `-s` the light copy. The background is see-through, so one picture works on every panel colour, night and day | "What do you drive?" and listings with no photo yet |
 
 These were drawn in Blender (free 3D software) by Claude, so TaréParts owns them.
