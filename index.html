@@ -133,8 +133,7 @@ img{max-width:100%}
 .skip:focus{top:12px}
 
 /* Headings: Barlow Condensed (owner's choice, D-042), set big and tight like road signs */
-.hero h1,.sec-t,.logo-word,.rp-q,.rp-nm,.step h3,.modal h2,.ds h2,.dh h1,.legal h1,.legal h2,.ph h1,.sc-val,.lc-price,.lm-price,.band h2,.sell h2,.sum-big,.rsum-big,.btn-p,.sbar button,.pt-nm,.foot-h{font-family:var(--font-display)}
-.split span{display:block}.split{margin-bottom:14px}.split span+span{text-align:right}      /* a headline that starts on one side and ends on the other */
+.hero h1,.sec-t,.logo-word,.rp-q,.rp-nm,.step h3,.modal h2,.ds h2,.dh h1,.legal h1,.legal h2,.ph h1,.sc-val,.lc-price,.lm-price,.band h2,.sell h2,.sum-big,.rsum-big,.btn-p,.sbar button,.foot-h{font-family:var(--font-display)}
 .sec-t{font-size:clamp(40px,6.4vw,84px);font-weight:900;text-transform:uppercase;line-height:.9;letter-spacing:-.005em;text-wrap:balance}
 .sec-s{font-size:clamp(16px,1.4vw,18px);color:var(--muted);max-width:52ch;margin-top:12px}
 .sec{max-width:var(--max);margin:0 auto;padding:clamp(56px,8vw,120px) var(--gut) 0}
@@ -255,42 +254,6 @@ nav.top{background:var(--backdrop);background-size:100% 100vh;background-repeat:
     .rig{animation:rigOff linear both;animation-timeline:scroll(root);animation-range:420px 1100px}      /* whole again, the wheel moves off to the left */
     @keyframes rigOff{to{transform:translate(-26vw,24px) rotate(-14deg)}}
   }
-}
-
-/* =========================================================
-   SHOP BY PART: parts hang from a rope, the way they do in the market. Nothing stands in a row
-   --y how far the rope sags there, --st string, --sz width, --a how far it swings
-   ========================================================= */
-.shelf{--rope:#FFE600}
-[data-theme="day"] .shelf{--rope:#1449C6}
-.rail{--h:58px;position:relative;display:grid;align-items:start;grid-template-columns:repeat(3,minmax(0,1fr));margin:0 18px 30px calc(var(--bleed)*-1)}
-.rail:nth-child(2){margin:0 calc(var(--bleed)*-1) 30px 40px}
-.rail:nth-child(3){margin:0 52px 0 calc(var(--bleed)*-1)}
-.rope{position:absolute;left:0;top:0;width:100%;height:var(--h);overflow:visible;pointer-events:none;fill:none}
-.rope path{stroke:var(--rope);stroke-width:4;vector-effect:non-scaling-stroke}
-.rope path+path{stroke:#050A14;stroke-opacity:.55;stroke-dasharray:2 7}
-.rail::before,.rail::after{content:"";position:absolute;top:-4px;width:13px;height:13px;border-radius:50%;background:var(--text);box-shadow:inset 0 0 0 3.500px var(--base),0 0 0 1px var(--edge);z-index:1}
-.rail::before{left:-6px}.rail::after{right:-6px}
-.pt{background:none;border:0;cursor:pointer;color:var(--text);text-align:center;padding:calc(var(--h)*var(--y)) 0 10px;position:relative;min-width:0}
-.pt-sw{display:flex;flex-direction:column;align-items:center;transform-origin:50% 0}
-.pt-sw::before{content:"";width:2px;height:var(--st);background:var(--rope)}
-.pt img{display:block;width:var(--sz);height:auto;transition:transform .35s var(--ease)}
-.pt:hover img,.pt:focus-visible img{transform:scale(1.07)}
-.pt-tag{position:relative;display:block;padding-top:15px;margin-top:-12px;transform-origin:50% 0}
-.pt-tag::before{content:"";position:absolute;left:50%;top:0;width:1.5px;height:22px;margin-left:-.75px;background:var(--edge)}
-.pt-nm{position:relative;display:block;font-size:clamp(17px,1.5vw,21px);font-weight:700;line-height:1;padding:13px 12px 7px;background:var(--text);color:var(--base);-webkit-clip-path:polygon(22% 0,78% 0,100% 11px,100% 100%,0 100%,0 11px);clip-path:polygon(22% 0,78% 0,100% 11px,100% 100%,0 100%,0 11px)}
-.pt-nm::before{content:"";position:absolute;left:50%;top:4px;width:6px;height:6px;margin-left:-3px;border-radius:50%;background:var(--base)}
-.pt:hover .pt-nm,.pt:focus-visible .pt-nm{background:var(--act);color:var(--act-ink)}
-@keyframes sway{0%{transform:rotate(0)}18%{transform:rotate(9deg)}42%{transform:rotate(-6deg)}64%{transform:rotate(3.5deg)}84%{transform:rotate(-1.5deg)}100%{transform:none}}
-.pt:hover .pt-tag,.pt:active .pt-tag{animation:sway 1.5s ease-in-out}
-@supports (animation-timeline:view()){@media (prefers-reduced-motion:no-preference){
-  .pt-sw{animation:hang linear both;animation-timeline:view()}               /* the page pulls the rope, so the parts swing */
-  @keyframes hang{0%,50%,100%{transform:rotate(var(--a))}25%,75%{transform:rotate(calc(var(--a)*-1))}}
-}}
-@media(min-width:900px){
-  .shelf{display:flex;margin:0 calc(var(--bleed)*-1)}
-  .rail,.rail:nth-child(n){--h:clamp(70px,7.5vw,118px);flex:1;margin:0}
-  .pt-sw::before{height:calc(var(--st)*2.3)}
 }
 
 /* =========================================================
@@ -534,7 +497,7 @@ nav.top{background:var(--backdrop);background-size:100% 100vh;background-repeat:
 }}
 #page-home{overflow-x:clip}
 #spot-home-billboard .sb{margin-left:calc(var(--bleed)*-1);border-radius:0 var(--r-l) var(--r-l) 0}
-.data-saver .runway{display:none}.data-saver .hero-sub{margin-top:clamp(30px,3.6vw,54px)}      /* no sticker there, so the p of spoil needs the room */
+.data-saver .runway{display:none}.data-saver .stuck{margin-top:clamp(72px,9vw,120px)}.data-saver .hero-sub{margin-top:clamp(30px,3.6vw,54px)}      /* no sticker there, so the p of spoil needs the room */
 
 /* =========================================================
    PHOTOS AND ADVERTS (slots fill in when the owner adds files)
@@ -1281,11 +1244,6 @@ try { var t = localStorage.getItem('tare-theme'); if (t === 'day' || t === 'dark
     </div>
   </section>
 
-  <section class="sec" aria-labelledby="h-parts">
-    <h2 class="sec-t split" id="h-parts"><span>Don't know the name?</span> <span>Point at it.</span></h2>
-    <div class="shelf" id="shelf"></div>
-  </section>
-
   <section class="stuck" id="stuck" aria-labelledby="h-bd">
     <div class="runway" aria-hidden="true"><div class="roll"><img src="img/parts/wheel.webp" width="280" height="280" alt="" loading="lazy" decoding="async"></div></div>
     <div class="tape" aria-hidden="true"><i></i></div>
@@ -1992,16 +1950,6 @@ function onSeen(el, share, fn) {
   new IntersectionObserver((es, ob) => { if (es.some(e => e.isIntersecting)) { ob.disconnect(); fn(el); } }, { threshold: share }).observe(el);
 }
 const picReady = i => Promise.race([i.decode ? i.decode().catch(() => {}) : Promise.resolve(), new Promise(r => setTimeout(r, 1500))]);
-// The shelf: a tap searches for that part
-const SHELF = [['brakes', 'Brakes', 'brake'], ['tyres', 'Tyres', 'tyre'], ['engine', 'Engine', 'engine'], ['battery', 'Batteries', 'battery'], ['suspension', 'Shocks', 'shock'], ['filters', 'Filters', 'filter'], ['electrical', 'Plugs', 'plug'], ['gears', 'Gears', 'gear'], ['lights', 'Lights', 'light']];
-const SHELF_PX = {"brakes": [213, 300], "tyres": [278, 300], "suspension": [86, 300], "engine": [141, 300], "battery": [300, 280], "electrical": [75, 300], "filters": [192, 300], "gears": [248, 300], "lights": [275, 300]}; // picture sizes, so the page does not jump while they load
-// How each part hangs: sag of the rope, string in px, width in %, swing in degrees
-const HANG = [[.3, 8, 74, 4], [.5, 30, 92, -3], [.3, 16, 45, 5], [.3, 30, 88, -3.5], [.5, 4, 35, 5], [.3, 42, 60, -4], [.3, 14, 27, 6], [.5, 40, 72, -4], [.3, 4, 84, 3.5]];
-function renderShelf() {
-  const part = ([f, name, q], i) => `<button class="pt" style="--y:${HANG[i][0]};--st:${HANG[i][1]}px;--sz:${HANG[i][2]}%;--a:${HANG[i][3]}deg" onclick="findPart('${q}')"><span class="pt-sw"><img src="img/parts/${f}.webp" width="${SHELF_PX[f][0]}" height="${SHELF_PX[f][1]}" alt="" loading="lazy" decoding="async"><span class="pt-tag"><span class="pt-nm">${name}</span></span></span></button>`;
-  const all = SHELF.map(part);
-  $('shelf').innerHTML = [0, 3, 6].map(n => `<div class="rail"><svg class="rope" viewBox="0 0 300 60" preserveAspectRatio="none" aria-hidden="true"><path d="M0 3Q150 57 300 3"/><path d="M0 3Q150 57 300 3"/></svg>${all.slice(n, n + 3).join('')}</div>`).join('');
-}
 let FUEL_EV = false;
 function setFuel(ev) {
   if (ev === FUEL_EV) return;
@@ -5215,7 +5163,7 @@ window.addEventListener('offline', netNow); window.addEventListener('online', ne
 // ---------- START ----------
 (async () => {
   addEyes(); pwRulesShow('', 'sp-rules'); pwRulesShow('', 'pw-rules');
-  renderShelf(); renderCats(); renderTabs(); slotGuide(); setLight(); startHome();
+  renderCats(); renderTabs(); slotGuide(); setLight(); startHome();
   window.addEventListener('hashchange', slotGuide);
   $('f-state').innerHTML = stateOptions('', 'All of Nigeria');
   applyTheme(document.documentElement.getAttribute('data-theme') === 'day' ? 'day' : 'dark');
