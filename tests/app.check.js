@@ -21,6 +21,10 @@ const PHOTO = 'https://mypfvwjsqrsiqcgqvrvc.supabase.co/storage/v1/object/public
 const L3 = listing('11111111-2222-4333-8444-555555555553', 'merchant', { vehicle_category: 'ev_two_wheeler', title: 'EV bike battery', photos: [PHOTO, PHOTO], image_url: PHOTO });
 
 const USER = '33333333-2222-4333-8444-555555555555';
+// Made-up adverts, so the check also covers places that are booked (words and photo, every colour, and a finished banner)
+const BOOKED = `(() => { const a = (tone, x) => Object.assign({ by: 'Test Tyres', title: 'New tyres, fitted today', text: 'Car, keke and okada sizes.', cta: 'Chat', href: 'https://example.com', img: 'img/parts/tyres-l.webp', approval: 'TEST', tone }, x);
+  ADS['home-billboard'] = [a('yellow')]; ADS['home-shops'] = [a('', { href: 'shop:${L1.provider_id}' })];
+  ADS['results-top'] = [a('blue')]; ADS.breakdown = [a('green', { title: 'Olorunwa and Sons Motor Spare Parts Ventures' })]; ADS['results-card'] = [a('')]; ADS.listing = [{ by: 'Test Cover', alt: 'Test Cover banner', href: 'https://example.com', img: 'img/spots/board.webp', imgMobile: 'img/spots/board-s.webp', approval: 'TEST' }]; })()`;
 const SCENES = {
   home: '',
   'home (electric)': 'setFuel(true)',
@@ -47,6 +51,13 @@ const SCENES = {
   assistant: 'toggleVA()',
   'assistant (AI answer)': `toggleVA(); askAI = async () => ({ reply: 'Dad Shop has pads.\\nOpen one below.', listings: [${JSON.stringify(L1)}] }); $('va-inp').value = 'brake pads'; sendVA()`,
   advertise: 'openAdvertise()',
+  'advertise (one place chosen)': "openAdvertise('breakdown')",
+  'home (adverts booked)': `${BOOKED}; renderAds(); $('spot-home-billboard').scrollIntoView()`,
+  'results (adverts booked)': `${BOOKED}; renderAds(); go('catalogue')`,
+  'listing (advert booked)': `${BOOKED}; go('catalogue'); setTimeout(() => openList('${L1.id}'), 600)`,
+  'breakdown help (advert booked)': `${BOOKED}; renderAds(); go('breakdown')`,
+  'results (seller sees empty places)': { role: 'provider', js: "go('catalogue')" },
+  'listing (seller sees empty place)': { role: 'provider', js: `go('catalogue'); setTimeout(() => openList('${L1.id}'), 600)` },
   'breakdown help': "go('breakdown')",
   'breakdown map': "go('breakdown').then(() => togglePlaceMap())",
   'report a place': { role: 'customer', js: "go('breakdown').then(() => openPlaceReport(null))" },
@@ -59,13 +70,100 @@ const PLACES = [
   { id: 3, kind: 'cng', name: 'Test CNG', phone: '0802 000 0000', state: 'Ogun', area: 'Ibafo', note: 'Keke only', lat: 6.80, lng: 3.40, checked_at: null, km: 4 }
 ];
 
+// axe cannot judge words on top of a gradient, so we measure: every text colour against the lightest
+// and the darkest point of the page backdrop. The light moves with the clock, so four hours are measured,
+// and once more with the green light of "Electric". Labels and painted panels are measured as pairs.
+async function backdropCheck(page) {
+  const out = [];
+  // The wheel lights up its labels one after another. A colour read halfway through that fade is not a real
+  // colour, so fades are off here, and every label is measured both at rest and lit up.
+  await page.addStyleTag({ content: '.co b, .vc { transition: none !important }' });
+  const pairs = await page.evaluate(() => {
+    const parts = [...document.querySelectorAll('.xp')], lit = parts.map(x => x.classList.contains('on'));
+    const ink = (sel, box = e => e) => [...document.querySelectorAll(sel)].map(e => [e.textContent.trim(), getComputedStyle(e).color, getComputedStyle(box(e)).backgroundColor]);
+    const labels = [false, true].flatMap(on => { parts.forEach(x => x.classList.toggle('on', on)); return ink('.co b'); });
+    parts.forEach((x, i) => x.classList.toggle('on', lit[i]));
+    return { 'wheel label': labels, 'vehicle panel': ink('.vc-nm, .vc-ds', e => e.closest('.vc')) };
+  });
+  await page.addStyleTag({ content: 'body > * { display: none !important }' });
+  for (const [when, js] of [['at dawn', 'setLight(6)'], ['at noon', 'setLight(12)'], ['at dusk', 'setLight(19)'], ['at night', 'setLight(1)'], ['with Electric chosen', "document.body.classList.add('ev-on')"]]) {
+    await page.evaluate(js);
+    await page.waitForTimeout(when.startsWith('with') ? 900 : 60);
+    const shot = (await page.screenshot()).toString('base64');
+    out.push(...(await page.evaluate(measureBackdrop, shot)).map(m => `${m}, ${when}`));
+  }
+  const part = v => (v /= 255) <= .03928 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4;
+  const light = c => { const [r, g, b] = c.match(/[\d.]+/g).map(Number); return .2126 * part(r) + .7152 * part(g) + .0722 * part(b); };
+  for (const [kind, list] of Object.entries(pairs)) {
+    if (!list.length) out.push(`no ${kind} on the home page`);
+    for (const [text, ink, box] of list) {
+      const a = light(ink), b = light(box);
+      if ((Math.max(a, b) + .05) / (Math.min(a, b) + .05) < 4.5) out.push(`the ${kind} "${text}" cannot be read`);
+    }
+  }
+  return out;
+}
+// Runs inside the page
+async function measureBackdrop(shot) {
+  const part = v => (v /= 255) <= .03928 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4;
+  const light = c => .2126 * part(c[0]) + .7152 * part(c[1]) + .0722 * part(c[2]);
+  const ratio = (a, b) => (Math.max(a, b) + .05) / (Math.min(a, b) + .05);
+  const img = new Image(); img.src = 'data:image/png;base64,' + shot; await img.decode();
+  const cv = document.createElement('canvas'); cv.width = img.width; cv.height = img.height;
+  const cx = cv.getContext('2d'); cx.drawImage(img, 0, 0);
+  const px = cx.getImageData(0, 0, cv.width, cv.height).data;
+  let lo = 1, hi = 0;
+  for (let i = 0; i < px.length; i += 28) { const l = light([px[i], px[i + 1], px[i + 2]]); lo = Math.min(lo, l); hi = Math.max(hi, l); }
+  const out = [], css = getComputedStyle(document.documentElement);
+  if (hi - lo < .01) out.push('the page backdrop is one flat colour');
+  for (const name of ['text', 'muted', 'link', 'green', 'yellow', 'ok', 'danger']) {
+    const h = css.getPropertyValue('--' + name).trim(), l = light([1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16)));
+    const worst = Math.min(ratio(l, lo), ratio(l, hi));
+    if (!(worst >= 4.5)) out.push(`--${name} is hard to read on the backdrop (${worst.toFixed(2)} to 1, needs 4.5)`);
+  }
+  return out;
+}
+
+// The moving parts of the home page must also work: the scratch card opens, and the shop name reaches the board and the form
+async function homeCheck(page) {
+  return page.evaluate(async () => {
+    const out = [], wait = ms => new Promise(r => setTimeout(r, ms));
+    const card = document.getElementById('scr');
+    scratchNew(); scratchBtn();
+    if (!card.classList.contains('done') || !/^\d{4}$/.test(document.getElementById('scr-n').textContent)) out.push('the scratch card does not show a 4-digit code');
+    if (document.getElementById('scr-n').getAttribute('aria-hidden')) out.push('a screen reader cannot read the opened scratch card');
+    // The road between the four steps: it is drawn, and it never runs over the words
+    const path = document.querySelector('#route .road path'), long = path && path.getAttribute('d') ? path.getTotalLength() : 0;
+    if (long < 300) out.push('the road between the steps is not drawn');
+    else {
+      const m = path.getScreenCTM(), half = parseFloat(getComputedStyle(path).strokeWidth) / 2;
+      const dots = Array.from({ length: 400 }, (_, i) => path.getPointAtLength(long * i / 399).matrixTransform(m));
+      document.querySelectorAll('#route li').forEach(li => {
+        const words = document.createTreeWalker(li, NodeFilter.SHOW_TEXT), r = document.createRange();
+        let hit = false;
+        while (words.nextNode()) { r.selectNodeContents(words.currentNode); for (const b of r.getClientRects()) hit = hit || dots.some(q => Math.hypot(Math.max(b.left - q.x, 0, q.x - b.right), Math.max(b.top - q.y, 0, q.y - b.bottom)) < half); }
+        if (hit) out.push('the road runs over the words "' + li.textContent.trim().slice(0, 30) + '"');
+      });
+    }
+    const box = document.getElementById('sign-in');
+    box.value = 'Mama <b>T</b> & Sons Spares'; box.dispatchEvent(new Event('input', { bubbles: true })); await wait(60);
+    const board = document.getElementById('sign-t');
+    if (board.textContent !== box.value || board.children.length) out.push('the shop name on the board is wrong');
+    if (board.scrollWidth > board.clientWidth + 1) out.push('a long shop name runs off the board');
+    sellStart('merchant'); await wait(300);
+    if (document.getElementById('sn').value !== box.value) out.push('the shop name is not carried into the sign-up form');
+    closeAuth();
+    return out;
+  });
+}
+
 (async () => {
   const browser = await chromium.launch();
   const problems = [];
-  // THEME=day or WIDTH=360 checks only that part, so parts can run side by side
+  // THEME=day, WIDTH=360 or SCENE=home checks only that part, so parts can run side by side
   for (const theme of ['dark', 'day'].filter(t => !process.env.THEME || t === process.env.THEME)) {
     for (const width of [360, 1280].filter(w => !process.env.WIDTH || w === Number(process.env.WIDTH))) {
-      for (const [name, scene] of Object.entries(SCENES)) {
+      for (const [name, scene] of Object.entries(SCENES).filter(([n]) => !process.env.SCENE || n === process.env.SCENE)) {
         const js = scene.js || (typeof scene === 'string' ? scene : ''), role = scene.role;
         const ctx = await browser.newContext({ viewport: { width, height: 800 }, serviceWorkers: 'block' });
         const page = await ctx.newPage();
@@ -97,6 +195,7 @@ const PLACES = [
         await page.waitForTimeout(1200);
         const res = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa']).analyze();
         if (await page.evaluate(() => document.documentElement.scrollWidth > innerWidth)) errs.push('the screen is wider than the phone');
+        if (name === 'home') errs.push(...await homeCheck(page), ...await backdropCheck(page));
         const label = `${name} | ${theme} | ${width}px`;
         errs.forEach(e => problems.push(`${label}: script error: ${e}`));
         res.violations.forEach(v => v.nodes.forEach(n =>
