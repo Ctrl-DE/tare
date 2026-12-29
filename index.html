@@ -249,7 +249,7 @@ nav.top::after{content:"";position:absolute;left:0;right:0;top:100%;height:var(-
 .bus :focus-visible{outline-color:var(--on-body)}.hlp :focus-visible,.askt:focus-visible{outline-color:#fff!important}
 
 /* ------------------------------------------------ on the road: what is wrong? */
-.stuck{background:var(--road);color:#fff;padding:18px 0 56px;position:relative;overflow:hidden}
+.stuck{background:var(--road);color:#fff;padding:18px 0 56px;margin-top:-1px;position:relative;overflow:hidden}  /* -1px: no hairline of yellow between the bus and the road */
 .stuck .din>p{max-width:min(16em,70%);text-wrap:balance;font-size:1.2rem;font-weight:500}
 .cau{position:absolute;right:-34px;top:-6px;width:148px;transform:rotate(9deg)}
 .lanes{margin-top:34px;list-style:none}
