@@ -2,14 +2,13 @@
 
 ## Studio pictures (made for TaréParts, no stock photos)
 
-| Folder | What it holds | Used by |
+| File in `stickers/` | What it holds | Used by |
 |---|---|---|
-| `parts/rig-*.webp` | The wheel pulled apart (hub, disc, caliper, rim, tyre). `-s` is the light copy for phones | Top of the home page |
-| `parts/*.webp` | One part each. `-l` is a larger copy | Sign-up box and empty states. Brakes, engine, shocks, plugs, lights and others are spare since the "Point at it" section was taken out |
-| `parts/wheel.webp` | The same wheel seen straight on, so it can roll | The wheel that rolls down the hazard tape on the home page |
-| `vehicles/*.webp` | Two wheeler, keke, car, truck. `_ev` is the green electric version, `-s` the light copy. The background is see-through, so one picture works on every panel colour, night and day | "What do you drive?" and listings with no photo yet |
+| `wheel-on.webp` (`-s` is the light copy for phones) | The front wheel, seen straight on | The arch at the top of the home page |
+| `two_wheeler`, `three_wheeler`, `four_wheeler`, `truck` (`_ev` is the green electric version) | The four vehicles | "What do you drive?", the vehicle buttons under the search box, "Stuck on the road?" and listings with no photo |
+| `battery`, `brakes`, `engine`, `filters`, `gears`, `suspension`, `tyres-l` | One part each | "Stuck on the road?", the shop fronts, empty screens, and listings with no photo when the title names that part |
 
-These were drawn in Blender (free 3D software) by Claude, so TaréParts owns them.
+They were drawn in Blender (free 3D software) by Claude, then cut out as flat stickers with a white edge, so TaréParts owns them.
 If you replace one, keep the same name and size, and change `VERSION` in `sw.js` so phones fetch the new one.
 
 ## Your photos
@@ -46,9 +45,7 @@ Rules for every booked advert:
 - Keep names under 45 letters and the message under 90, so nothing is cut short on a phone.
 
 To change who sees an empty place, change one word in `EMPTY_FOR`. To show a price, fill in `AD_PRICES`.
-Put advert pictures in `img/spots/`. Do not use the word "ad" or "ads" in a file, folder or class name: phones with an ad blocker (Brave has one built in) would hide it.
-
-The placeholder pictures in `spots/` (a billboard and three shops, each with a `-day` copy) were drawn in Blender by Claude, like the parts.
+Put advert pictures in a new folder called `img/spots/`. Do not use the word "ad" or "ads" in a file, folder or class name: phones with an ad blocker (Brave has one built in) would hide it.
 
 Use JPG or WebP, each under 250 KB, so pages stay fast on mobile data.
 Add `#slots` to the end of the site address to see every photo and advert place outlined with its name.

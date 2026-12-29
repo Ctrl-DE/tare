@@ -96,9 +96,9 @@ function page(meta, canonical, appUrl) {
 <meta name="twitter:title" content="${esc(m.title)}">
 <meta name="twitter:description" content="${esc(m.desc)}">
 <meta name="twitter:image" content="${esc(m.image)}">
-<meta name="theme-color" content="#050A14">
+<meta name="theme-color" content="#FFCF0A">
 <meta http-equiv="refresh" content="0; url=${esc(appUrl)}">
-<style>body{background:#050A14;color:#F2F7FF;font:16px/1.5 system-ui,sans-serif;display:grid;place-items:center;min-height:100vh;margin:0}a{color:#3D8BFF}</style>
+<style>body{background:#FFCF0A;color:#15151B;font:16px/1.5 system-ui,sans-serif;display:grid;place-items:center;min-height:100vh;margin:0}a{color:#1449C6}</style>
 </head><body>
 <p>Opening TaréParts… <a href="${esc(appUrl)}">Tap here if nothing happens</a>.</p>
 <script>location.replace(${JSON.stringify(appUrl)});</script>
