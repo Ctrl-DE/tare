@@ -304,6 +304,27 @@ nav.top::after{content:"";position:absolute;left:0;right:0;top:100%;height:var(-
 .tags{display:flex;gap:6px;flex-wrap:wrap}
 .tag{font-size:13px;font-weight:700;padding:4px 9px;border-radius:6px;border:1px solid var(--line);color:var(--text);background:var(--raised);display:inline-flex;align-items:center;gap:4px;line-height:1.2}
 .lc-flag .tag{background:#15151B;color:#fff;border-color:transparent}
+/* Condition: three stickers told apart by word and colour. The dark edge keeps them clear on any photo */
+.t-cond,.lc-flag .t-cond{border-color:transparent;box-shadow:0 0 0 1.5px #15151B;background:#fff;color:#15151B}
+.t-cond.k-new,.lc-flag .t-cond.k-new{background:#1449C6;color:#fff}
+.t-cond.k-tokunbo,.lc-flag .t-cond.k-tokunbo{background:#FFCF0A;color:#15151B}
+.lm-cond{margin:12px 0 0;line-height:1.5}
+.cond{border:0;padding:0}
+.cond legend{font-size:14.5px;font-weight:500;margin-bottom:6px;padding:0}
+.cond-row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.fg.cond label{position:relative;margin:0;cursor:pointer;display:flex}
+.fg.cond input[type=radio]{position:absolute;opacity:0;inset:0;width:100%;height:100%;min-height:0;margin:0;cursor:pointer}
+.cond-row span{flex:1;padding:12px 12px 13px;min-height:84px;border:1px solid var(--edge);border-radius:var(--r-s);background:var(--base);font-size:14px;line-height:1.3;color:var(--muted)}
+.cond-row b{display:block;font:900 1.35rem/1.05 var(--font-display);color:var(--text);margin-bottom:4px}
+.cond-row :checked+span{border-color:#15151B;box-shadow:0 0 0 2px #15151B,0 0 0 4px #fff;background:#fff;color:#33425F}
+.cond-row :checked+span b{color:#15151B}
+.cond-row .k-new :checked+span,.cond-row .k-new :checked+span b{background:#1449C6;color:#fff}
+.cond-row .k-tokunbo :checked+span{background:#FFCF0A;color:#15151B}
+.cond-row :focus-visible+span{outline:3px solid var(--link);outline-offset:5px}
+.cond-ask{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px}
+.cond-ask p{flex:1 0 100%;font-size:14px;color:var(--muted)}
+.cond-ask button{min-height:44px;padding:0 13px;font-size:14px;cursor:pointer}
+@media (max-width:479px){.cond-row{grid-template-columns:1fr;gap:9px}.cond-row span{min-height:0;display:flex;align-items:baseline;gap:10px;padding:13px 14px}.cond-row b{flex:0 0 5em;margin:0}}
 .t-ev,.lc-flag .t-ev{background:#0B7A2A;color:#fff;border-color:transparent}
 .t-off{color:var(--danger);border-color:var(--danger)}
 .lc-flag .t-off{color:#FFB3B3}
@@ -950,8 +971,8 @@ a.cbtn:hover{border-color:var(--text);background:var(--raised)}
 .lg.mine .lc-body{padding:0}
 @media(min-width:960px){
   .lg.mine>div{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 28px;align-items:center}
-  .lg.mine .lc{grid-row:1/span 2;grid-template-columns:132px minmax(0,1fr);align-items:center}
-  .lg.mine .lstat{align-self:end;margin:0}.lg.mine .mine-acts{align-self:start}
+  .lg.mine .lc{grid-row:1/span 3;grid-template-columns:132px minmax(0,1fr);align-items:center}
+  .lg.mine .lstat{align-self:end;margin:0}.lg.mine>div>:not(.lc,.gone-note){grid-column:2}.lg.mine .cond-ask{margin-top:2px;max-width:268px}.lg.mine .mine-acts{align-self:start}
   .lg.mine .gone-note{grid-column:1/-1}
 }
 /* Add a listing: one step at a time on a phone, all three on a laptop */
@@ -1122,7 +1143,7 @@ nav.top{view-transition-name:top}
   .mgal{grid-template-columns:1fr 1fr}
   .cat-layout{grid-template-columns:minmax(0,1fr);padding-top:16px}
   .filters{display:none}
-  .filters.show{display:block;position:fixed;inset:0;z-index:210;background:var(--surface);max-height:none;padding:0 var(--gut);animation:rise .28s var(--ease)}
+  .filters.show{display:block;position:fixed;inset:0;height:auto;z-index:210;background:var(--surface);max-height:none;padding:0 var(--gut);animation:rise .28s var(--ease)}
   .filters.show .f-head{display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;background:var(--surface);padding:12px 0;z-index:2;font-family:var(--font-display);font-size:30px;font-weight:900;border-bottom:1px solid var(--line);margin-bottom:14px}
   .f-head .mc{position:static}
   .filters.show .f-foot{display:grid;grid-template-columns:auto 1fr;gap:10px;position:sticky;bottom:0;background:var(--surface);padding:12px 0 calc(12px + env(safe-area-inset-bottom,0px));border-top:1px solid var(--line);margin-top:14px;z-index:2}
@@ -1415,6 +1436,11 @@ AK93CbSQ+obU7bOZsigL51puwZRfqGfpCbcpg13sgmSnB9Gczirv+B5c7uuxFn4YrwBBmocvVNARfqnH
       <div class="fg"><label for="f-state">State</label><select id="f-state" onchange="fStateChange()"></select></div>
       <div class="fg"><label for="f-lga">Area (LGA)</label><select id="f-lga" onchange="af()" disabled><option value="">All areas</option></select></div>
       <label class="fo"><input type="checkbox" data-g="ver" value="1" onchange="af()"> <svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 5 5.5V11c0 4.800 3 8 7 10 4-2 7-5.200 7-10V5.5z"/><path d="m8.800 11.800 2.300 2.300 4.200-4.400"/></svg>Verified shops only</label>
+      <hr class="fdiv">
+      <div class="ft">Condition of the part</div>
+      <label class="fo"><input type="checkbox" data-g="cond" value="new" onchange="af()"> New</label>
+      <label class="fo"><input type="checkbox" data-g="cond" value="tokunbo" onchange="af()"> Tokunbo</label>
+      <label class="fo"><input type="checkbox" data-g="cond" value="used" onchange="af()"> Fairly used</label>
       <hr class="fdiv">
       <div class="ft">Vehicle type</div>
       <label class="fo"><input type="checkbox" data-g="cat" value="two_wheeler" onchange="af()"> Two wheelers</label>
@@ -2366,7 +2392,7 @@ async function run(promise) {
 // When something breaks on a visitor's phone, send a short note (what failed and where) so the
 // admin sees it. No name, email, phone or user id is sent, and addresses lose anything after ? or #.
 // At most 5 reports per visit; nothing is sent from CodePen or a local test copy.
-const APP_VERSION = '2026-12-24';
+const APP_VERSION = '2026-12-29';
 let errReports = 0;
 function reportError(message, source, line, col, stack) {
   try {
@@ -2384,6 +2410,12 @@ function reportError(message, source, line, col, stack) {
 }
 window.addEventListener('error', e => reportError(e.message, e.filename, e.lineno, e.colno, e.error && e.error.stack));
 window.addEventListener('unhandledrejection', e => { const r = e.reason || {}; reportError('Unhandled: ' + (r.message || String(r)), '', 0, 0, r.stack); });
+// Until sql/016 has run, the database does not know p_condition. The listing is then saved without the label instead of failing
+async function saveListing(fn, fields) {
+  const r = await sb.rpc(fn, fields).then(x => x, e => ({ error: e }));
+  if (r.error && r.error.code === 'PGRST202' && 'p_condition' in fields) { const f = { ...fields }; delete f.p_condition; return run(sb.rpc(fn, f)); }
+  return run(Promise.resolve(r));
+}
 const PHOTO_BUCKET = 'listing-photos';
 const SHOP_BUCKET = 'shop-checks'; // private: only the provider and admins can open these photos
 const db = {
@@ -2399,7 +2431,7 @@ const db = {
   recordView: id => run(sb.rpc('record_listing_view', { p_listing_id: id })),
   myStats: () => run(sb.rpc('my_listing_stats')),
   myListings: providerId => run(sb.from('listings').select('*').eq('provider_id', providerId).order('created_at', { ascending: false })),
-  createListing: fields => run(sb.rpc('create_listing_v2', fields)),
+  createListing: fields => saveListing('create_listing_v2', fields),
   deleteListing: id => run(sb.from('listings').delete().eq('id', id)),
   setListingActive: (id, active) => run(sb.from('listings').update({ is_active: active }).eq('id', id)),
   getContact: listingId => run(sb.rpc('get_listing_contact', { p_listing_id: listingId })),
@@ -2410,7 +2442,8 @@ const db = {
   listingsByIds: ids => run(sb.from('listings').select('*').in('id', ids)),
   // Notes for deleted listings are cleared after 3 days
   clearExpiredSaved: (userId, cutoffIso) => run(sb.from('saved_listings').delete().eq('user_id', userId).lt('listing_deleted_at', cutoffIso)),
-  updateListing: fields => run(sb.rpc('update_listing_v2', fields)),
+  updateListing: fields => saveListing('update_listing_v2', fields),
+  setCondition: (id, c) => run(sb.from('listings').update({ part_condition: c }).eq('id', id)),
   // Reviews (migration 005)
   providerReviews: (id, offset) => run(sb.rpc('get_provider_reviews', { p_provider: id, p_limit: 10, p_offset: offset || 0 })),
   myReviewStatus: id => run(sb.rpc('my_review_status', { p_provider: id })),
@@ -2594,12 +2627,16 @@ const starText = r => { const n = Math.max(0, Math.min(5, Math.round(Number(r) |
 const ratingHtml = (r, n) => Number(n) > 0 ? `<span class="rate" aria-label="Rated ${Number(r).toFixed(1)} out of 5 from ${plural(Number(n), 'review')}"><span class="stars" aria-hidden="true">★</span> <b>${Number(r).toFixed(1)}</b> (${Number(n)})</span>` : '';
 // Merchant or Engineer tag on listings (D-044, needs migration 008; no tag if unknown)
 const kindTag = k => k === 'merchant' ? '<span class="tag t-kind">Merchant</span>' : k === 'engineer' ? '<span class="tag t-kind k-engineer">Engineer</span>' : '';
+// New, Tokunbo or Fairly used (D-076, sql/016). Only parts have one. Empty means the seller has not said
+const CONDS = { new: ['New', 'Never used'], tokunbo: ['Tokunbo', 'Used abroad before'], used: ['Fairly used', 'Used in Nigeria'] };
+const condOf = l => l.type === 'part' && CONDS.hasOwnProperty(l.part_condition) ? l.part_condition : '';
+const condTag = l => condOf(l) ? `<span class="tag t-cond k-${condOf(l)}">${CONDS[condOf(l)][0]}</span>` : '';
 const EVTAG = `<span class="tag t-ev">${I.bolt}Electric</span>`;
 const priceClass = p => Number(p) > 0 ? '' : ' ask';
 function card(l) {
   const cat = String(l.vehicle_category || ''), ev = cat.startsWith('ev_'), np = photosOf(l).length;
   const meta = (l.provider_verified ? VBADGE : '') + ratingHtml(l.provider_rating, l.provider_reviews);
-  const flags = (l.removed_by_admin ? '<span class="tag t-off">Removed</span>' : l.is_active === false ? '<span class="tag">Hidden</span>' : '') + (ev ? EVTAG : '') + (l.type === 'repair' ? '<span class="tag">Repair</span>' : '');
+  const flags = (l.removed_by_admin ? '<span class="tag t-off">Removed</span>' : l.is_active === false ? '<span class="tag">Hidden</span>' : '') + condTag(l) + (ev ? EVTAG : '') + (l.type === 'repair' ? '<span class="tag">Repair</span>' : '');
   let pic, count = '';
   if (l.image_url && !DATA_SAVER) {
     pic = `<div class="lc-img"><img src="${esc(thumbOf(l.image_url))}" alt="" loading="lazy" decoding="async" data-full="${esc(l.image_url)}" onerror="thumbFail(this)">`;
@@ -2613,7 +2650,7 @@ function card(l) {
     count = '<span class="pcount">No photo</span>';
   }
   const price = priceText(l.price), shop = l.provider_name || 'Provider';
-  return `<div class="lc ${catClass(cat)}" role="button" tabindex="0" aria-label="${esc(l.title)}, ${esc(price)}, ${esc(shop)}${l.city ? ', ' + esc(l.city) : ''}" onclick="openList('${l.id}')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openList('${l.id}')}">
+  return `<div class="lc ${catClass(cat)}" role="button" tabindex="0" aria-label="${esc(l.title)}, ${condOf(l) ? CONDS[condOf(l)][0] + ', ' : ''}${esc(price)}, ${esc(shop)}${l.city ? ', ' + esc(l.city) : ''}" onclick="openList('${l.id}')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openList('${l.id}')}">
     ${pic}<span class="lc-flag">${flags}${count}</span></div>
     <div class="lc-body">
       <div class="lc-price${priceClass(l.price)}">${price}</div>
@@ -2805,6 +2842,8 @@ function catQuery() {
   const q = $('cat-q').value.trim().slice(0, 100);
   const kinds = [...document.querySelectorAll('.filters input[data-g="kind"]:checked')].map(x => x.value);
   const extra = kinds.length === 1 ? { p_kind: kinds[0] } : {}; // both or none = everyone (sent only when used, so older databases still work)
+  const conds = [...document.querySelectorAll('.filters input[data-g="cond"]:checked')].map(x => x.value);
+  if (conds.length) extra.p_conditions = conds;
   return { ...extra, p_q: q || null, p_categories: cats.length ? cats : null, p_types: types.length ? types : null, p_sort: $('cat-sort').value || 'best',
     p_state: $('f-state').value || null, p_lga: $('f-lga').value || null, p_verified: !!document.querySelector('.filters input[data-g="ver"]:checked') };
 }
@@ -3032,12 +3071,14 @@ async function openList(id) {
   $('list-body').innerHTML = `<div class="lm"><div class="lm-media${ph.length ? '' : ' lm-none ' + catClass(l.vehicle_category)}"><div class="lm-media-in"><div class="lm-stage">${media}</div>${thumbs}${listingSpot('side')}</div></div><div class="lm-body">
     <div class="tags">
       <span class="tag t-type">${l.type === 'part' ? 'Spare part' : 'Repair service'}</span>
+      ${condTag(l)}
       ${ev ? EVTAG : ''}
       <span class="tag">${CATLABEL[l.vehicle_category] || ''}</span>
       ${kindTag(l.provider_kind)}
     </div>
     <h2>${esc(l.title)}</h2>
     <div class="lm-price${priceClass(l.price)}">${priceText(l.price)}</div>
+ ${l.type === 'part' && 'part_condition' in l ? `<p class="lm-cond">${condOf(l) ? `<b>${CONDS[condOf(l)][0]}.</b> ${CONDS[condOf(l)][1]}.` : 'The seller has not said if it is New, Tokunbo or Fairly used. Ask before you pay.'}</p>` : ''}
     <div class="tip" id="lm-dist" style="margin:0 0 10px" hidden></div>
     <p class="lm-desc">${esc(l.description || 'No description provided.')}</p>
     ${l.provider_id && !onThisProvider
@@ -3222,9 +3263,9 @@ async function openEdit(id) {
   $('edit-body').innerHTML = `
     <div class="alf">
       <div class="fg span2"><label for="ed-title">Listing name</label><input type="text" id="ed-title" maxlength="100" value="${esc(l.title)}"></div>
-      <div class="fg"><label for="ed-type">Type</label><select id="ed-type"><option value="part"${l.type === 'part' ? ' selected' : ''}>Spare part</option><option value="repair"${l.type === 'repair' ? ' selected' : ''}>Repair service</option></select></div>
-      <div class="fg"><label for="ed-rescue">Breakdown help (repair services only)</label><select id="ed-rescue">${rescueOptions(l.rescue_service)}</select></div>
+      <div class="fg"><label for="ed-type">Type</label><select id="ed-type" onchange="typeSwap('ed')"><option value="part"${l.type === 'part' ? ' selected' : ''}>Spare part</option><option value="repair"${l.type === 'repair' ? ' selected' : ''}>Repair service</option></select></div>
       <div class="fg"><label for="ed-cat">Vehicle category</label><select id="ed-cat">${catOptions(l.vehicle_category)}</select></div>
+      ${typeFields('ed', l.type, condOf(l), l.rescue_service)}
       <div class="fg"><label for="ed-price">Price in Naira (optional)</label><input type="number" id="ed-price" min="0" inputmode="numeric" value="${l.price == null ? '' : Math.round(Number(l.price))}"></div>
       ${locFields('ed', l)}
       ${!l.state && l.city ? `<div class="tip span2" style="margin:-6px 0 12px">Old location text: "${esc(l.city)}". Choose the state and area above.</div>` : ''}
@@ -3254,7 +3295,8 @@ async function saveEdit() {
     p_id: editingId, p_title: title, p_type: $('ed-type').value, p_vehicle_category: $('ed-cat').value,
     p_price: price ? Number(price) : null, p_description: $('ed-desc').value.trim(),
     p_state: loc.state, p_lga: loc.lga, p_place: loc.place, p_photos: up.urls,
-    p_phone: phone, p_whatsapp: $('ed-wa').value.trim(), p_address: $('ed-addr').value.trim()
+    p_phone: phone, p_whatsapp: $('ed-wa').value.trim(), p_address: $('ed-addr').value.trim(),
+    ...condField('ed')
   });
   busy(btn, false);
   if (error) { await db.removePhoto(up.uploaded); toast('Could not save. ' + error); return; }
@@ -4049,9 +4091,10 @@ function dashTabs() {
   if (!boxes[DASH_TAB]) DASH_TAB = boxes.atodo ? (waiting('atodo') ? 'atodo' : 'anum') : getRole() !== 'provider' || waiting('orders') ? 'orders' : boxes.listings ? 'listings' : 'add';
   if (!boxes[DASH_TAB]) DASH_TAB = tabs[0][0];
   const bar = document.createElement('div'); bar.className = 'dbar';
-  // Solid only while it is stuck under the top bar (72px at most, plus 8 for a clear answer). Without this feature it is always solid.
+  // Solid only while it is stuck under the top bar (plus 8 for a clear answer). Without this feature it is always solid.
+  const css = getComputedStyle(document.documentElement), under = 8 + (parseFloat(css.getPropertyValue('--nav')) || 94) + (parseFloat(css.getPropertyValue('--navb')) || 15);
   if ('IntersectionObserver' in window) new IntersectionObserver(es => bar.classList.toggle('free', es[es.length - 1].intersectionRatio > .98),
-    { rootMargin: '-80px 200px 9999px 200px', threshold: [0, .98] }).observe(bar);
+    { rootMargin: `-${Math.round(under)}px 200px 9999px 200px`, threshold: [0, .98] }).observe(bar);
   bar.innerHTML = `<div class="dnav" role="tablist" aria-label="Dashboard sections" onkeydown="dashKey(event)">${tabs.map(([k, label]) => {
     const n = waiting(k);
     return `<button type="button" role="tab" id="dt-${k}" aria-controls="dp-${k}" onclick="dashTab('${k}')">${boxes.atodo && k === 'orders' ? 'My orders' : label}${n ? `<span class="dcount">${n}${k === 'orders' ? ' new' : ''}</span>` : ''}</button>`;
@@ -4336,7 +4379,7 @@ async function renderDashInner() {
     const st = new Map((sr.data || []).map(r => [r.listing_id, r]));
     const sum = k => (sr.data || []).reduce((a, r) => a + (Number(r[k]) || 0), 0);
     const lstat = id => { const r = st.get(id); return r ? `<div class="lstat"><span>${I.eye}<b>${Number(r.views_total)}</b> views</span><span>${I.people}<b>${Number(r.contacts_total)}</b> contacts</span><span>${I.heart}<b>${Number(r.saves)}</b> saves</span></div>` : ''; };
-    const mineHtml = `<div class="ds" data-grp="listings"><h2>My listings</h2><div class="lg mine">${mine.length ? mine.map(l => `<div>${card(l)}${lstat(l.id)}${l.removed_by_admin ? '<div class="gone-note" style="margin-top:8px">TaréParts removed this listing after a report. Contact support if you think this is a mistake.</div>' : ''}${!l.state ? '<div class="gone-note" style="margin-top:8px;color:var(--yellow)">No state or area yet. Tap Edit to add them.</div>' : ''}<div class="mine-acts" style="display:flex;gap:8px;margin-top:8px"><button class="btn btn-o" style="flex:1" onclick="openEdit('${l.id}')">Edit</button>${l.removed_by_admin ? '' : `<button class="btn btn-o" style="flex:1" onclick="toggleActive('${l.id}',this)">${l.is_active ? 'Hide' : 'Show'}</button>`}<button class="btn btn-d" style="flex:1;margin-top:0" onclick="delListing('${l.id}',this)">Delete</button></div></div>`).join('') : '<div class="empty">You have not added any listings yet.</div>'}</div></div>`;
+    const mineHtml = `<div class="ds" data-grp="listings"><h2>My listings</h2><div class="lg mine">${mine.length ? mine.map(l => `<div>${card(l)}${lstat(l.id)}${condAsk(l)}${l.removed_by_admin ? '<div class="gone-note" style="margin-top:8px">TaréParts removed this listing after a report. Contact support if you think this is a mistake.</div>' : ''}${!l.state ? '<div class="gone-note" style="margin-top:8px;color:var(--yellow)">No state or area yet. Tap Edit to add them.</div>' : ''}<div class="mine-acts" style="display:flex;gap:8px;margin-top:8px"><button class="btn btn-o" style="flex:1" onclick="openEdit('${l.id}')">Edit</button>${l.removed_by_admin ? '' : `<button class="btn btn-o" style="flex:1" onclick="toggleActive('${l.id}',this)">${l.is_active ? 'Hide' : 'Show'}</button>`}<button class="btn btn-d" style="flex:1;margin-top:0" onclick="delListing('${l.id}',this)">Delete</button></div></div>`).join('') : '<div class="empty">You have not added any listings yet.</div>'}</div></div>`;
     el.innerHTML = `
       <div class="dh"><h1>${name}</h1><p>Manage your listings and reach more customers</p>
         <button class="btn btn-o" style="margin-top:12px" onclick="openProvider(user.id)">View my public page</button></div>
@@ -4356,6 +4399,25 @@ async function renderDashInner() {
     renderPinBox();
   }
 }
+// The one question that changes with the type: a part says its condition, a repair service says if it helps on the road
+function typeFields(p, type, cond, rescue) {
+  return `<fieldset class="fg span2 cond" id="${p}-cond-box"${type === 'part' ? '' : ' hidden'}><legend>What condition is it in?</legend><input type="hidden" id="${p}-cond" value="${cond}">
+      <div class="cond-row">${Object.entries(CONDS).map(([k, [name, hint]]) => `<label class="k-${k}"><input type="radio" name="${p}-cond-r" id="${p}-cond-${k}" value="${k}"${k === cond ? ' checked' : ''} onchange="$('${p}-cond').value=this.value"><span><b>${name}</b>${hint}</span></label>`).join('')}</div></fieldset>
+      <div class="fg span2" id="${p}-rescue-box"${type === 'repair' ? '' : ' hidden'}><label for="${p}-rescue">Breakdown help</label><select id="${p}-rescue">${rescueOptions(rescue)}</select></div>`;
+}
+function typeSwap(p) { const part = $(p + '-type').value === 'part'; $(p + '-cond-box').hidden = !part; $(p + '-rescue-box').hidden = part; }
+const condField = p => $(p + '-type').value === 'part' && $(p + '-cond').value ? { p_condition: $(p + '-cond').value } : {};
+// One tap on "My listings" for parts that were added before the label existed
+async function setCondition(id, c, btn) {
+  busy(btn, true, 'Saving...');
+  const { error } = await db.setCondition(id, c);
+  busy(btn, false);
+  if (error) { toast('Could not save. ' + error); return; }
+  staleListings(); toast('Saved: ' + CONDS[c][0] + '. You can change it with Edit.');
+  await renderDash();
+}
+const condAsk = l => l.type === 'part' && 'part_condition' in l && !condOf(l) && !l.removed_by_admin
+  ? `<div class="cond-ask" role="group" aria-label="Condition of ${esc(l.title)}"><p>What condition is it in?</p>${Object.entries(CONDS).map(([k, v]) => `<button type="button" class="tag t-cond k-${k}" onclick="setCondition('${l.id}','${k}',this)">${v[0]}</button>`).join('')}</div>` : '';
 // Add a listing (three short steps on a phone, one page on a laptop). What you type is kept on this phone until you publish
 // or log out, so a call or a dropped network never loses it. Phone, address and area are remembered for the next listing.
 function newListingHtml() {
@@ -4369,18 +4431,18 @@ function newListingHtml() {
       <p class="tip" id="nl-draft" hidden>We kept what you typed last time. Photos are not kept, so add those again. <button type="button" class="linkbtn" onclick="draftClear()">Start again</button></p>
       ${step(1, fixes ? 'What do you offer?' : 'What are you selling?', `
           <div class="fg"><label for="nl-title">Listing name</label><input type="text" id="nl-title" maxlength="100" placeholder="e.g. Brake Pad Set"></div>
-          <div class="fg"><label for="nl-type">Type</label><select id="nl-type"><option value="part">Spare part</option><option value="repair"${fixes ? ' selected' : ''}>Repair service</option></select></div>
-          <div class="fg"><label for="nl-rescue">Breakdown help (repair services only)</label><select id="nl-rescue">${rescueOptions('')}</select></div>
+          <div class="fg"><label for="nl-type">Type</label><select id="nl-type" onchange="typeSwap('nl')"><option value="part">Spare part</option><option value="repair"${fixes ? ' selected' : ''}>Repair service</option></select></div>
           <div class="fg"><label for="nl-cat">Vehicle</label><select id="nl-cat">
             <option value="two_wheeler">Two wheelers</option><option value="three_wheeler">Three wheelers (keke)</option>
             <option value="four_wheeler">Cars and SUVs</option><option value="truck">Trucks</option>
             <option value="ev_two_wheeler">Electric two wheelers</option><option value="ev_three_wheeler">Electric keke</option>
             <option value="ev_four_wheeler">Electric cars</option><option value="ev_truck">Electric trucks</option>
           </select></div>
+          ${typeFields('nl', fixes ? 'repair' : 'part', '', '')}
           ${photoField('nl')}`, next(1))}
       ${step(2, 'Price and place', `
           <div class="fg"><label for="nl-price">Price in Naira (optional)</label><input type="number" id="nl-price" min="0" inputmode="numeric" placeholder="e.g. 8500"></div>
-          <div class="fg span2"><label for="nl-desc">Description</label><textarea id="nl-desc" rows="3" maxlength="1000" placeholder="Brand, condition, and which vehicles it fits"></textarea></div>
+          <div class="fg span2"><label for="nl-desc">Description</label><textarea id="nl-desc" rows="3" maxlength="1000" placeholder="Brand, how long it lasts, and which vehicles it fits"></textarea></div>
           ${locFields('nl')}`, next(2))}
       ${step(3, 'How buyers reach you', `
           <div class="fg"><label for="nl-phone">Phone</label><input type="tel" id="nl-phone" maxlength="20" placeholder="+234 ..."></div>
@@ -4400,12 +4462,13 @@ function nlStep(n, field) {
 function nlMissing(n) {
   const loc = readLoc('nl'), price = $('nl-price').value;
   if (n === 1 && !$('nl-title').value.trim()) return [1, 'nl-title', 'Give your listing a name.'];
+  if (n === 1 && $('nl-type').value === 'part' && !$('nl-cond').value) return [1, 'nl-cond-new', 'Say if the part is New, Tokunbo or Fairly used.'];
   if (n === 2 && price && Number(price) < 0) return [2, 'nl-price', 'Price cannot be negative.'];
   if (n === 2 && !(loc.state && loc.lga)) return [2, loc.state ? 'nl-lga' : 'nl-state', 'Choose the state and the area (LGA) of your shop.'];
   if (n === 3 && !$('nl-phone').value.trim()) return [3, 'nl-phone', 'Add a phone number buyers can call.'];
 }
 function nlNext(n) { const m = nlMissing(n); if (m) { nlStep(m[0], m[1]); toast(m[2]); } else nlStep(n + 1); }
-const DRAFT = 'tare-draft', NL_KEEP = ['state', 'lga', 'place', 'phone', 'wa', 'addr'], NL_ALL = ['title', 'type', 'rescue', 'cat', 'price', 'desc', ...NL_KEEP];
+const DRAFT = 'tare-draft', NL_KEEP = ['state', 'lga', 'place', 'phone', 'wa', 'addr'], NL_ALL = ['title', 'type', 'cond', 'rescue', 'cat', 'price', 'desc', ...NL_KEEP];
 const draftRead = () => { try { const d = JSON.parse(localStorage.getItem(DRAFT)); return d && user && d.by === user.id ? d : {}; } catch (e) { return {}; } };
 function draftSave(only) {
   if (!user || !$('nl-title')) return;
@@ -4417,6 +4480,8 @@ function draftFill() {
   const d = draftRead(), set = (k, v) => { if (v) $('nl-' + k).value = v; };
   NL_ALL.forEach(k => { if (k !== 'lga') set(k, d[k]); });
   if (d.state) { locStateChange('nl'); set('lga', d.lga); }
+  typeSwap('nl');
+  const c = $('nl-cond-' + $('nl-cond').value); if (c) c.checked = true;
   if (!d.phone) set('phone', profile && profile.phone);
   $('nl-draft').hidden = !(d.title || d.desc);
 }
@@ -4593,7 +4658,8 @@ async function publishListing() {
     p_photos: up.urls,
     p_phone: phone,
     p_whatsapp: $('nl-wa').value.trim(),
-    p_address: $('nl-addr').value.trim()
+    p_address: $('nl-addr').value.trim(),
+    ...condField('nl')
   });
   busy(btn, false);
   if (error) {

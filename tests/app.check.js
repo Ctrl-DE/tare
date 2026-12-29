@@ -12,13 +12,13 @@ const listing = (id, kind, extra) => Object.assign({
   id, title: kind === 'engineer' ? 'Keke engine overhaul' : 'Corolla brake pads', price: 15000,
   type: kind === 'engineer' ? 'repair' : 'part', vehicle_category: kind === 'engineer' ? 'three_wheeler' : 'four_wheeler',
   city: 'Mowe', state: 'Ogun', provider_name: 'Test Shop', provider_id: '22222222-2222-4333-8444-555555555555',
-  photos: [], image_url: null, is_active: true, description: 'Test listing', created_at: now, total_count: 3,
+  photos: [], image_url: null, is_active: true, part_condition: kind === 'engineer' ? null : 'tokunbo', description: 'Test listing', created_at: now, total_count: 3,
   provider_kind: kind, provider_verified: true, provider_rating: 4.5, provider_reviews: 2, stock: 3
 }, extra);
 const L1 = listing('11111111-2222-4333-8444-555555555551', 'merchant');
 const L2 = listing('11111111-2222-4333-8444-555555555552', 'engineer');
 const PHOTO = 'https://mypfvwjsqrsiqcgqvrvc.supabase.co/storage/v1/object/public/listing-photos/test/1-1.jpg';
-const L3 = listing('11111111-2222-4333-8444-555555555553', 'merchant', { vehicle_category: 'ev_two_wheeler', title: 'EV bike battery', photos: [PHOTO, PHOTO], image_url: PHOTO });
+const L3 = listing('11111111-2222-4333-8444-555555555553', 'merchant', { vehicle_category: 'ev_two_wheeler', title: 'EV bike battery', part_condition: null, photos: [PHOTO, PHOTO], image_url: PHOTO });
 
 const USER = '33333333-2222-4333-8444-555555555555';
 // Made-up adverts, so the check also covers places that are booked (words and photo, every colour, and a finished banner)
@@ -28,11 +28,13 @@ const BOOKED = `(() => { const a = (tone, x) => Object.assign({ by: 'Test Tyres'
 const SCENES = {
   home: '',
   'home (electric)': 'setFuel(true)',
-  'filters': "go('catalogue').then(() => showFilters(true))",
+  'filters': "go('catalogue').then(() => innerWidth < 960 && showFilters(true))",
   'nothing found': "$('cat-q').value = 'zzz'; go('catalogue'); setTimeout(() => { CAT.items = []; CAT.total = 0; $('cat-grid').innerHTML = catEmpty(); }, 500)",
   'customer dashboard': { role: 'customer', js: "go('dashboard')" },
   'provider dashboard': { role: 'provider', js: "go('dashboard')" },
   'seller: my listings': { role: 'provider', js: "openDash('listings')" },
+  'seller: add a listing': { role: 'provider', js: "openDash('add').then(() => { document.getElementById('nl-cond-tokunbo').click(); scrollTo(0, 500); })" },
+  'seller: edit a listing': { role: 'provider', js: `openDash('listings').then(() => openEdit('${L1.id}'))` },
   'seller: add a listing, step 2': { role: 'provider', js: "openDash('add').then(() => nlStep(2))" },
   'seller: my shop': { role: 'provider', js: "openDash('shop')" },
   'admin: to review': { role: 'customer', admin: true, js: "openDash('atodo')" },
@@ -98,6 +100,30 @@ async function backdropCheck(page) {
     }
   }
   return out;
+}
+// New, Tokunbo or Fairly used (D-076): asked when selling, shown to buyers, searched and never lost
+async function conditionCheck(page) {
+  return page.evaluate(async () => {
+    const out = [], $ = id => document.getElementById(id), wait = ms => new Promise(r => setTimeout(r, ms)), sent = [], real = sb.rpc.bind(sb);
+    if (!document.querySelector('.lg.mine .t-cond.k-tokunbo')) out.push('the label is missing on My listings');
+    if (document.querySelectorAll('.cond-ask').length !== 1) out.push('a part with no label should ask the seller once');
+    await openDash('add'); $('nl-title').value = 'Test part'; draftClear(); await wait(500); $('nl-title').value = 'Test part';
+    if ((nlMissing(1) || [])[1] !== 'nl-cond-new') out.push('a part can be published without saying its condition');
+    $('nl-type').value = 'repair'; typeSwap('nl');
+    if (nlMissing(1) || $('nl-cond-box').offsetHeight || !$('nl-rescue-box').offsetHeight) out.push('a repair service is asked for the condition of a part');
+    $('nl-type').value = 'part'; typeSwap('nl'); $('nl-cond-used').click();
+    if (condField('nl').p_condition !== 'used' || JSON.parse(localStorage.getItem('tare-draft')).cond !== 'used') out.push('the chosen condition is not kept');
+    sb.rpc = (fn, o) => { sent.push(o); return Promise.resolve('p_condition' in o ? { error: { code: 'PGRST202', message: 'x' } } : { data: 'ok' }); };
+    const r = await db.createListing({ p_title: 'x', p_condition: 'new' });
+    if (r.error || sent.length !== 2 || 'p_condition' in sent[1]) out.push('before sql/016 has run, a listing cannot be published');
+    sb.rpc = real;
+    clearChecks(); document.querySelector('.filters input[value="tokunbo"]').checked = true;
+    if (String(catQuery().p_conditions) !== 'tokunbo') out.push('the condition filter is not sent');
+    clearChecks();
+    if ('p_conditions' in catQuery()) out.push('the condition filter is sent when nobody chose it');
+    if (/Tokunbo/.test(card({ ...LISTINGS[0], type: 'repair' })) || /undefined/.test(card({ ...LISTINGS[0], part_condition: 'constructor' }))) out.push('the label shows where it should not');
+    return out;
+  });
 }
 // Runs inside the page
 async function measureBackdrop(shot) {
@@ -212,6 +238,13 @@ async function homeCheck(page) {
         await page.waitForTimeout(1200);
         const res = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa']).analyze();
         if (await page.evaluate(() => document.documentElement.scrollWidth > innerWidth)) errs.push('the screen is wider than the phone');
+        if (name === 'seller: my listings') errs.push(...await conditionCheck(page));
+        errs.push(...await page.evaluate(async () => { // bars that stay on the screen must be readable over what passes under them
+          const out = [], bar = document.querySelector('.dbar'), list = document.getElementById('filters');
+          if (list.classList.contains('show') && list.getBoundingClientRect().height > innerHeight) out.push('the filter list cannot be scrolled on a phone');
+          if (bar && bar.offsetHeight) { scrollTo(0, document.documentElement.scrollHeight / 2); await new Promise(r => setTimeout(r, 500)); if (bar.getBoundingClientRect().top < 120 && bar.classList.contains('free')) out.push('the dashboard tabs are see-through while stuck'); }
+          return out;
+        }));
         if (name === 'home') errs.push(...await homeCheck(page), ...await backdropCheck(page));
         const label = `${name} | ${theme} | ${width}px`;
         errs.forEach(e => problems.push(`${label}: script error: ${e}`));
