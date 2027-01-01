@@ -1,14 +1,16 @@
 # TaréParts pictures
 
-## Studio pictures (made for TaréParts, no stock photos)
+## Our drawings (made for TaréParts, no stock pictures)
 
-| File in `stickers/` | What it holds | Used by |
+The site is white and blue, like a clean parts manual. Everything we draw is blue and white, so the sellers' photos are the only other colours.
+
+| File in `lines/` | What it holds | Used by |
 |---|---|---|
-| `wheel-on.webp` (`-s` is the light copy for phones) | The front wheel, seen straight on | The arch at the top of the home page |
-| `two_wheeler`, `three_wheeler`, `four_wheeler`, `truck` (`_ev` is the green electric version) | The four vehicles | "What do you drive?", the vehicle buttons under the search box, "Stuck on the road?" and listings with no photo |
-| `battery`, `brakes`, `engine`, `filters`, `gears`, `suspension`, `tyres-l` | One part each | "Stuck on the road?", the shop fronts, empty screens, and listings with no photo when the title names that part |
+| `wheel.webp` | The front wheel, seen straight on | The first screen of the home page |
+| `two_wheeler`, `three_wheeler`, `four_wheeler`, `truck` (`two_wheeler_ev` and `three_wheeler_ev` are the electric ones) | The four vehicles | "What do you drive?", the vehicle buttons under the search box, "Stuck on the road?" and listings with no photo |
+| `battery`, `brakes`, `engine`, `filters`, `gears`, `plug`, `suspension`, `tyre` | One part each | "Stuck on the road?", log in, empty screens, and listings with no photo when the title names that part |
 
-They were drawn in Blender (free 3D software) by Claude, then cut out as flat stickers with a white edge, so TaréParts owns them.
+They are drawn by our own script from our own 3D models (Blender, free 3D software), so TaréParts owns them.
 If you replace one, keep the same name and size, and change `VERSION` in `sw.js` so phones fetch the new one.
 
 ## Your photos
@@ -44,7 +46,7 @@ Rules for every booked advert:
 - A tall phone photo is fine. The billboard shows it whole, and the other places keep the top, where a shop sign usually is.
 - Keep names under 45 letters and the message under 90, so nothing is cut short on a phone.
 
-To change who sees an empty place, change one word in `EMPTY_FOR`. To show a price, fill in `AD_PRICES`.
+An empty place is one quiet line until somebody books it. To change who sees it, change one word in `EMPTY_FOR`. To show a price, fill in `AD_PRICES`.
 Put advert pictures in a new folder called `img/spots/`. Do not use the word "ad" or "ads" in a file, folder or class name: phones with an ad blocker (Brave has one built in) would hide it.
 
 Use JPG or WebP, each under 250 KB, so pages stay fast on mobile data.

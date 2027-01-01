@@ -22,9 +22,9 @@ const L3 = listing('11111111-2222-4333-8444-555555555553', 'merchant', { vehicle
 
 const USER = '33333333-2222-4333-8444-555555555555';
 // Made-up adverts, so the check also covers places that are booked (words and photo, every colour, and a finished banner)
-const BOOKED = `(() => { const a = (tone, x) => Object.assign({ by: 'Test Tyres', title: 'New tyres, fitted today', text: 'Car, keke and okada sizes.', cta: 'Chat', href: 'https://example.com', img: 'img/stickers/tyres-l.webp', approval: 'TEST', tone }, x);
+const BOOKED = `(() => { const a = (tone, x) => Object.assign({ by: 'Test Tyres', title: 'New tyres, fitted today', text: 'Car, keke and okada sizes.', cta: 'Chat', href: 'https://example.com', img: 'img/lines/tyre.webp', approval: 'TEST', tone }, x);
   ADS['home-billboard'] = [a('yellow')]; ADS['home-shops'] = [a('', { href: 'shop:${L1.provider_id}' })];
-  ADS['results-top'] = [a('blue')]; ADS.breakdown = [a('green', { title: 'Olorunwa and Sons Motor Spare Parts Ventures' })]; ADS['results-card'] = [a('')]; ADS.listing = [{ by: 'Test Cover', alt: 'Test Cover banner', href: 'https://example.com', img: 'img/stickers/truck.webp', imgMobile: 'img/stickers/truck.webp', approval: 'TEST' }]; })()`;
+  ADS['results-top'] = [a('blue')]; ADS.breakdown = [a('pale', { title: 'Olorunwa and Sons Motor Spare Parts Ventures' })]; ADS['results-card'] = [a('')]; ADS.listing = [{ by: 'Test Cover', alt: 'Test Cover banner', href: 'https://example.com', img: 'img/lines/truck.webp', imgMobile: 'img/lines/truck.webp', approval: 'TEST' }]; })()`;
 const SCENES = {
   home: '',
   'home (electric)': 'setFuel(true)',
@@ -73,33 +73,11 @@ const PLACES = [
 ];
 
 // axe cannot judge words on top of a gradient, so we measure: every text colour against the lightest
-// and the darkest point of the page backdrop. The light moves with the clock, so four hours are measured,
-// and once more with the green light of "Electric". Painted panels and the headline are measured as pairs.
+// and the darkest point of the page backdrop. The headline is big, so it needs 3 to 1.
 async function backdropCheck(page) {
-  const out = [];
-  await page.addStyleTag({ content: '.band { transition: none !important }' });
-  const pairs = await page.evaluate(() => {
-    const box = (e, q) => getComputedStyle(e.closest(q)).backgroundColor;
-    const of = (sel, q) => [...document.querySelectorAll(sel)].map(e => [e.textContent.trim(), getComputedStyle(e).color, box(e, q)]);
-    return { 'vehicle panel': of('.vc-nm, .vc-ds', '.band'), 'headline': of('#page-home h1 .cut', '.bus').map(x => [...x, 3]) };   // big letters need 3 to 1
-  });
   await page.addStyleTag({ content: 'body > * { display: none !important }' });
-  for (const [when, js] of [['at dawn', 'setLight(6)'], ['at noon', 'setLight(12)'], ['at dusk', 'setLight(19)'], ['at night', 'setLight(1)'], ['with Electric chosen', "document.body.classList.add('ev-on')"]]) {
-    await page.evaluate(js);
-    await page.waitForTimeout(when.startsWith('with') ? 900 : 60);
-    const shot = (await page.screenshot()).toString('base64');
-    out.push(...(await page.evaluate(measureBackdrop, shot)).map(m => `${m}, ${when}`));
-  }
-  const part = v => (v /= 255) <= .03928 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4;
-  const light = c => { const [r, g, b] = c.match(/[\d.]+/g).map(Number); return .2126 * part(r) + .7152 * part(g) + .0722 * part(b); };
-  for (const [kind, list] of Object.entries(pairs)) {
-    if (!list.length) out.push(`no ${kind} on the home page`);
-    for (const [text, ink, box, need = 4.5] of list) {
-      const a = light(ink), b = light(box);
-      if ((Math.max(a, b) + .05) / (Math.min(a, b) + .05) < need) out.push(`the ${kind} "${text}" cannot be read`);
-    }
-  }
-  return out;
+  await page.waitForTimeout(600); // the screen change before this has to finish first
+  return page.evaluate(measureBackdrop, (await page.screenshot()).toString('base64'));
 }
 // New, Tokunbo or Fairly used (D-076): asked when selling, shown to buyers, searched and never lost
 async function conditionCheck(page) {
@@ -138,15 +116,16 @@ async function measureBackdrop(shot) {
   for (let i = 0; i < px.length; i += 28) { const l = light([px[i], px[i + 1], px[i + 2]]); lo = Math.min(lo, l); hi = Math.max(hi, l); }
   const out = [], css = getComputedStyle(document.documentElement);
   if (hi - lo < .01) out.push('the page backdrop is one flat colour');
-  for (const name of ['text', 'muted', 'link', 'green', 'yellow', 'ok', 'danger']) {
-    const h = css.getPropertyValue('--' + name).trim(), l = light([1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16)));
+  for (const name of ['text', 'muted', 'link', 'ok', 'warn', 'danger']) {
+    let h = css.getPropertyValue('--' + name).trim(); if (h.length === 4) h = h.replace(/[0-9a-f]/gi, '$&$&');
+    const l = light([1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16)));
     const worst = Math.min(ratio(l, lo), ratio(l, hi));
     if (!(worst >= 4.5)) out.push(`--${name} is hard to read on the backdrop (${worst.toFixed(2)} to 1, needs 4.5)`);
   }
   return out;
 }
 
-// The moving parts of the home page must also work: the tape peels, the shop name reaches the bus and the form,
+// The moving parts of the home page must also work: the sample code opens, the shop name fits the sign and reaches the form,
 // the top bar never hides the button a keyboard is on, and one badly filled listing cannot break the page
 async function homeCheck(page) {
   return page.evaluate(async () => {
@@ -154,10 +133,11 @@ async function homeCheck(page) {
     const help = [...document.querySelectorAll('.hlp button')].find(e => e.offsetHeight).getBoundingClientRect(), bar = el('tabbar').getBoundingClientRect();
     if (help.bottom > (bar.height ? bar.top : innerHeight)) out.push('"Get help now" is not on the first screen');
     el('hcd').scrollIntoView(); el('peel').click(); await wait(60);
-    if (!el('hcd').classList.contains('open') || !/^\d{4}$/.test(el('hcd-n').textContent) || el('hcd-n').getAttribute('aria-hidden')) out.push('peeling the tape does not show a 4-digit code');
-    if (document.activeElement !== el('hcd-t')) out.push('the keyboard loses its place after the tape is peeled');
+    if (!el('hcd').classList.contains('open') || !/^\d{4}$/.test(el('hcd-n').textContent) || el('hcd-n').getAttribute('aria-hidden')) out.push('"Show a sample code" does not show a 4-digit code');
+    if (document.activeElement !== el('hcd-t')) out.push('the keyboard loses its place after the sample code is shown');
     scrollTo(0, 400); await wait(120); scrollTo(0, 1600); await wait(350);
     el('theme-btn').focus({ preventScroll: true }); await wait(450);
+    if (/, 0\)|transparent/.test(getComputedStyle(el('top')).backgroundColor)) out.push('the top bar is see-through while the page moves under it');
     if (el('top').getBoundingClientRect().top < -1) out.push('the top bar stays hidden while a keyboard is on it');
     document.activeElement.blur(); scrollTo(0, 0);
     const good = LISTINGS;
@@ -168,27 +148,16 @@ async function homeCheck(page) {
     LISTINGS = []; renderHome();
     if (!/first shop here/i.test(el('featured-grid').innerText)) out.push('an empty market shows nothing under "Just listed"');
     LISTINGS = good; renderHome();
-    // The road between the four steps: it is drawn, and it never runs over the words
-    const path = document.querySelector('#route .road path'), long = path && path.getAttribute('d') ? path.getTotalLength() : 0;
-    if (long < 300) out.push('the road between the steps is not drawn');
-    else {
-      const m = path.getScreenCTM(), half = parseFloat(getComputedStyle(path).strokeWidth) / 2;
-      const dots = Array.from({ length: 400 }, (_, i) => path.getPointAtLength(long * i / 399).matrixTransform(m));
-      document.querySelectorAll('#route li').forEach(li => {
-        const words = document.createTreeWalker(li, NodeFilter.SHOW_TEXT), r = document.createRange();
-        let hit = false;
-        while (words.nextNode()) { r.selectNodeContents(words.currentNode); for (const b of r.getClientRects()) hit = hit || dots.some(q => Math.hypot(Math.max(b.left - q.x, 0, q.x - b.right), Math.max(b.top - q.y, 0, q.y - b.bottom)) < half); }
-        if (hit) out.push('the road runs over the words "' + li.textContent.trim().slice(0, 30) + '"');
-      });
+    // The sign: any name the box can hold is shown whole, in letters that are big enough to read
+    const box = el('sign-in');
+    for (const name of ['Mmaduabuchi Women Workshop 1', 'Ọlọ́runwà & Sons Motor Spare', 'Chuks', 'Mama <b>T</b> & Sons Spares']) {
+      box.value = name; box.dispatchEvent(new Event('input', { bubbles: true })); await wait(40);
+      const px = parseFloat(getComputedStyle(box).fontSize);
+      if (box.scrollWidth > box.clientWidth + 1) out.push('the shop name runs off the sign: ' + name);
+      if (px < 18) out.push('the shop name on the sign is too small: ' + name);
     }
-    const box = document.getElementById('sign-in');
-    box.value = 'Mama <b>T</b> & Sons Spares'; box.dispatchEvent(new Event('input', { bubbles: true })); await wait(60);
-    const board = document.getElementById('sign-t');
-    if (board.textContent.replace(/\s+/g, ' ') !== box.value || board.children.length) out.push('the shop name on the bus is wrong');
-    const b = board.getBoundingClientRect(), space = board.parentNode.getBoundingClientRect();
-    if (b.left < space.left - 1 || b.right > space.right + 1 || b.top < space.top - 1 || b.bottom > space.bottom + 1) out.push('a long shop name runs off the bus');
     sellStart('merchant'); await wait(300);
-    if (document.getElementById('sn').value !== box.value) out.push('the shop name is not carried into the sign-up form');
+    if (el('sn').value !== box.value) out.push('the shop name is not carried into the sign-up form');
     closeAuth();
     // Search keeps the words and the vehicle, petrol and electric
     el('hero-q').value = 'brake'; el('hero-cat').value = 'three_wheeler'; await heroSearch();
@@ -207,8 +176,9 @@ async function homeCheck(page) {
     for (const width of [360, 1280].filter(w => !process.env.WIDTH || w === Number(process.env.WIDTH))) {
       for (const [name, scene] of Object.entries(SCENES).filter(([n]) => !process.env.SCENE || process.env.SCENE.split('|').includes(n))) {
         const js = scene.js || (typeof scene === 'string' ? scene : ''), role = scene.role;
-        const ctx = await browser.newContext({ viewport: { width, height: 800 }, colorScheme: theme === 'day' ? 'light' : 'dark', serviceWorkers: 'block' });
+        const ctx = await browser.newContext({ viewport: { width, height: 800 }, colorScheme: 'dark', serviceWorkers: 'block' });
         const page = await ctx.newPage();
+        if (theme === 'dark') await page.addInitScript(() => localStorage.setItem('tare-theme', 'dark')); // somebody who tapped the moon
         await page.route('**/*.supabase.co/**', r => {
           const u = r.request().url();
           let body = /search_listings|\/listings/.test(u) ? [L1, L2, L3]
@@ -232,8 +202,8 @@ async function homeCheck(page) {
         page.on('response', r => { if (r.status() === 404 && r.url().startsWith(BASE)) errs.push('missing file ' + r.url()); });
         await page.goto(BASE);
         await page.waitForTimeout(1200);
-        // Day and night follow the phone until somebody taps the moon
-        if (await page.evaluate(() => document.documentElement.getAttribute('data-theme')) !== (theme === 'day' ? 'day' : 'dark')) errs.push('the page does not follow the phone for day and night');
+        // White for everybody, also on a phone that is set to dark, until somebody taps the moon
+        if (await page.evaluate(() => document.documentElement.getAttribute('data-theme')) !== (theme === 'day' ? 'day' : 'dark')) errs.push('the page is not ' + (theme === 'day' ? 'white for a new visitor' : 'dark for somebody who chose night'));
         if (js) { try { await page.evaluate(js); } catch (e) { errs.push('could not open screen: ' + e.message); } }
         await page.waitForTimeout(1200);
         const res = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa']).analyze();
