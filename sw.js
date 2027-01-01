@@ -1,11 +1,11 @@
 // TaréParts service worker: makes the site installable and lets it open on a weak or no connection.
 // The page itself is always fetched fresh when online (so updates show at once); the saved copy is
 // used only when the network fails. Database calls (Supabase) are never stored.
-const VERSION = 'tareparts-2026-12-29-a';
+const VERSION = 'tareparts-2027-01-01-a';
 const SHELL = [
   './', './manifest.webmanifest', './icons/icon-192.png',
-  './fonts/barlow-condensed-900-ng.woff2', './fonts/barlow-condensed-700-ng.woff2', './fonts/danfo.woff2',
-  './img/stickers/wheel-on-s.webp'
+  './fonts/barlow-condensed-700-ng.woff2', './fonts/danfo.woff2',
+  './img/lines/wheel.webp'
 ];
 
 self.addEventListener('install', e => {
